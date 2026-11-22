@@ -1,4 +1,5 @@
 // M11 T1: the S1 and S2 fixes of docs/phase-reports/m11/PUNCH_LIST.md, each with a control that shows the check can fail.
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { API_ORIGIN, WEB_ORIGIN, control, placeOrder, register, setQuote } from './helpers';
 
@@ -108,4 +109,104 @@ test('items 7 and 9: at 1024 px no watchlist symbol is cut off and the header ke
   // control: the checks are measuring something (the rail has symbols, the header has height)
   expect(await page.getByTestId('watch-row').count()).toBeGreaterThan(3);
   expect(headerHeight).toBeGreaterThan(40);
+});
+
+test('T3 (b): robots.txt is public, valid and disallows everything by default (D-119)', async ({
+  request,
+}) => {
+  const res = await request.get('/robots.txt', { maxRedirects: 0 });
+  expect(res.status()).toBe(200); // not a redirect to the login page
+  expect(res.headers()['content-type']).toContain('text/plain');
+  const lines = (await res.text())
+    .trim()
+    .split('\n')
+    .map((l) => l.trim());
+  expect(lines).toEqual(['User-Agent: *', 'Disallow: /']);
+  // control: a page that is not robots.txt is not served as plain text rules
+  const login = await request.get('/login');
+  expect(await login.text()).not.toContain('Disallow: /');
+});
+
+test('T3 (a): no table cell without a header relationship on the terminal (axe td-has-header), and the depth price is a row header', async ({
+  page,
+}) => {
+  await register(page);
+  await page.goto('/instruments/BTC-USD');
+  await expect(page.getByTestId('chart-ready')).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId('depth-ready')).toBeVisible({ timeout: 15_000 });
+  const r = await new AxeBuilder({ page }).withRules(['td-has-header']).analyze();
+  expect(r.violations.map((v) => v.id)).toEqual([]);
+  const first = page.getByTestId('depth-ask-row').first();
+  await expect(first.locator('th[scope="row"]')).toHaveCount(1);
+  await expect(first.getByTestId('depth-price')).toBeVisible();
+  // control: the rule really fires for a data table with cells and no headers
+  await page.evaluate(() => {
+    const t = document.createElement('table');
+    t.innerHTML =
+      '<tbody>' +
+      '<tr><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr>'.repeat(5) +
+      '</tbody>';
+    t.id = 'headerless';
+    document.body.append(t);
+  });
+  const bad = await new AxeBuilder({ page })
+    .withRules(['td-has-header'])
+    .include('#headerless')
+    .analyze();
+  expect(bad.violations.length).toBeGreaterThan(0);
+});
+
+test('T3 (c): the web fonts have metric-matched fallback faces, and the phone login page does not shift on a slow network', async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 2,
+    isMobile: true,
+    hasTouch: true,
+  });
+  const page = await context.newPage();
+  const cdp = await context.newCDPSession(page);
+  await cdp.send('Network.enable');
+  await cdp.send('Network.emulateNetworkConditions', {
+    offline: false,
+    latency: 150,
+    downloadThroughput: (1.6 * 1024 * 1024) / 8,
+    uploadThroughput: (750 * 1024) / 8,
+  });
+  await page.addInitScript(() => {
+    (window as unknown as { __cls: number }).__cls = 0;
+    new PerformanceObserver((list) => {
+      for (const e of list.getEntries() as unknown as Array<{
+        value: number;
+        hadRecentInput: boolean;
+      }>) {
+        if (!e.hadRecentInput) (window as unknown as { __cls: number }).__cls += e.value;
+      }
+    }).observe({ type: 'layout-shift', buffered: true });
+  });
+  await page.goto('/login', { waitUntil: 'load' });
+  await page.waitForTimeout(3500);
+  const faces = await page.evaluate(() =>
+    [...document.styleSheets]
+      .flatMap((s) => [...s.cssRules])
+      .filter((r) => r instanceof CSSFontFaceRule)
+      .map((r) => (r as CSSFontFaceRule).style.getPropertyValue('font-family').replaceAll('"', '')),
+  );
+  expect(faces).toContain('Inter Fallback');
+  expect(faces).toContain('JetBrains Mono Fallback');
+  const stack = await page.evaluate(() => getComputedStyle(document.body).fontFamily);
+  expect(stack).toContain('Inter Fallback');
+  const cls = await page.evaluate(() => (window as unknown as { __cls: number }).__cls);
+  expect(cls).toBeLessThan(0.1);
+  // control: the observer does record a real shift
+  await page.evaluate(() => {
+    const m = document.querySelector('main');
+    if (m) m.style.paddingTop = '120px';
+  });
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => (window as unknown as { __cls: number }).__cls)).toBeGreaterThan(
+    cls,
+  );
+  await context.close();
 });

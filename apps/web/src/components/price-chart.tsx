@@ -82,6 +82,8 @@ export default function PriceChart(props: PriceChartProps) {
       timeScale: { borderColor: cssVar('--line'), timeVisible: true, secondsVisible: false },
       localization: { priceFormatter: (p: number) => axisLabel(p, decimals) },
     });
+    // the library lays its canvases out in <table> elements; they hold no data, so assistive technology should skip them
+    el.querySelectorAll('table').forEach((t) => t.setAttribute('role', 'presentation'));
     const candles = chart.addSeries(CandlestickSeries, {
       upColor: cssVar('--up'),
       downColor: cssVar('--down'),

@@ -34,7 +34,7 @@ function Row({
       data-mine={row.mine.length > 0 ? 'true' : 'false'}
       className="relative border-t border-line"
     >
-      <td className={`${CELL} relative text-right`}>
+      <th scope="row" className={`${CELL} relative text-right font-normal`}>
         <span
           aria-hidden="true"
           data-testid="depth-bar"
@@ -54,7 +54,7 @@ function Row({
         >
           {formatPrice(row.price)}
         </button>
-      </td>
+      </th>
       <td className={`${CELL} num text-right text-text-1`} data-testid="depth-size">
         {formatQty(row.size)}
       </td>

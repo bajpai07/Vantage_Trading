@@ -63,7 +63,7 @@ export function TerminalChrome(props: {
             <Brand />
           </Link>
           <AppNav />
-          <div className="order-last w-full md:order-none md:ml-auto md:w-auto md:min-w-[260px] md:max-w-[420px] md:flex-1">
+          <div className="order-last w-full md:order-none md:ml-auto md:w-auto md:min-w-[200px] xl:min-w-[260px] md:max-w-[420px] md:flex-1">
             <SearchBox />
           </div>
           <HeaderEquity />

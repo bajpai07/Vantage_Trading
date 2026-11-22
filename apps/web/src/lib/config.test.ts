@@ -27,6 +27,7 @@ describe('loadWebConfig', () => {
       quotePollMs: DEFAULT_QUOTE_POLL_MS,
       ordersPollMs: DEFAULT_ORDERS_POLL_MS,
       demoAccounts: false,
+      allowIndexing: false,
       trustForwardedFor: true,
     });
     expect(DEFAULT_POLL_MS).toBe(15_000);
@@ -49,6 +50,7 @@ describe('loadWebConfig', () => {
       quotePollMs: 1500,
       ordersPollMs: 3000,
       demoAccounts: false,
+      allowIndexing: false,
       trustForwardedFor: true,
     });
   });
@@ -67,6 +69,15 @@ describe('loadWebConfig', () => {
     expect(loadWebConfig({ DEMO_ACCOUNTS: 'on' }).demoAccounts).toBe(true);
     for (const v of ['true', 'ON', '1', '']) {
       expect(fail({ DEMO_ACCOUNTS: v }).issues.map((i) => i.name)).toContain('DEMO_ACCOUNTS');
+    }
+  });
+
+  it('ALLOW_INDEXING is off unless exactly "on" (D-119; controls: on loads, junk is refused)', () => {
+    expect(loadWebConfig({}).allowIndexing).toBe(false);
+    expect(loadWebConfig({ ALLOW_INDEXING: 'off' }).allowIndexing).toBe(false);
+    expect(loadWebConfig({ ALLOW_INDEXING: 'on' }).allowIndexing).toBe(true);
+    for (const v of ['true', 'ON', '1', '']) {
+      expect(fail({ ALLOW_INDEXING: v }).issues.map((i) => i.name)).toContain('ALLOW_INDEXING');
     }
   });
 

@@ -44,9 +44,11 @@
   --down-bar: rgba(255, 122, 122, 0.45);
 
   /* typography */
-  --font-ui: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-ui:
+    'Inter Variable', 'Inter Fallback', Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-num:
-    'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+    'JetBrains Mono Variable', 'JetBrains Mono Fallback', 'JetBrains Mono', ui-monospace,
+    'Cascadia Mono', Consolas, monospace;
 
   /* shape and elevation (no radius above 8px; shadows only for overlays) */
   --radius-sm: 2px;
