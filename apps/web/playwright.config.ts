@@ -37,7 +37,11 @@ export default defineConfig({
     {
       name: 'chromium',
       // a project-level testIgnore replaces the top-level one, so always-open is repeated here
-      testIgnore: ALT ? /phone.spec.ts/ : [/phone.spec.ts/, /always-open.spec.ts/],
+      // M11: the screenshot spec runs only when M11_SHOTS is set (it is not part of a normal run)
+      testIgnore: [
+        ...(ALT ? [/phone.spec.ts/] : [/phone.spec.ts/, /always-open.spec.ts/]),
+        ...(process.env.M11_SHOTS === undefined ? [/m11-screens.spec.ts/] : []),
+      ],
       use: { ...devices['Desktop Chrome'] },
     },
     ...(ALT
