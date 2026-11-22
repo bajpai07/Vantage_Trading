@@ -372,7 +372,7 @@ export function InstrumentView(props: {
               symbol={instrument.symbol}
               on={watchlist.state.symbols.includes(instrument.symbol)}
               disabled={watchlist.full}
-              onToggle={() => watchlist.toggle(instrument.symbol, instrument.name)}
+              onToggle={() => watchlist.toggle(instrument.symbol)}
             />
             <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-text-2">
               <span>

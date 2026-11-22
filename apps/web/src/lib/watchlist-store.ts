@@ -16,31 +16,19 @@ export const DEFAULT_WATCHLIST: readonly string[] = [
   'DOGE-USD',
 ];
 
-/** The instrument master names of the default symbols (a quote carries no name). Other symbols show their ticker only. */
-export const DEFAULT_NAMES: Readonly<Record<string, string>> = {
-  AAPL: 'Apple Inc.',
-  MSFT: 'Microsoft',
-  NVDA: 'NVIDIA',
-  SPY: 'S&P 500 ETF',
-  'BTC-USD': 'Bitcoin',
-  'ETH-USD': 'Ethereum',
-  'SOL-USD': 'Solana',
-  'XRP-USD': 'XRP',
-  'DOGE-USD': 'Dogecoin',
-};
-
 export const WATCHLIST_MAX = 50;
 export const WATCHLIST_KEY = 'vantage.watchlist.v1';
 
+/**
+ * What is saved: the symbols only. Names are not kept here (M11 T4): the rail asks the server for them
+ * (GET /v1/instruments?symbols=), once when it loads and once when the list changes.
+ */
 export interface WatchlistState {
   readonly symbols: readonly string[];
-  /** Names learned when a symbol was starred from its own page (symbol -> name). */
-  readonly names: Readonly<Record<string, string>>;
 }
 
 export const DEFAULT_STATE: WatchlistState = {
   symbols: DEFAULT_WATCHLIST,
-  names: DEFAULT_NAMES,
 };
 
 /** A list of valid, unique, upper-case symbols, at most WATCHLIST_MAX. Anything else is dropped, not repaired. */
@@ -57,16 +45,6 @@ export function sanitizeSymbols(input: unknown): string[] {
   return out;
 }
 
-function sanitizeNames(input: unknown, symbols: readonly string[]): Record<string, string> {
-  const out: Record<string, string> = {};
-  if (typeof input !== 'object' || input === null) return out;
-  for (const s of symbols) {
-    const n = (input as Record<string, unknown>)[s];
-    if (typeof n === 'string' && n.length > 0 && n.length <= 60) out[s] = n;
-  }
-  return out;
-}
-
 /** Parses what storage returned. Corrupt or wrong-shaped JSON gives null (the caller uses the default list). */
 export function parseStored(raw: string | null): WatchlistState | null {
   if (raw === null) return null;
@@ -76,11 +54,7 @@ export function parseStored(raw: string | null): WatchlistState | null {
     const stored = (v as { symbols?: unknown }).symbols;
     // an explicitly saved empty list is a real choice ("I removed everything"); a missing or non-array field is corruption
     if (!Array.isArray(stored)) return null;
-    const symbols = sanitizeSymbols(stored);
-    return {
-      symbols,
-      names: { ...DEFAULT_NAMES, ...sanitizeNames((v as { names?: unknown }).names, symbols) },
-    };
+    return { symbols: sanitizeSymbols(stored) };
   } catch {
     return null;
   }
@@ -117,10 +91,7 @@ export function loadWatchlist(storage: StorageLike | null): {
 export function saveWatchlist(storage: StorageLike | null, state: WatchlistState): boolean {
   if (storage === null) return false;
   try {
-    storage.setItem(
-      WATCHLIST_KEY,
-      JSON.stringify({ v: 1, symbols: state.symbols, names: state.names }),
-    );
+    storage.setItem(WATCHLIST_KEY, JSON.stringify({ v: 1, symbols: state.symbols }));
     return true;
   } catch {
     return false;
@@ -128,15 +99,12 @@ export function saveWatchlist(storage: StorageLike | null, state: WatchlistState
 }
 
 /** Adds the symbol (at the end) or removes it. A full list (50) refuses the add and returns the same list. */
-export function toggleSymbol(state: WatchlistState, symbol: string, name?: string): WatchlistState {
+export function toggleSymbol(state: WatchlistState, symbol: string): WatchlistState {
   if (state.symbols.includes(symbol)) {
     return { ...state, symbols: state.symbols.filter((s) => s !== symbol) };
   }
   if (state.symbols.length >= WATCHLIST_MAX) return state;
-  return {
-    symbols: [...state.symbols, symbol],
-    names: name === undefined ? state.names : { ...state.names, [symbol]: name },
-  };
+  return { symbols: [...state.symbols, symbol] };
 }
 
 /** Drops the symbols the feed does not know (D-104: validated against the feed on load). */

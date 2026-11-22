@@ -7,6 +7,8 @@ import {
   CreateWatchlistRequest,
   FeedInfoResponse,
   InstrumentItem,
+  InstrumentNamesQuery,
+  InstrumentNamesResponse,
   MarketStatusResponse,
   QuoteItem,
   QuotesQuery,
@@ -318,5 +320,30 @@ describe('quote day-change fields (M7b, D-82)', () => {
     expect(QuoteItem.safeParse(unavailable).success).toBe(true);
     expect(QuoteItem.safeParse({ ...unavailable, ...change }).success).toBe(false);
     expect(QuoteItem.safeParse({ ...unavailable, prevClose: null }).success).toBe(false);
+  });
+});
+
+describe('InstrumentNamesQuery and InstrumentNamesResponse (M11 T4)', () => {
+  it('upper-cases and de-duplicates the symbols (control: a clean list passes)', () => {
+    expect(InstrumentNamesQuery.parse({ symbols: 'aapl, MSFT ,aapl' }).symbols).toEqual([
+      'AAPL',
+      'MSFT',
+    ]);
+  });
+  it('refuses 0 and 51 symbols, a malformed symbol and unknown fields; accepts exactly 50', () => {
+    const fifty = Array.from({ length: 50 }, (_, i) => `S${String(i)}`).join(',');
+    expect(InstrumentNamesQuery.safeParse({ symbols: fifty }).success).toBe(true);
+    expect(InstrumentNamesQuery.safeParse({ symbols: `${fifty},S50` }).success).toBe(false);
+    expect(InstrumentNamesQuery.safeParse({ symbols: '' }).success).toBe(false);
+    expect(InstrumentNamesQuery.safeParse({ symbols: 'AAPL,bad symbol!' }).success).toBe(false);
+    expect(InstrumentNamesQuery.safeParse({ symbols: 'AAPL', extra: 1 }).success).toBe(false);
+  });
+  it('the response carries exactly symbol, name and asset class', () => {
+    const ok = { instruments: [{ symbol: 'AAPL', name: 'Apple Inc.', assetClass: 'EQUITY' }] };
+    expect(InstrumentNamesResponse.safeParse(ok).success).toBe(true);
+    expect(
+      InstrumentNamesResponse.safeParse({ instruments: [{ ...ok.instruments[0], price: '1.00' }] })
+        .success,
+    ).toBe(false);
   });
 });

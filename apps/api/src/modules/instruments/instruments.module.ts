@@ -6,15 +6,26 @@ import {
   Module,
   Param,
   Query,
+  Req,
   UseGuards,
 } from '@nestjs/common';
 import type pg from 'pg';
-import { InstrumentItem, SearchQuery, SearchResponse, SymbolSchema } from '@vantage/contracts';
+import {
+  InstrumentItem,
+  InstrumentNamesQuery,
+  InstrumentNamesResponse,
+  SearchQuery,
+  SearchResponse,
+  SymbolSchema,
+} from '@vantage/contracts';
 import { MVP_TRADABLE_GATE } from '@vantage/engine';
 import { parse } from '@vantage/money';
-import { AppError } from '../../common/errors.js';
+import { AppError, unauthenticated } from '../../common/errors.js';
+import type { AppRequest } from '../../common/http.js';
 import { ZodValidationPipe } from '../../common/zod.pipe.js';
-import { POOL } from '../../tokens.js';
+import { CLOCK, INSTRUMENT_NAMES_LIMITER, POOL } from '../../tokens.js';
+import type { Clock } from '../../tokens.js';
+import { RateLimiter } from '../auth/rate-limiter.js';
 import { SessionGuard, SessionModule } from '../auth/session.guard.js';
 import { FeedInfoService, FeedModule } from '../feed/feed.module.js';
 import { findBySymbols, searchInstruments } from './search.js';
@@ -66,13 +77,44 @@ export class InstrumentsService {
   }
 }
 
+/** Name lookups one user may make per minute: the watchlist asks once on load and once when its list changes. */
+export const INSTRUMENT_NAMES_PER_MINUTE = 60;
+
 @Controller('v1/instruments')
 @UseGuards(SessionGuard)
 export class InstrumentsController {
   constructor(
     @Inject(InstrumentsService) private readonly instruments: InstrumentsService,
     @Inject(FeedInfoService) private readonly feed: FeedInfoService,
+    @Inject(INSTRUMENT_NAMES_LIMITER) private readonly namesLimiter: RateLimiter,
   ) {}
+
+  /**
+   * M11 T4: names for a list of symbols (1 to 50), read-only. Session-only like the quotes route, cost-limited per user.
+   * A symbol the instrument master does not know is absent from the answer. Declared before ':symbol' so the two never clash.
+   */
+  @Get()
+  async names(
+    @Query(new ZodValidationPipe(InstrumentNamesQuery)) query: InstrumentNamesQuery,
+    @Req() req: AppRequest,
+  ): Promise<InstrumentNamesResponse> {
+    if (req.auth === undefined) throw unauthenticated();
+    const userId = req.auth.userId;
+    if (this.namesLimiter.count(userId) >= INSTRUMENT_NAMES_PER_MINUTE) {
+      throw new AppError(429, 'RATE_LIMITED', 'Too many lookups. Try again shortly.', {
+        'Retry-After': String(this.namesLimiter.retryAfterSeconds(userId)),
+      });
+    }
+    this.namesLimiter.record(userId);
+    const rows = await this.instruments.findBySymbols(query.symbols);
+    return InstrumentNamesResponse.parse({
+      instruments: rows.map((r) => ({
+        symbol: r.symbol,
+        name: r.name,
+        assetClass: r.assetClass as InstrumentItem['assetClass'],
+      })),
+    });
+  }
 
   @Get('search')
   async search(
@@ -114,7 +156,19 @@ export class InstrumentsController {
 @Module({
   imports: [SessionModule, FeedModule],
   controllers: [InstrumentsController],
-  providers: [InstrumentsService],
+  providers: [
+    InstrumentsService,
+    {
+      provide: INSTRUMENT_NAMES_LIMITER,
+      inject: [CLOCK],
+      useFactory: (clock: Clock) =>
+        new RateLimiter({
+          limit: INSTRUMENT_NAMES_PER_MINUTE,
+          windowMs: 60_000,
+          now: () => clock.now().getTime(),
+        }),
+    },
+  ],
   exports: [InstrumentsService],
 })
 export class InstrumentsModule {}

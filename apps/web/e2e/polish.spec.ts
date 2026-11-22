@@ -210,3 +210,93 @@ test('T3 (c): the web fonts have metric-matched fallback faces, and the phone lo
   );
   await context.close();
 });
+
+test.describe('T4: watchlist names come from the server (GET /v1/instruments?symbols=)', () => {
+  const isLookup = (url: string): boolean => /\/api\/v1\/instruments\?symbols=/.test(url);
+
+  test('the rail shows the names the server sends, not a table in the browser (a name the test rewrites appears)', async ({
+    page,
+  }) => {
+    await register(page);
+    await page.route(
+      (u) => isLookup(u.toString()),
+      async (route) => {
+        const res = await route.fetch();
+        const body = (await res.json()) as { instruments: Array<{ symbol: string; name: string }> };
+        for (const i of body.instruments) if (i.symbol === 'AAPL') i.name = 'Server Says Apple';
+        await route.fulfill({ response: res, json: body });
+      },
+    );
+    await page.goto('/instruments/MSFT');
+    const aapl = page.locator('[data-testid="watch-row"][data-symbol="AAPL"]');
+    await expect(aapl).toContainText('Server Says Apple');
+    // control: the others show the real server names
+    await expect(page.locator('[data-testid="watch-row"][data-symbol="MSFT"]')).not.toContainText(
+      'Server Says',
+    );
+  });
+
+  test('exactly one lookup on load, one more only for a symbol added later, and none while idle (no polling)', async ({
+    page,
+  }) => {
+    await register(page);
+    const lookups: string[] = [];
+    page.on('request', (r) => {
+      if (isLookup(r.url()))
+        lookups.push(decodeURIComponent(new URL(r.url()).searchParams.get('symbols') ?? ''));
+    });
+    await page.goto('/instruments/AAPL');
+    await expect(page.getByTestId('watch-row').first()).toBeVisible();
+    await page.waitForTimeout(1500);
+    expect(lookups).toHaveLength(1);
+    expect(lookups[0]?.split(',').sort()).toEqual(
+      [
+        'AAPL',
+        'BTC-USD',
+        'DOGE-USD',
+        'ETH-USD',
+        'MSFT',
+        'NVDA',
+        'SOL-USD',
+        'SPY',
+        'XRP-USD',
+      ].sort(),
+    );
+    // idle: still one (the quotes poll runs, the name lookup does not)
+    await page.waitForTimeout(7000);
+    expect(lookups).toHaveLength(1);
+    // add a symbol that is not in the default list: one more request, for that symbol only
+    await setQuote('TSLA', '250.00', '250.10', { last: '250.05' });
+    await page.goto('/instruments/TSLA');
+    await expect(page.getByTestId('watch-add-current')).toBeVisible();
+    const before = lookups.length;
+    await page.getByTestId('watch-add-current').getByRole('button').click();
+    await expect(page.locator('[data-testid="watch-row"][data-symbol="TSLA"]')).toBeVisible();
+    await expect.poll(() => lookups.length).toBeGreaterThan(before);
+    expect(lookups[lookups.length - 1]).toBe('TSLA');
+    await expect(page.locator('[data-testid="watch-row"][data-symbol="TSLA"]')).toContainText(
+      'Tesla',
+    );
+  });
+
+  test('a failed lookup shows tickers only, does not break the rail, and is not retried in a loop', async ({
+    page,
+  }) => {
+    await register(page);
+    let n = 0;
+    await page.route(
+      (u) => isLookup(u.toString()),
+      (route) => {
+        n += 1;
+        return route.fulfill({ status: 500, json: { error: { code: 'INTERNAL', message: 'x' } } });
+      },
+    );
+    await page.goto('/instruments/AAPL');
+    await expect(page.getByTestId('watch-row').first()).toBeVisible();
+    await expect(page.locator('[data-testid="watch-row"][data-symbol="MSFT"]')).toContainText(
+      'MSFT',
+    );
+    await page.waitForTimeout(4000);
+    expect(n).toBe(1);
+  });
+});

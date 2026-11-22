@@ -20,7 +20,7 @@ export interface Watchlist {
   /** false when browser storage is blocked or full: the list then lives in memory for this visit only. */
   readonly saved: boolean;
   readonly full: boolean;
-  readonly toggle: (symbol: string, name?: string) => void;
+  readonly toggle: (symbol: string) => void;
   readonly forget: (unknown: readonly string[]) => void;
 }
 
@@ -42,7 +42,7 @@ export function useWatchlist(): Watchlist {
   }, []);
 
   const toggle = useCallback(
-    (symbol: string, name?: string) => commit(toggleSymbol(state, symbol, name)),
+    (symbol: string) => commit(toggleSymbol(state, symbol)),
     [commit, state],
   );
   const forget = useCallback(

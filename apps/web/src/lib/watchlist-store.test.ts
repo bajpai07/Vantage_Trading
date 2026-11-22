@@ -1,7 +1,6 @@
 // M9a D-104: the watchlist storage. Blocked storage, corrupt JSON, more than 50 items, unknown symbols dropped, the default list.
 import { describe, expect, it } from 'vitest';
 import {
-  DEFAULT_NAMES,
   DEFAULT_STATE,
   DEFAULT_WATCHLIST,
   WATCHLIST_KEY,
@@ -40,7 +39,8 @@ describe('the default list (D-104)', () => {
   it('is 9 documented seeded symbols, all valid and unique', () => {
     expect(DEFAULT_WATCHLIST).toHaveLength(9);
     expect(sanitizeSymbols([...DEFAULT_WATCHLIST])).toEqual([...DEFAULT_WATCHLIST]);
-    for (const s of DEFAULT_WATCHLIST) expect(DEFAULT_NAMES[s]).toBeTruthy();
+    // M11 T4: there is no table of names any more; the state is the symbols only
+    expect(Object.keys(DEFAULT_STATE)).toEqual(['symbols']);
   });
 });
 
@@ -73,14 +73,29 @@ describe('loading', () => {
   });
 });
 
+describe('an older saved list that carries names (M9a to M10)', () => {
+  it('still loads: the symbols are kept and the stored names are ignored', () => {
+    const old = JSON.stringify({
+      v: 1,
+      symbols: ['AAPL', 'GOOGL'],
+      names: { GOOGL: 'Alphabet Inc. Class A' },
+    });
+    const r = parseStored(old);
+    expect(r?.symbols).toEqual(['AAPL', 'GOOGL']);
+    expect(Object.keys(r ?? {})).toEqual(['symbols']);
+  });
+});
+
 describe('saving and toggling', () => {
   it('round-trips through storage; a failing store reports false and never throws', () => {
     const store = memory();
-    const next = toggleSymbol(DEFAULT_STATE, 'GOOGL', 'Alphabet Inc. Class A');
+    const next = toggleSymbol(DEFAULT_STATE, 'GOOGL');
     expect(saveWatchlist(store, next)).toBe(true);
     const back = loadWatchlist(store).state;
     expect(back.symbols).toContain('GOOGL');
-    expect(back.names.GOOGL).toBe('Alphabet Inc. Class A');
+    // names are not saved (M11 T4): they come from the server
+    expect(JSON.stringify(store.getItem(WATCHLIST_KEY))).not.toContain('Alphabet');
+    expect(Object.keys(back)).toEqual(['symbols']);
     expect(saveWatchlist(blocked, next)).toBe(false);
     expect(saveWatchlist(null, next)).toBe(false);
   });
@@ -93,7 +108,6 @@ describe('saving and toggling', () => {
   it('a full list (50) refuses another add (control: it still removes)', () => {
     const full = {
       symbols: Array.from({ length: WATCHLIST_MAX }, (_, i) => `S${String(i)}`),
-      names: {},
     };
     expect(toggleSymbol(full, 'NEW')).toBe(full);
     expect(toggleSymbol(full, 'S0').symbols).toHaveLength(WATCHLIST_MAX - 1);
@@ -102,7 +116,7 @@ describe('saving and toggling', () => {
 
 describe('unknown symbols (validated against the feed on load)', () => {
   it('drops exactly the symbols the feed does not know', () => {
-    const s = { symbols: ['AAPL', 'NOPE', 'BTC-USD'], names: {} };
+    const s = { symbols: ['AAPL', 'NOPE', 'BTC-USD'] };
     expect(dropUnknown(s, ['NOPE']).symbols).toEqual(['AAPL', 'BTC-USD']);
     expect(dropUnknown(s, [])).toBe(s);
   });

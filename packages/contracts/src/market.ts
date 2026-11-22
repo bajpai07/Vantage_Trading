@@ -49,6 +49,33 @@ export type InstrumentItem = z.output<typeof InstrumentItem>;
 export const SearchResponse = z.strictObject({ results: z.array(InstrumentItem).max(20) });
 export type SearchResponse = z.output<typeof SearchResponse>;
 
+/**
+ * The batch name lookup (M11 T4): symbols to names, so the watchlist needs no table of names of its own. Read-only, the same
+ * 1 to 50 symbols as the quotes route (upper-cased, de-duplicated); a symbol the instrument master does not know is simply
+ * absent from the answer.
+ */
+export const InstrumentNamesQuery = z.strictObject({
+  symbols: z
+    .string()
+    .min(1)
+    .max(1000)
+    .transform((s) => [...new Set(s.split(',').map((p) => p.trim().toUpperCase()))])
+    .pipe(z.array(z.string().regex(SYMBOL_PATTERN, 'must be a ticker symbol')).min(1).max(50)),
+});
+export type InstrumentNamesQuery = z.output<typeof InstrumentNamesQuery>;
+
+export const InstrumentNameItem = z.strictObject({
+  symbol: z.string(),
+  name: z.string(),
+  assetClass: AssetClass,
+});
+export type InstrumentNameItem = z.output<typeof InstrumentNameItem>;
+
+export const InstrumentNamesResponse = z.strictObject({
+  instruments: z.array(InstrumentNameItem).max(50),
+});
+export type InstrumentNamesResponse = z.output<typeof InstrumentNamesResponse>;
+
 // ---- quotes ----------------------------------------------------------------------------------------
 
 export const QuotesQuery = z.strictObject({

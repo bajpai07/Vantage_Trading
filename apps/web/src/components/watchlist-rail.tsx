@@ -6,6 +6,7 @@ import type { QuoteItem } from '@vantage/contracts';
 import { freshnessView } from '../lib/freshness';
 import { DASH, formatPrice } from '../lib/money';
 import type { useWatchlist } from '../lib/use-watchlist';
+import { useInstrumentNames } from '../lib/use-instrument-names';
 import { useWatchlistQuotes } from '../lib/use-watchlist-quotes';
 import { ChangeCell } from './change-cell';
 import { FlashPrice } from './flash-price';
@@ -87,6 +88,7 @@ export function WatchlistRail({
 }) {
   const { state, loaded, saved, full, toggle, forget } = watchlist;
   const q = useWatchlistQuotes(state.symbols, pollMs, loaded);
+  const serverNames = useInstrumentNames(state.symbols, loaded);
 
   // the feed does not know these: drop them from the saved list
   useEffect(() => {
@@ -121,7 +123,7 @@ export function WatchlistRail({
           {state.symbols.map((symbol) => {
             const quote = q.quotes[symbol];
             const selected = symbol === current;
-            const name = state.names[symbol];
+            const name = serverNames[symbol] ?? (symbol === current ? currentName : undefined);
             return (
               <li
                 key={symbol}
@@ -203,7 +205,7 @@ export function WatchlistRail({
           <button
             type="button"
             disabled={full}
-            onClick={() => toggle(current, currentName)}
+            onClick={() => toggle(current)}
             className="w-full rounded-md border border-line-strong px-3 py-1.5 text-left text-[12px] text-text-1 hover:bg-bg-3 disabled:opacity-50"
           >
             <span aria-hidden="true">☆ </span>Add {current} to your watchlist

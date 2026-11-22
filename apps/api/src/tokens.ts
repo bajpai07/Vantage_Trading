@@ -28,4 +28,6 @@ export const CANDLE_PROVIDER = Symbol('CANDLE_PROVIDER');
 /** D-117: the worker-thread pool that computes candles (null = inline). */
 export const CANDLE_POOL = Symbol('CANDLE_POOL');
 export const CANDLES_LIMITER = Symbol('CANDLES_LIMITER');
+/** M11 T4: the per-user limiter of the batch instrument-name lookup (a fixed, documented allowance). */
+export const INSTRUMENT_NAMES_LIMITER = Symbol('INSTRUMENT_NAMES_LIMITER');
 export const DEPTH_LIMITER = Symbol('DEPTH_LIMITER');
