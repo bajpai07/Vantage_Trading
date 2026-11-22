@@ -151,7 +151,9 @@ export function WatchlistRail({
                       </span>
                     </span>
                   </span>
-                  <span className={`${fullLayout ? 'block' : 'hidden xl:block'} text-right`}>
+                  <span
+                    className={`${fullLayout ? 'block' : 'hidden xl:block'} shrink-0 whitespace-nowrap text-right`}
+                  >
                     {quote === undefined ? (
                       <span
                         className="num text-text-2"

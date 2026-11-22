@@ -95,6 +95,9 @@ test('items 7 and 9: at 1024 px no watchlist symbol is cut off and the header ke
   await register(page);
   await page.goto('/instruments/AAPL');
   await expect(page.getByTestId('watch-row').first()).toBeVisible();
+  // measure only once the quotes (and so the freshness dots) are in: the dot is part of the row's width
+  await expect(page.getByTestId('watch-dot').first()).toBeVisible();
+  await expect.poll(() => page.getByTestId('watch-dot').count()).toBeGreaterThanOrEqual(9);
   const cut = await page.evaluate(() =>
     [...document.querySelectorAll('[data-testid="terminal-rail"] .truncate')]
       .filter((e) => e.scrollWidth > e.clientWidth)
@@ -299,4 +302,20 @@ test.describe('T4: watchlist names come from the server (GET /v1/instruments?sym
     await page.waitForTimeout(4000);
     expect(n).toBe(1);
   });
+});
+
+test('T4 follow-up: server names are longer than the old static ones, yet every watchlist row keeps one height and the price stays on one line', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await register(page);
+  await page.goto('/instruments/AAPL');
+  await expect(page.locator('[data-testid="watch-row"][data-symbol="SPY"]')).toContainText('SPDR');
+  const heights = await page
+    .locator('[data-testid="watch-row"]')
+    .evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().height)));
+  expect(heights.length).toBeGreaterThan(8);
+  expect(Math.max(...heights) - Math.min(...heights)).toBeLessThanOrEqual(2);
+  // control: a row really is measured (non-zero heights)
+  expect(Math.min(...heights)).toBeGreaterThan(40);
 });

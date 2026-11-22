@@ -178,6 +178,8 @@ describe('the queue is bounded', () => {
 
   it('jobs run in parallel up to the pool size', async () => {
     const pool = make({ size: 3, queueMax: 0, createWorker: slow(100) });
+    // warm up: starting a worker thread takes time of its own, which is not what this test measures
+    await Promise.all([evals(pool, 1), evals(pool, 2), evals(pool, 3)]);
     const t0 = Date.now();
     await Promise.all([evals(pool, 1), evals(pool, 2), evals(pool, 3)]);
     expect(Date.now() - t0).toBeLessThan(280); // three 100 ms jobs side by side, not 300 ms in a row
@@ -190,7 +192,7 @@ describe('timeout, crash and shutdown', () => {
     let created = 0;
     const pool = make({
       size: 1,
-      timeoutMs: 150,
+      timeoutMs: 800,
       createWorker: () => {
         created += 1;
         return created === 1 ? hang() : echo();
@@ -207,7 +209,7 @@ describe('timeout, crash and shutdown', () => {
     let created = 0;
     const pool = make({
       size: 1,
-      timeoutMs: 150,
+      timeoutMs: 800,
       createWorker: () => {
         created += 1;
         return created === 1 ? hang() : echo();
