@@ -28,6 +28,7 @@ RUN pnpm --filter @vantage/api deploy --prod --legacy /out/api \
 # The web app: the production build, the config the Next config file imports, and nothing else.
 RUN mkdir -p /out/web/src/lib \
  && cp -r apps/web/.next /out/web/.next \
+ && mkdir -p /out/web/public && cp -r apps/web/public/. /out/web/public/ \
  && cp apps/web/next.config.ts apps/web/tsconfig.json /out/web/ \
  && cp apps/web/src/lib/config.ts /out/web/src/lib/config.ts \
  && mkdir -p /out/migrate/tools /out/migrate/db \

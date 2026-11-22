@@ -44,3 +44,12 @@ test('control: with DEMO_ACCOUNTS off there is no demo button on the login or th
     await expect(page.getByTestId('demo-section'), path).toHaveCount(0);
   }
 });
+
+test('control: with DEMO_ACCOUNTS off a temporary-style account gets no sample-activity panel and no welcome hint (M11 D-118)', async ({
+  page,
+}) => {
+  await register(page, { email: `demo-flagoff-${Date.now().toString(36)}@demo.invalid` });
+  await expect(page.getByTestId('metric-equity')).toBeVisible();
+  await expect(page.getByTestId('sample-activity')).toHaveCount(0);
+  await expect(page.getByTestId('demo-welcome')).toHaveCount(0);
+});
