@@ -16,27 +16,28 @@ VANTAGE is a trading simulator for practice: an account starts with $10,000 of v
 
 ## 2. Numbers
 
-### 2.1 Tests, by layer (the latest fresh-clone run reported in M9b)
+### 2.1 Tests, by layer (the latest fresh-clone run, reported in M11)
 
-Fresh clone of commit `1cbc1c2`, M9b report section 5.1. M10 adds tests; its own counts are in [phase-reports/M10-report.md](phase-reports/M10-report.md).
+Fresh clone of commit `758e3df` (branch `phase/m11-polish`), M11 report section 5. For comparison the M9b fresh clone had 1,387 unit, 541 integration and 154 + 1 end-to-end tests.
 
-| Layer       | Result                                                                                         | Reproduce                                     |
-| ----------- | ---------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| Unit        | 52 files, **1,387 tests**, all passed                                                          | `pnpm test:unit` (also part of `pnpm verify`) |
-| Integration | 41 files plus 3 skipped files, **541 passed, 4 skipped**, twice in a row (392.9 s and 385.0 s) | `pnpm test:integration`                       |
-| End to end  | **154 passed** (default profile, desktop and phone projects) and **1 passed** (always-open)    | `pnpm --filter web test:e2e`                  |
+| Layer       | Result                                                                                                          | Reproduce                                     |
+| ----------- | --------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| Unit        | 59 files, **1,434 tests**, all passed                                                                           | `pnpm test:unit` (also part of `pnpm verify`) |
+| Integration | 44 files plus 4 skipped files, **559 passed, 5 skipped**, twice in a row (the second run 440 s)                 | `pnpm test:integration`                       |
+| End to end  | **185 passed** (default profile: desktop and phone projects) and **3 passed** (always-open); clean `git status` | `pnpm --filter web test:e2e`                  |
 
 ### 2.2 Benchmarks (not gates; Windows 11 with Docker Desktop, noisy machine, real HTTP and Postgres)
 
-| Measurement                                                                   | Result                                                                                    | Source                  | Reproduce                |
-| ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ----------------------- | ------------------------ |
-| 1,000 sequential fractional market orders (BTC-USD, alternating BUY and SELL) | p50 33.4 ms, p95 38.5 ms, p99 48.9 ms, 29.4 orders/s, 30.0 database round trips per order | M8 report, benchmark    | `pnpm bench:orders:http` |
-| Resting limit accept, 1,000 orders                                            | quiet machine p50 16.4 ms, p95 18.2 ms; loaded machine p50 35.1 ms, p95 41.4 ms           | M8b-1 report, section 6 | `pnpm bench:orders:http` |
-| Matcher tick over 1,000 open orders, no fill                                  | 29 to 38 ms (loaded: 65 ms)                                                               | M8b-1 report, section 6 | M8b-1 matcher tests      |
-| Matcher tick that fills 1,000 orders (one transaction each)                   | 23.6 to 24.7 s (about 24 ms per fill); loaded 52.1 s (about 52 ms per fill)               | M8b-1 report, section 6 | M8b-1 matcher tests      |
-| Evaluating 5,000 open orders                                                  | 98 to 220 ms. **The 50 ms target was missed**; a bound of 2,000 ms is asserted            | M8b-1 report, section 6 | M8b-1 matcher tests      |
-| `GET /v1/portfolio`, 200 positions, 5,000 executions                          | p50 93.4 ms, p95 162.2 ms, 5 database round trips                                         | M5 report               | `pnpm bench:portfolio`   |
-| `GET /v1/market/depth?levels=25`, cold cache                                  | p50 8.8 to 14.1 ms, p95 12.0 to 23.4 ms (through supertest)                               | M8b-2 report            | M8b-2 depth tests        |
+| Measurement                                                                                                                    | Result                                                                                                                                                                                                                   | Source                  | Reproduce                   |
+| ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------- | --------------------------- |
+| 1,000 sequential fractional market orders (BTC-USD, alternating BUY and SELL)                                                  | p50 33.4 ms, p95 38.5 ms, p99 48.9 ms, 29.4 orders/s, 30.0 database round trips per order                                                                                                                                | M8 report, benchmark    | `pnpm bench:orders:http`    |
+| Resting limit accept, 1,000 orders                                                                                             | quiet machine p50 16.4 ms, p95 18.2 ms; loaded machine p50 35.1 ms, p95 41.4 ms                                                                                                                                          | M8b-1 report, section 6 | `pnpm bench:orders:http`    |
+| Matcher tick over 1,000 open orders, no fill                                                                                   | 29 to 38 ms (loaded: 65 ms)                                                                                                                                                                                              | M8b-1 report, section 6 | M8b-1 matcher tests         |
+| Matcher tick that fills 1,000 orders (one transaction each)                                                                    | 23.6 to 24.7 s (about 24 ms per fill); loaded 52.1 s (about 52 ms per fill)                                                                                                                                              | M8b-1 report, section 6 | M8b-1 matcher tests         |
+| Evaluating 5,000 open orders                                                                                                   | 98 to 220 ms. **The 50 ms target was missed**; a bound of 2,000 ms is asserted                                                                                                                                           | M8b-1 report, section 6 | M8b-1 matcher tests         |
+| `GET /v1/portfolio`, 200 positions, 5,000 executions                                                                           | p50 93.4 ms, p95 162.2 ms, 5 database round trips                                                                                                                                                                        | M5 report               | `pnpm bench:portfolio`      |
+| 5 cold maximum `1d` candle requests in flight while timing `POST /v1/orders` and `GET /v1/quotes` (30 samples each, 10 bursts) | Inline (`CANDLE_WORKERS=0`): orders p95 **6,195.7 ms**, quotes p95 **6,297.2 ms**. Worker threads (`CANDLE_WORKERS=2`): orders p95 **142.0 ms**, quotes p95 **34.3 ms**. No load: orders p95 98.8 ms, quotes p95 20.7 ms | M11 report, section 6   | `pnpm bench:candle-workers` |
+| `GET /v1/market/depth?levels=25`, cold cache                                                                                   | p50 8.8 to 14.1 ms, p95 12.0 to 23.4 ms (through supertest)                                                                                                                                                              | M8b-2 report            | M8b-2 depth tests           |
 
 The earlier M4b before-and-after comparison was not taken under equal conditions, so no latency improvement is claimed from it (M4b report).
 
@@ -95,6 +96,18 @@ Every vector is a hard-coded string in a test with the arithmetic in a comment n
 | L                       | Depth sizes reproduce: bid level 1 has noise 736 permille, notional 33,120 USD and quantity 0.36804089 (an independent BigInt implementation)        | `packages/engine/src/depth.test.ts`                    |
 
 Reproduce: `pnpm test:unit`; the same vectors run again over HTTP in the integration tests. The diagram numbers in [ARCHITECTURE_DIAGRAMS.md](ARCHITECTURE_DIAGRAMS.md) are checked against these strings by `tools/diagrams.test.ts`.
+
+### 2.6 Lighthouse (Lighthouse 13.6.0, the production build in the compose stack; single runs, read as ranges)
+
+Scores are Performance / Accessibility / Best practices / SEO. Full method, all runs and the corrections to M10's method are in [phase-reports/m11/LIGHTHOUSE.md](phase-reports/m11/LIGHTHOUSE.md).
+
+| Page                        | Before (start of M11 T3)                      | After, default (`ALLOW_INDEXING=off`)       | After, `ALLOW_INDEXING=on`     |
+| --------------------------- | --------------------------------------------- | ------------------------------------------- | ------------------------------ |
+| Login, phone                | 75 to 78 / 100 / 96 / 91; CLS up to **0.170** | 84 to 89 / 100 / 96 / **63**; CLS **0.002** | 84 / 100 / 96 / 100; CLS 0.002 |
+| Terminal (BTC-USD), phone   | 72 / 100 / 100 / 100; CLS **0.407**           | 93 / 100 / 100 / **63**; CLS **0.003**      | 94 / 100 / 100 / 100           |
+| Terminal (BTC-USD), desktop | 100 / 100 / 100 / 100; CLS 0.026              | 100 / 100 / 100 / **63**; CLS 0.015         | 100 / 100 / 100 / 100          |
+
+SEO reads 63 by default only because `robots.txt` deliberately disallows everything (Lighthouse's `is-crawlable` fails by design). Reproduce: `npx lighthouse@13.6.0 <url> --preset=desktop` (signed-in pages need a persistent browser and `--disable-storage-reset`).
 
 ## 3. Decision index
 
@@ -231,18 +244,23 @@ Every decision in [specs/DECISIONS.md](specs/DECISIONS.md), one line each. Gener
 
 These are real defects or traps that a test, not a person, exposed. Each is in a phase report with the full output.
 
-| Where | What was found                                                                                                                                                                                                                                        | How it was found                                             |
-| ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| M8    | Migration 0027 failed with `cannot ALTER TABLE "position_lots" because it has pending trigger events`: the backfill queued the deferred I4 triggers. Invisible on an empty database. Fixed with `SET CONSTRAINTS ALL IMMEDIATE`.                      | A migration test that backfills existing rows                |
-| M7a   | A crypto order returned HTTP 500 because no CRYPTO fee schedule existed (migration 0025 added one).                                                                                                                                                   | A new order test for crypto                                  |
-| M6b   | zod 4 probes `new Function()` when schemas are created, which the strict CSP (no unsafe-eval) reported in the browser. Fixed with `z.config({ jitless: true })`.                                                                                      | The security end-to-end test that fails on any CSP violation |
-| M9a   | The chart library injects an inline style element, blocked by the CSP and with no nonce option. The in-chart logo is off (a founder decision) and attribution is shown elsewhere. Two of the four reports were the app's own style attributes, fixed. | The CSP violation report in the end-to-end run               |
-| M6b   | Two colour-contrast failures (the search result exchange label; a link inside the retry alert, where a global rule beat the utility class).                                                                                                           | axe in the end-to-end tests                                  |
-| M7b   | Red and green percentage text failed contrast on the highlighted search row; the neutral colour is used and the arrow and sign carry the direction.                                                                                                   | axe                                                          |
-| M8    | `label-content-name-mismatch` on the ticket's Max button: the accessible name did not contain the visible text "Max".                                                                                                                                 | axe                                                          |
-| M9a   | The new footer link failed `link-in-text-block`, and the watchlist symbol failed `color-contrast` (the global `a` colour beat the utility class).                                                                                                     | axe                                                          |
-| M4a   | A replayed order returned database-formatted decimals (`'194.9600000000'`) where the first response had plain ones.                                                                                                                                   | The replay test comparing the two responses                  |
-| M8b-2 | A depth-versus-no-depth snapshot compared unequal because legs of one ledger transaction come out in the order of random account ids. A test bug, not a product bug; the snapshot now orders them.                                                    | The test that compares two databases                         |
+| Where | What was found                                                                                                                                                                                                                                        | How it was found                                                                                          |
+| ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| M8    | Migration 0027 failed with `cannot ALTER TABLE "position_lots" because it has pending trigger events`: the backfill queued the deferred I4 triggers. Invisible on an empty database. Fixed with `SET CONSTRAINTS ALL IMMEDIATE`.                      | A migration test that backfills existing rows                                                             |
+| M7a   | A crypto order returned HTTP 500 because no CRYPTO fee schedule existed (migration 0025 added one).                                                                                                                                                   | A new order test for crypto                                                                               |
+| M6b   | zod 4 probes `new Function()` when schemas are created, which the strict CSP (no unsafe-eval) reported in the browser. Fixed with `z.config({ jitless: true })`.                                                                                      | The security end-to-end test that fails on any CSP violation                                              |
+| M9a   | The chart library injects an inline style element, blocked by the CSP and with no nonce option. The in-chart logo is off (a founder decision) and attribution is shown elsewhere. Two of the four reports were the app's own style attributes, fixed. | The CSP violation report in the end-to-end run                                                            |
+| M6b   | Two colour-contrast failures (the search result exchange label; a link inside the retry alert, where a global rule beat the utility class).                                                                                                           | axe in the end-to-end tests                                                                               |
+| M7b   | Red and green percentage text failed contrast on the highlighted search row; the neutral colour is used and the arrow and sign carry the direction.                                                                                                   | axe                                                                                                       |
+| M8    | `label-content-name-mismatch` on the ticket's Max button: the accessible name did not contain the visible text "Max".                                                                                                                                 | axe                                                                                                       |
+| M9a   | The new footer link failed `link-in-text-block`, and the watchlist symbol failed `color-contrast` (the global `a` colour beat the utility class).                                                                                                     | axe                                                                                                       |
+| M4a   | A replayed order returned database-formatted decimals (`'194.9600000000'`) where the first response had plain ones.                                                                                                                                   | The replay test comparing the two responses                                                               |
+| M8b-2 | A depth-versus-no-depth snapshot compared unequal because legs of one ledger transaction come out in the order of random account ids. A test bug, not a product bug; the snapshot now orders them.                                                    | The test that compares two databases                                                                      |
+| M11   | The sign-in tagline said "real market data", and the About page stated a count of ledger invariants the code does not implement. Both are untrue statements on honesty pages.                                                                         | Reviewing the live screenshots against the mocks (T0), and the M10 correction of the reconcile claim      |
+| M11   | "Recent orders" on an instrument page showed every order that was not filled, including a resting limit order, as "Rejected: contact support".                                                                                                        | Reviewing the live screenshots (T0); an end-to-end test with a control now guards it                      |
+| M11   | Phone cumulative layout shift of 0.17 to 0.41: the late web font re-wrapped the banner and the footer.                                                                                                                                                | Lighthouse, then a layout-shift observer on a throttled network; fixed with metric-matched fallback faces |
+| M11   | An asynchronous `generateMetadata` streamed the page title after the shell, so `<title>` was briefly missing (axe `document-title`), intermittently.                                                                                                  | The axe step of an existing end-to-end test failing about one run in five; fixed with blocking metadata   |
+| M11   | M10's Lighthouse "login" numbers were taken in a signed-in browser and therefore audited the page the address redirected to.                                                                                                                          | Re-running the audit signed out and reading its "redirects" finding                                       |
 
 Also recorded: M8b-2's widened property test found no bug against the independent model on 11 seeds (a result worth stating, not a defect), and the M9b portfolio-consistency test was rewritten to force the interleaving it claims (a barrier and counted overlapping reads) instead of relying on timing luck.
 
@@ -271,6 +289,10 @@ As stated in the phase reports and the specifications.
 - The Postgres property test for limit orders is narrower than first asked: BTC-USD only, no stale-quote moves, and it does not compare `cost_remaining` per lot or realised P&L (M8b-1 caveat 1).
 - Results of the CI workflow in a hosted runner have not been reviewed for this document.
 - Behaviour on any real data provider: none is connected.
+- The candle worker pool (D-117) was measured on one Windows laptop and in the container image; its behaviour on a hosted platform, on a one-core host, and under real concurrent visitors is not verified.
+- The share image URL is built from the request's host headers; behind a proxy that does not forward them, link previews would carry the wrong address (DEPLOY.md).
+- Lighthouse scores are single runs on a laptop that was also doing other work; the figures move by several points between runs.
+- "Add sample activity" depends on a browser flag for its label after a reload; the duplicate protection does not (it checks the server for existing orders).
 
 ## 6. Security posture
 
@@ -285,6 +307,8 @@ As stated in the phase reports and the specifications.
 - Append-only ledger enforced by triggers, plus constraints for non-negative cash and balanced transactions (D-03).
 - Secret handling: `.env*` files are untracked and kept out of images; the compose secrets are generated with random bytes and never printed; no secret appears in logs. A full-history scan with gitleaks 8.28.0 in M10 found no real secret (details in the M10 report).
 - Containers run as a non-root user; Postgres and the API are not published to the host in the compose stack.
+
+- `robots.txt` disallows all crawling unless `ALLOW_INDEXING=on`; no analytics, tracking or third-party request (the login page's requests are all same-origin, tested); the optional "Add sample activity" uses the user's own session and the normal order API.
 
 **Does not exist:** email verification, multi-factor sign-in, a penetration test, and legal pages (terms and privacy text beyond the registration checkboxes).
 
