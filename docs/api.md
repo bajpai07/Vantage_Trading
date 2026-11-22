@@ -144,6 +144,8 @@ Response: `{ symbol, interval, source: "SIM", synthetic: true, truncated, candle
 | `404 CANDLES_UNAVAILABLE`  | the instrument exists but no candle source serves it right now: the source is not SIM (fixture mode), the crypto feed is off for a crypto instrument, or the feed kill switch is on                          |
 | `429 RATE_LIMITED`         | the per-user allowance of cost points is used up; `Retry-After` says when. A request costs 1 (1m, 5m, 15m), 2 (1h, 4h at 500) or up to 8 (1d at 500) points of `CANDLES_RATE_LIMIT_PER_MINUTE` (default 120) |
 
+Worker pool (M11, D-117): candles are computed in worker threads. A full queue answers `429 RATE_LIMITED` with `Retry-After: 1`, a job that runs longer than 5 s answers `503 CANDLES_TIMEOUT`, a crashed worker `503 CANDLES_FAILED`; the cache, the ETag and the cost limiter behave as before, and the answer bytes are identical to inline computation.
+
 Caching: an answer whose range is entirely in the past and whose candles are all closed can never change, so it carries a **strong `ETag`** (`If-None-Match` gives `304` with no body) and `Cache-Control: private, max-age=3600` (private because the endpoint needs a session; one hour because a deployment may change the seed). An answer that includes the forming candle is `Cache-Control: no-store` and has no ETag. The server also keeps a bounded cache of such immutable answers. Why session-only: it follows `/v1/quotes`; only the feed description is public.
 
 ### Day change on quotes (M7b, D-82)

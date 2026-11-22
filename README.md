@@ -4,13 +4,13 @@ VANTAGE is a trading simulator. You start with $10,000 of virtual money and trad
 
 > **Virtual money, simulated prices. Not a real exchange and not a brokerage.** No real money is involved, no real order is ever placed, and the prices come from a deterministic seeded generator and are labelled SIM everywhere they appear. See [how it works and what is simulated](apps/web/src/app/about/page.tsx) (the `/about` page of the running app) and [docs/FACTS.md](docs/FACTS.md).
 
-![The trading terminal at 1440 px](docs/phase-reports/m9a/terminal-1440.png)
+![The trading terminal with the simulated-data banner](apps/web/public/og-image.png)
 
-| Portfolio                                                                        | Orders                                            | Phone (390 px)                                                      |
-| -------------------------------------------------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------- |
-| ![Portfolio with a position](docs/phase-reports/m6a/portfolio-position-1280.png) | ![Orders](docs/phase-reports/m6a/orders-1280.png) | ![Instrument on a phone](docs/phase-reports/m9b/instrument-390.png) |
+| Portfolio                                                                             | Orders and history                                                          | Phone (390 px)                                                            |
+| ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| ![Portfolio with positions](docs/phase-reports/m11/after/portfolio-activity-1440.jpg) | ![Orders and history](docs/phase-reports/m11/after/orders-history-1440.jpg) | ![Orders on a phone](docs/phase-reports/m11/after/orders-history-390.jpg) |
 
-The screenshots are the ones committed with the phase reports (M6a, M9a, M9b); they were not regenerated for this page.
+The first image is a real screenshot of the running stack (simulated feed). The three in the table come from the end-to-end test harness, which uses its own fixture quotes (labelled FIXTURE on screen); they are the M11 "after" images in [docs/phase-reports/m11/](docs/phase-reports/m11).
 
 ## What it does
 
