@@ -14,6 +14,8 @@ export function buildTestEnv(overrides: Record<string, string | undefined> = {})
     COOKIE_SECURE: 'false',
     // staging and production must state it; none trusts no proxy (a test overrides it to trust one)
     TRUSTED_PROXY_CIDRS: 'none',
+    // D-117: tests compute candles inline unless a test asks for the worker pool
+    CANDLE_WORKERS: '0',
   };
   const out: Record<string, string> = {};
   for (const [k, v] of Object.entries({ ...base, ...overrides })) {

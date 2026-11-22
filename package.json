@@ -28,7 +28,8 @@
     "bench:orders:http": "node tools/bench-orders-http.mjs",
     "bench:portfolio": "node tools/bench-portfolio.mjs",
     "demo:seed": "node tools/demo-seed.mjs",
-    "demo:record": "pnpm --filter web exec playwright test -c demo/playwright.demo.config.ts"
+    "demo:record": "pnpm --filter web exec playwright test -c demo/playwright.demo.config.ts",
+    "bench:candle-workers": "node tools/bench-candle-workers.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

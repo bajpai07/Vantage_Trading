@@ -25,5 +25,7 @@ export const ORDER_HOOKS = Symbol('ORDER_HOOKS');
 /** Per-user limiter for POST /v1/orders/preview (in memory). */
 export const ORDER_PREVIEW_LIMITER = Symbol('ORDER_PREVIEW_LIMITER');
 export const CANDLE_PROVIDER = Symbol('CANDLE_PROVIDER');
+/** D-117: the worker-thread pool that computes candles (null = inline). */
+export const CANDLE_POOL = Symbol('CANDLE_POOL');
 export const CANDLES_LIMITER = Symbol('CANDLES_LIMITER');
 export const DEPTH_LIMITER = Symbol('DEPTH_LIMITER');

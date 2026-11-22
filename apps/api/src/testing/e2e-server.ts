@@ -38,6 +38,8 @@ const h = await createOrdersHarness(db, {
     // M7b: a second e2e profile runs the simulated 24/7 stock session (D-76); the default is the NYSE calendar
     SIM_SESSION: process.env.E2E_SIM_SESSION === 'ALWAYS_OPEN' ? 'ALWAYS_OPEN' : 'NYSE',
     // M8b-1: the limit-order matcher runs in the e2e API (the quotes it evaluates are the ones the control server pins)
+    // D-117: the e2e API computes candles in the worker pool, so every chart test also exercises it
+    CANDLE_WORKERS: '2',
     MATCHER: 'on',
     MATCHER_INTERVAL_MS: '300',
     // M9a: the e2e web app polls every second (production: 5 s) and every test shares one address, so the per-minute allowances of the

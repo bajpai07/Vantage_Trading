@@ -11,7 +11,8 @@ import { CANDLE_PROVIDER, CLOCK } from '../../../tokens.js';
 import type { Clock } from '../../../tokens.js';
 import { FeedInfoService } from '../../feed/feed.module.js';
 import { InstrumentsService } from '../../instruments/instruments.module.js';
-import type { CandleInstrumentRef, CandleProvider } from './candle.provider.js';
+import { CandleBusyError, CandleTimeoutError, CandleWorkerError } from './candle-pool.js';
+import type { CandleBatch, CandleInstrumentRef, CandleProvider } from './candle.provider.js';
 
 export interface CandlesResult {
   readonly body: CandlesResponse;
@@ -91,14 +92,40 @@ export class CandleService {
         };
       }
     }
-    const batch = await provider.getCandles({
-      instrument: ref,
-      interval: q.interval,
-      from: q.from === undefined ? null : new Date(q.from),
-      to: q.to === undefined ? null : new Date(q.to),
-      limit,
-      now,
-    });
+    let batch: CandleBatch;
+    try {
+      batch = await provider.getCandles({
+        instrument: ref,
+        interval: q.interval,
+        from: q.from === undefined ? null : new Date(q.from),
+        to: q.to === undefined ? null : new Date(q.to),
+        limit,
+        now,
+      });
+    } catch (e) {
+      // D-117: the worker pool is bounded, so a full queue, a timeout or a crashed worker are clean answers, never a hang
+      if (e instanceof CandleBusyError) {
+        throw new AppError(
+          429,
+          'RATE_LIMITED',
+          'The server is busy computing candles. Try again shortly.',
+          {
+            'Retry-After': '1',
+          },
+        );
+      }
+      if (e instanceof CandleTimeoutError) {
+        throw new AppError(
+          503,
+          'CANDLES_TIMEOUT',
+          'The candles took too long to compute. Try again.',
+        );
+      }
+      if (e instanceof CandleWorkerError) {
+        throw new AppError(503, 'CANDLES_FAILED', 'The candles could not be computed. Try again.');
+      }
+      throw e;
+    }
     const body: CandlesResponse = {
       symbol: row.symbol,
       interval: q.interval,

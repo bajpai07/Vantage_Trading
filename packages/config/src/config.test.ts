@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { ConfigError, loadConfig, redactUrl } from './index.js';
+import { ConfigError, loadConfig, redactUrl, resolveCandleWorkers } from './index.js';
 import { buildTestEnv } from './testing.js';
 
 function fail(env: Record<string, string | undefined>): ConfigError {
@@ -386,5 +386,31 @@ describe('LISTEN_HOST (M10, D-110)', () => {
       const e = fail(buildTestEnv({ LISTEN_HOST: v }));
       expect(e.issues.map((i) => i.name)).toContain('LISTEN_HOST');
     }
+  });
+});
+
+describe('CANDLE_WORKERS (D-117)', () => {
+  it('is automatic (null) when absent, and an explicit 0 to 16 when set (controls: both load)', () => {
+    expect(loadConfig(buildTestEnv({ CANDLE_WORKERS: undefined })).candleWorkers).toBeNull();
+    expect(loadConfig(buildTestEnv({ CANDLE_WORKERS: '0' })).candleWorkers).toBe(0);
+    expect(loadConfig(buildTestEnv({ CANDLE_WORKERS: '3' })).candleWorkers).toBe(3);
+    expect(loadConfig(buildTestEnv({ CANDLE_WORKERS: '16' })).candleWorkers).toBe(16);
+  });
+
+  it('refuses a value that is not a whole number from 0 to 16, by name and without echoing it', () => {
+    for (const v of ['17', '-1', '1.5', 'two', '']) {
+      const e = fail(buildTestEnv({ CANDLE_WORKERS: v }));
+      expect(e.issues.map((i) => i.name)).toContain('CANDLE_WORKERS');
+      expect(JSON.stringify(e.issues)).not.toContain(`"${v}"`);
+    }
+  });
+
+  it('resolveCandleWorkers: an explicit value wins; automatic is min(2, cores - 1) and at least 1', () => {
+    expect(resolveCandleWorkers(0, 8)).toBe(0);
+    expect(resolveCandleWorkers(5, 2)).toBe(5);
+    expect(resolveCandleWorkers(null, 1)).toBe(1);
+    expect(resolveCandleWorkers(null, 2)).toBe(1);
+    expect(resolveCandleWorkers(null, 3)).toBe(2);
+    expect(resolveCandleWorkers(null, 16)).toBe(2);
   });
 });

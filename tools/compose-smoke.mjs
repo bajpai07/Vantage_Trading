@@ -171,6 +171,21 @@ async function main() {
   if (q === null) throw new Error('no fresh BTC-USD quote');
   log(`quote BTC-USD bid ${q.bid} ask ${q.ask} (${q.freshness}, source ${q.source})`);
 
+  // D-117: a COLD maximum 1d candle request must work from the container image (the worker file is part of apps/api/dist), and
+  // the API must have started the worker pool (it logs candle_workers at start)
+  const t1d = Date.now();
+  const c1d = await call('GET', '/v1/market/candles?symbol=BTC-USD&interval=1d&limit=500');
+  const cb = await c1d.json();
+  log(
+    `cold 1d candles: HTTP ${String(c1d.status)}, ${String(cb.candles?.length)} candles, source ${cb.source}, ${String(Date.now() - t1d)} ms`,
+  );
+  if (c1d.status !== 200 || !(cb.candles?.length > 100) || cb.source !== 'SIM')
+    throw new Error('the cold 1d candle request failed through the compose stack');
+  const apiLog = compose(['logs', 'api', '--no-log-prefix'], false).stdout ?? '';
+  if (!apiLog.includes('"candle_workers"') || !apiLog.includes('worker_threads'))
+    throw new Error('the API did not start the candle worker pool');
+  log('candle worker pool: started (worker_threads)');
+
   const market = await call(
     'POST',
     '/v1/orders',

@@ -66,6 +66,11 @@ export interface Config {
   /** D-94: how many days a GTC limit order lives before it expires. */
   readonly gtcExpiryDays: number;
   /**
+   * D-117: size of the worker-thread pool that computes candles off the event loop. null = automatic
+   * (see resolveCandleWorkers); 0 computes inline (tests and tiny setups).
+   */
+  readonly candleWorkers: number | null;
+  /**
    * D-69: the proxies whose X-Forwarded-For header may be believed. Empty (the default) trusts nobody: the client
    * address is the socket address.
    */
@@ -183,6 +188,8 @@ const appSchema = z.object({
     error: 'must be 1 to 64 characters: letters, digits, . _ -',
   }),
   SIM_TICK_MS: intInRange(200, 60000, 'milliseconds'),
+  // optional: absent means automatic (D-117)
+  CANDLE_WORKERS: intInRange(0, 16, 'worker threads; 0 computes inline').optional(),
 });
 
 function dbUser(url: string): string | undefined {
@@ -191,6 +198,15 @@ function dbUser(url: string): string | undefined {
   } catch {
     return undefined;
   }
+}
+
+/**
+ * D-117: the number of candle worker threads. An explicit setting wins (0 = inline); automatic is min(2, cores - 1) and at least 1.
+ * Pure: the core count is an argument.
+ */
+export function resolveCandleWorkers(configured: number | null, cores: number): number {
+  if (configured !== null) return configured;
+  return Math.max(1, Math.min(2, cores - 1));
 }
 
 /** Pure: reads only the `env` argument, never process.env. */
@@ -220,6 +236,7 @@ export function loadConfig(env: Env): Config {
     DEMO_MODE: env.DEMO_MODE ?? 'false',
     SIM_SEED: env.SIM_SEED ?? 'vantage-demo-1',
     SIM_TICK_MS: env.SIM_TICK_MS ?? '1000',
+    CANDLE_WORKERS: env.CANDLE_WORKERS,
   });
   if (!app.success) {
     for (const i of app.error.issues) {
@@ -343,6 +360,7 @@ export function loadConfig(env: Env): Config {
     matcher: app.data.MATCHER,
     matcherIntervalMs: app.data.MATCHER_INTERVAL_MS,
     gtcExpiryDays: app.data.GTC_EXPIRY_DAYS,
+    candleWorkers: app.data.CANDLE_WORKERS ?? null,
     trustedProxies,
   };
 }

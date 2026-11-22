@@ -9,6 +9,7 @@ import {
   Res,
   UseGuards,
 } from '@nestjs/common';
+import { availableParallelism } from 'node:os';
 import type { Response } from 'express';
 import {
   CandlesQuery,
@@ -18,6 +19,7 @@ import {
   QuotesQuery,
   QuotesResponse,
 } from '@vantage/contracts';
+import { resolveCandleWorkers } from '@vantage/config';
 import type { Config } from '@vantage/config';
 import { AppError, unauthenticated } from '../../common/errors.js';
 import type { AppRequest } from '../../common/http.js';
@@ -25,6 +27,7 @@ import { ZodValidationPipe } from '../../common/zod.pipe.js';
 import type { Logger } from '../../log.js';
 import {
   CANDLES_LIMITER,
+  CANDLE_POOL,
   CANDLE_PROVIDER,
   CLOCK,
   CONFIG,
@@ -37,6 +40,7 @@ import { SessionGuard, SessionModule } from '../auth/session.guard.js';
 import { FeedModule } from '../feed/feed.module.js';
 import { InstrumentsModule } from '../instruments/instruments.module.js';
 import { SimCandleProvider } from './candles/candle.provider.js';
+import { CandleWorkerPool, DEFAULT_QUEUE_MAX, DEFAULT_TIMEOUT_MS } from './candles/candle-pool.js';
 import type { CandleProvider } from './candles/candle.provider.js';
 import { CandleService, candleCost } from './candles/candle.service.js';
 import { CalendarService } from './calendar.service.js';
@@ -146,15 +150,36 @@ export class MarketController {
     CalendarService,
     CandleService,
     {
+      // D-117: candles are computed in worker threads (CANDLE_WORKERS; 0 = inline). Nest stops the pool on shutdown.
+      provide: CANDLE_POOL,
+      inject: [CONFIG, LOGGER],
+      useFactory: (config: Config, logger: Logger): CandleWorkerPool | null => {
+        if (config.marketDataSource !== 'SIM') return null;
+        const size = resolveCandleWorkers(config.candleWorkers, availableParallelism());
+        logger.info('candle_workers', {
+          size,
+          mode: size === 0 ? 'inline' : 'worker_threads',
+          queueMax: DEFAULT_QUEUE_MAX,
+          timeoutMs: DEFAULT_TIMEOUT_MS,
+        });
+        return size === 0 ? null : new CandleWorkerPool({ size });
+      },
+    },
+    {
       provide: CANDLE_PROVIDER,
-      inject: [CONFIG, CalendarService],
-      useFactory: (config: Config, calendars: CalendarService): CandleProvider | null =>
+      inject: [CONFIG, CalendarService, CANDLE_POOL],
+      useFactory: (
+        config: Config,
+        calendars: CalendarService,
+        pool: CandleWorkerPool | null,
+      ): CandleProvider | null =>
         config.marketDataSource === 'SIM'
           ? new SimCandleProvider({
               seed: config.simSeed,
               session: config.simSession,
               crypto: config.cryptoFeed === 'sim',
               calendars,
+              pool,
             })
           : null,
     },

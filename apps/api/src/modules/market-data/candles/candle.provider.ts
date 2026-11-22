@@ -8,6 +8,7 @@ import {
   sessionClosePrice,
 } from '@vantage/market-model';
 import type {
+  BuildCandlesInput,
   Candle,
   CandleInterval,
   CandleSessions,
@@ -17,6 +18,7 @@ import type {
 import type { SimSession } from '@vantage/config';
 import type { CalendarService } from '../calendar.service.js';
 import { SIM_SOURCE } from '../sim/sim.provider.js';
+import type { CandleWorkerPool } from './candle-pool.js';
 
 /** What a provider needs to know about an instrument (a row of the instrument master). */
 export interface CandleInstrumentRef {
@@ -68,6 +70,8 @@ export interface SimCandleProviderOptions {
   /** CRYPTO_FEED=sim: crypto candles exist only when the crypto feed is on. */
   readonly crypto: boolean;
   readonly calendars: CalendarService;
+  /** D-117: when set, candles are computed in worker threads (the same pure function); absent computes inline. */
+  readonly pool?: CandleWorkerPool | null;
 }
 
 const BY_SYMBOL: ReadonlyMap<string, SimInstrument> = new Map(
@@ -113,7 +117,7 @@ export class SimCandleProvider implements CandleProvider {
         evaluations: 0,
       };
     }
-    const r = buildCandles({
+    const input: BuildCandlesInput = {
       seed: this.#opts.seed,
       instrument: def,
       interval: req.interval,
@@ -123,7 +127,9 @@ export class SimCandleProvider implements CandleProvider {
       now: seconds(req.now),
       sessions: rule.sessions,
       gaps: rule.gaps,
-    });
+    };
+    const pool = this.#opts.pool ?? null;
+    const r = pool === null ? buildCandles(input) : await pool.run(input);
     return {
       source: this.source,
       synthetic: true,
