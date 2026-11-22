@@ -158,6 +158,21 @@ function RecentOrders({
                   </span>
                   Filled @ {formatPrice(o.execution.price)}, fee {formatMoney(o.execution.fee)}
                 </span>
+              ) : o.status === 'ACCEPTED' ? (
+                <span data-testid="recent-order-open">
+                  <span aria-hidden="true" className="text-accent">
+                    ●{' '}
+                  </span>
+                  Open: resting until filled, cancelled or expired
+                </span>
+              ) : o.status === 'CANCELLED' || o.status === 'EXPIRED' ? (
+                <span>
+                  <span aria-hidden="true" className="text-text-2">
+                    ○{' '}
+                  </span>
+                  {o.status === 'CANCELLED' ? 'Cancelled' : 'Expired'}: the reserved amount was
+                  released
+                </span>
               ) : (
                 <span>
                   <span aria-hidden="true" className="text-down">
@@ -307,7 +322,7 @@ export function InstrumentView(props: {
           <Alert kind="info">{sv.explanation}</Alert>
         </div>
       )}
-      <div className="grid grid-cols-1 lg:grid-cols-[112px_minmax(0,1fr)] xl:grid-cols-[270px_minmax(0,1fr)_330px]">
+      <div className="grid grid-cols-1 lg:grid-cols-[136px_minmax(0,1fr)] xl:grid-cols-[270px_minmax(0,1fr)_330px]">
         <aside
           aria-label="Watchlist"
           data-testid="terminal-rail"

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { ListOrdersResponse, OrderResponse } from '@vantage/contracts';
 import { clientGet, clientRequest } from '../lib/client-api';
@@ -196,7 +197,9 @@ export function OrdersList({
   if (view !== 'open' && rows.length === 0 && openOrders.length === 0) {
     return (
       <EmptyState title="No orders yet">
-        Orders you place appear here, filled, resting, cancelled or rejected, newest first.
+        Orders you place appear here, filled, resting, cancelled or rejected, newest first. Pick a
+        symbol from the watchlist to place your first trade (
+        <Link href="/instruments/AAPL">open the terminal</Link>).
       </EmptyState>
     );
   }

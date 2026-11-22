@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { PortfolioResponse } from '@vantage/contracts';
 import type { EquitySnapshot, PortfolioPosition } from '@vantage/contracts';
@@ -163,8 +164,9 @@ export function PortfolioView(props: {
       <h2 className="mb-2 text-[16px] font-semibold leading-[22px] text-text-0">Holdings</h2>
       {p.positions.length === 0 ? (
         <EmptyState title="No positions yet">
-          You hold only cash, so your equity equals your cash. Positions appear here after your
-          first order fills.
+          You hold only cash, so your equity equals your cash. Pick a symbol from the watchlist to
+          place your first trade (<Link href="/instruments/AAPL">open the terminal</Link>).
+          Positions appear here after your first order fills.
         </EmptyState>
       ) : (
         <PositionsTable positions={p.positions} />

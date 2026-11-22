@@ -17,7 +17,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           <Brand />
         </Link>
         <p className="mt-2 text-[13px] text-text-2">
-          Virtual money, real market data. Not a brokerage.
+          Virtual money, simulated market data. Not a brokerage.
         </p>
       </div>
       <div className="rounded-lg border border-line bg-bg-1 p-6">{children}</div>

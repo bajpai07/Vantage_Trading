@@ -70,7 +70,7 @@ export function TerminalChrome(props: {
           <div className="flex items-center gap-3">
             <span
               data-testid="user-name"
-              className="hidden max-w-40 truncate text-[12px] text-text-2 sm:inline"
+              className="hidden max-w-40 truncate text-[12px] text-text-2 xl:inline"
             >
               {props.displayName}
             </span>

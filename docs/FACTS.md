@@ -221,6 +221,9 @@ Every decision in [specs/DECISIONS.md](specs/DECISIONS.md), one line each. Gener
 | D-114       | `demo:seed`                                                                                                 | APPROVED by founder (M10)                |
 | D-115       | `FACTS.md` rules                                                                                            | APPROVED by founder (M10)                |
 | D-116       | Licence acceptance                                                                                          | APPROVED by founder (M10)                |
+| D-117       | Candle computation runs off the event loop                                                                  | APPROVED by founder (M11)                |
+| D-118       | Optional sample activity for demo accounts                                                                  | APPROVED by founder (M11)                |
+| D-119       | Indexing and sharing                                                                                        | APPROVED by founder (M11)                |
 
 <!-- decisions:end -->
 
