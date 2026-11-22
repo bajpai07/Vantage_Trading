@@ -10,6 +10,10 @@ const nextConfig: NextConfig = {
   // VANTAGE never uses next/image: the optional sharp binary (LGPL libvips) is therefore never loaded and is not shipped (D-116)
   images: { unoptimized: true },
   reactStrictMode: true,
+  // D-119: the metadata (title, description, share tags) is resolved before the page is sent, for every client. By default Next streams
+  // async metadata after the shell, so a browser could briefly have no <title> (an accessibility check caught it), and the share image
+  // URL is built from the request, so it must be in the head of the first response.
+  htmlLimitedBots: /.*/,
   // D-65: the browser reaches the API only through the same-origin proxy route (src/app/api/[...path]/route.ts),
   // which reads API_BASE_URL at request time.
   // D-68: the strict, nonce-based Content-Security-Policy is set per request in src/proxy.ts. These are the

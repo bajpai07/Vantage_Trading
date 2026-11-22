@@ -12,6 +12,7 @@ import { heldLabel, releasedSentence, STATUS_CHIPS, typeLabel } from '../lib/ord
 import { rejectMessage } from '../lib/reject-copy';
 import { loginUrlFor } from '../lib/return-to';
 import { isRetryable } from '../lib/ticket';
+import { useIsPhone } from '../lib/use-is-phone';
 import { usePagedList } from '../lib/use-paged-list';
 import type { Page } from '../lib/use-paged-list';
 import { Alert, EmptyState, secondaryButtonClass } from './ui';
@@ -22,6 +23,18 @@ const pick = (r: ListOrdersResponse): Page<OrderResponse> => ({
 });
 
 const TH = 'whitespace-nowrap px-2 py-1.5 text-left text-[12px] font-medium text-text-2';
+
+/** A label and a value on one line inside a phone card (a definition list row). */
+function CardRow({ label, value, testId }: { label: string; value: string; testId?: string }) {
+  return (
+    <div className="flex items-baseline justify-between gap-3">
+      <dt className="text-text-2">{label}</dt>
+      <dd className="num text-right text-text-1" data-testid={testId}>
+        {value}
+      </dd>
+    </div>
+  );
+}
 
 function StatusChip({ status }: { status: OrderResponse['status'] }) {
   const c = STATUS_CHIPS[status];
@@ -60,6 +73,7 @@ export function OrdersList({
 }) {
   const router = useRouter();
   const pathname = usePathname();
+  const isPhone = useIsPhone() === true;
   const list = usePagedList({
     initial: { items: initial.orders, nextCursor: initial.nextCursor },
     path: '/v1/orders?limit=50',
@@ -228,6 +242,53 @@ export function OrdersList({
               No open orders. A limit order that is not filled right away rests here until it fills,
               you cancel it or it expires.
             </p>
+          ) : isPhone ? (
+            <ul
+              role="list"
+              aria-label="Open orders"
+              data-testid="open-orders-table"
+              className="space-y-2"
+            >
+              {openOrders.map((o) => (
+                <li
+                  key={o.id}
+                  data-testid="open-order-row"
+                  className="rounded-md border border-line bg-bg-1 p-3 text-[13px]"
+                >
+                  <div className="flex items-baseline justify-between gap-3">
+                    <span className="font-semibold text-text-0">
+                      {o.symbol}{' '}
+                      <span className={`font-medium ${o.side === 'BUY' ? 'text-up' : 'text-down'}`}>
+                        <span aria-hidden="true">{o.side === 'BUY' ? '▲ ' : '▼ '}</span>
+                        {o.side}
+                      </span>
+                    </span>
+                    <span className="num text-text-0">{formatQty(o.qty)}</span>
+                  </div>
+                  <dl className="mt-2 space-y-1 text-[12px]">
+                    <CardRow label="Placed" value={formatUtcShort(o.createdAt)} />
+                    <CardRow label="Type" value={typeLabel(o)} testId="open-order-type" />
+                    <CardRow label="Held" value={heldLabel(o) ?? '—'} testId="open-order-held" />
+                    <CardRow
+                      label="Expires"
+                      value={o.expiresAt === null ? '—' : formatUtc(o.expiresAt)}
+                      testId="open-order-expires"
+                    />
+                  </dl>
+                  <button
+                    type="button"
+                    data-testid="cancel-button"
+                    disabled={busy.has(o.id)}
+                    aria-busy={busy.has(o.id)}
+                    aria-label={`Cancel ${o.side === 'BUY' ? 'buy' : 'sell'} ${formatQty(o.qty)} ${o.symbol} limit order`}
+                    onClick={() => void cancel(o)}
+                    className={`${secondaryButtonClass} mt-3 w-full`}
+                  >
+                    {busy.has(o.id) ? 'Cancelling…' : 'Cancel'}
+                  </button>
+                </li>
+              ))}
+            </ul>
           ) : (
             <div
               className="relative overflow-x-auto rounded-md border border-line bg-bg-1"
@@ -334,97 +395,156 @@ export function OrdersList({
       {view === 'open' ? null : (
         <>
           <h2 className="mb-2 text-[16px] font-semibold leading-[22px] text-text-0">History</h2>
-          <div
-            className="relative overflow-x-auto rounded-md border border-line bg-bg-1"
-            role="region"
-            aria-label="Orders table"
-            tabIndex={0}
-          >
-            <table
-              className="w-full min-w-[640px] border-collapse text-[12px] leading-4"
+          {isPhone ? (
+            <ul
+              role="list"
+              aria-label="Your orders, newest first"
               data-testid="orders-table"
+              className="space-y-2"
             >
-              <caption className="sr-only">Your orders, newest first</caption>
-              <thead className="bg-bg-2">
-                <tr>
-                  <th scope="col" className={TH}>
-                    Time
-                  </th>
-                  <th scope="col" className={TH}>
-                    Symbol
-                  </th>
-                  <th scope="col" className={TH}>
-                    Side
-                  </th>
-                  <th scope="col" className={`${TH} text-right`}>
-                    Qty
-                  </th>
-                  <th scope="col" className={TH}>
-                    Type
-                  </th>
-                  <th scope="col" className={TH}>
-                    Status
-                  </th>
-                  <th scope="col" className={TH}>
-                    Result
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((o) => (
-                  <tr
-                    key={o.id}
-                    data-testid="order-row"
-                    data-status={o.status}
-                    className="border-t border-line hover:bg-bg-3"
-                  >
-                    <td className="num whitespace-nowrap px-2 py-1 align-top text-text-1">
-                      {formatUtcShort(o.createdAt)}
-                    </td>
-                    <th
-                      scope="row"
-                      className="px-2 py-1 text-left align-top font-semibold text-text-0"
-                    >
-                      {o.symbol}
-                    </th>
-                    <td
-                      className={`px-2 py-1 align-top font-medium ${o.side === 'BUY' ? 'text-up' : 'text-down'}`}
-                    >
-                      <span aria-hidden="true">{o.side === 'BUY' ? '▲ ' : '▼ '}</span>
-                      {o.side}
-                    </td>
-                    <td className="num px-2 py-1 text-right align-top">{formatQty(o.qty)}</td>
-                    <td className="num px-2 py-1 align-top text-text-1">{typeLabel(o)}</td>
-                    <td className="whitespace-nowrap px-2 py-1 align-top">
-                      {o.status === 'REJECTED' ? (
-                        <span data-testid="reject-status">
-                          <StatusChip status={o.status} />
-                        </span>
-                      ) : (
+              {rows.map((o) => (
+                <li
+                  key={o.id}
+                  data-testid="order-row"
+                  data-status={o.status}
+                  className="rounded-md border border-line bg-bg-1 p-3 text-[13px]"
+                >
+                  <div className="flex items-baseline justify-between gap-3">
+                    <span className="font-semibold text-text-0">
+                      {o.symbol}{' '}
+                      <span className={`font-medium ${o.side === 'BUY' ? 'text-up' : 'text-down'}`}>
+                        <span aria-hidden="true">{o.side === 'BUY' ? '▲ ' : '▼ '}</span>
+                        {o.side}
+                      </span>
+                    </span>
+                    <span className="num text-text-0">{formatQty(o.qty)}</span>
+                  </div>
+                  <div className="mt-1 flex items-baseline justify-between gap-3 text-[12px]">
+                    <span className="num text-text-2">{formatUtcShort(o.createdAt)}</span>
+                    <span className="num text-text-1">{typeLabel(o)}</span>
+                  </div>
+                  <div className="mt-2">
+                    {o.status === 'REJECTED' ? (
+                      <span data-testid="reject-status">
                         <StatusChip status={o.status} />
-                      )}
-                    </td>
-                    <td className="px-2 py-1 align-top text-text-1" data-testid="order-result">
-                      {o.status === 'FILLED' && o.execution !== null ? (
-                        <span className="num">
-                          {formatQty(o.execution.qty)} @ {formatPrice(o.execution.price)} · notional{' '}
-                          {formatMoney(o.execution.notional)} · fee {formatMoney(o.execution.fee)}
-                        </span>
-                      ) : o.status === 'REJECTED' ? (
-                        <span data-testid="reject-reason">{rejectMessage(o.rejectCode)}</span>
-                      ) : o.status === 'ACCEPTED' ? (
-                        <span>Resting until filled, cancelled or expired.</span>
-                      ) : o.status === 'CANCELLED' ? (
-                        <span>Cancelled by you. Nothing was bought or sold.</span>
-                      ) : (
-                        <span>Expired. Nothing was bought or sold.</span>
-                      )}
-                    </td>
+                      </span>
+                    ) : (
+                      <StatusChip status={o.status} />
+                    )}
+                  </div>
+                  <p className="mt-1 text-[12px] text-text-1" data-testid="order-result">
+                    {o.status === 'FILLED' && o.execution !== null ? (
+                      <span className="num">
+                        {formatQty(o.execution.qty)} @ {formatPrice(o.execution.price)} · notional{' '}
+                        {formatMoney(o.execution.notional)} · fee {formatMoney(o.execution.fee)}
+                      </span>
+                    ) : o.status === 'REJECTED' ? (
+                      <span data-testid="reject-reason">{rejectMessage(o.rejectCode)}</span>
+                    ) : o.status === 'ACCEPTED' ? (
+                      <span>Resting until filled, cancelled or expired.</span>
+                    ) : o.status === 'CANCELLED' ? (
+                      <span>Cancelled by you. Nothing was bought or sold.</span>
+                    ) : (
+                      <span>Expired. Nothing was bought or sold.</span>
+                    )}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div
+              className="relative overflow-x-auto rounded-md border border-line bg-bg-1"
+              role="region"
+              aria-label="Orders table"
+              tabIndex={0}
+            >
+              <table
+                className="w-full min-w-[640px] border-collapse text-[12px] leading-4"
+                data-testid="orders-table"
+              >
+                <caption className="sr-only">Your orders, newest first</caption>
+                <thead className="bg-bg-2">
+                  <tr>
+                    <th scope="col" className={TH}>
+                      Time
+                    </th>
+                    <th scope="col" className={TH}>
+                      Symbol
+                    </th>
+                    <th scope="col" className={TH}>
+                      Side
+                    </th>
+                    <th scope="col" className={`${TH} text-right`}>
+                      Qty
+                    </th>
+                    <th scope="col" className={TH}>
+                      Type
+                    </th>
+                    <th scope="col" className={TH}>
+                      Status
+                    </th>
+                    <th scope="col" className={TH}>
+                      Result
+                    </th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {rows.map((o) => (
+                    <tr
+                      key={o.id}
+                      data-testid="order-row"
+                      data-status={o.status}
+                      className="border-t border-line hover:bg-bg-3"
+                    >
+                      <td className="num whitespace-nowrap px-2 py-1 align-top text-text-1">
+                        {formatUtcShort(o.createdAt)}
+                      </td>
+                      <th
+                        scope="row"
+                        className="px-2 py-1 text-left align-top font-semibold text-text-0"
+                      >
+                        {o.symbol}
+                      </th>
+                      <td
+                        className={`px-2 py-1 align-top font-medium ${o.side === 'BUY' ? 'text-up' : 'text-down'}`}
+                      >
+                        <span aria-hidden="true">{o.side === 'BUY' ? '▲ ' : '▼ '}</span>
+                        {o.side}
+                      </td>
+                      <td className="num px-2 py-1 text-right align-top">{formatQty(o.qty)}</td>
+                      <td className="num px-2 py-1 align-top text-text-1">{typeLabel(o)}</td>
+                      <td className="whitespace-nowrap px-2 py-1 align-top">
+                        {o.status === 'REJECTED' ? (
+                          <span data-testid="reject-status">
+                            <StatusChip status={o.status} />
+                          </span>
+                        ) : (
+                          <StatusChip status={o.status} />
+                        )}
+                      </td>
+                      <td className="px-2 py-1 align-top text-text-1" data-testid="order-result">
+                        {o.status === 'FILLED' && o.execution !== null ? (
+                          <span className="num">
+                            {formatQty(o.execution.qty)} @ {formatPrice(o.execution.price)} ·
+                            notional {formatMoney(o.execution.notional)} · fee{' '}
+                            {formatMoney(o.execution.fee)}
+                          </span>
+                        ) : o.status === 'REJECTED' ? (
+                          <span data-testid="reject-reason">{rejectMessage(o.rejectCode)}</span>
+                        ) : o.status === 'ACCEPTED' ? (
+                          <span>Resting until filled, cancelled or expired.</span>
+                        ) : o.status === 'CANCELLED' ? (
+                          <span>Cancelled by you. Nothing was bought or sold.</span>
+                        ) : (
+                          <span>Expired. Nothing was bought or sold.</span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
           {list.error === null ? null : (
             <div className="mt-3">
               <Alert kind="error" support={list.error.support}>

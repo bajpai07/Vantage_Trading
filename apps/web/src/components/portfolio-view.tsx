@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { PortfolioResponse } from '@vantage/contracts';
 import type { EquitySnapshot, PortfolioPosition } from '@vantage/contracts';
 import { clientGet } from '../lib/client-api';
+import { useIsPhone } from '../lib/use-is-phone';
 import { describeFailure } from '../lib/errors';
 import type { FailureMessage } from '../lib/errors';
 import { formatUtc, formatUtcShort } from '../lib/format';
@@ -217,7 +218,105 @@ export function PortfolioView(props: {
 const TH = 'whitespace-nowrap px-2 py-1.5 text-right text-[12px] font-medium text-text-2';
 const TD = 'whitespace-nowrap px-2 py-1 text-right align-top';
 
+function PositionCards({ positions }: { positions: readonly PortfolioPosition[] }) {
+  return (
+    <ul
+      role="list"
+      aria-label="Holdings, valued at the bid price"
+      data-testid="positions-table"
+      className="space-y-2"
+    >
+      {positions.map((pos) => {
+        const unavailable = pos.valuation === 'UNAVAILABLE';
+        return (
+          <li
+            key={pos.symbol}
+            data-testid={`position-row-${pos.symbol}`}
+            data-valuation={pos.valuation}
+            className={`rounded-md border border-line bg-bg-1 p-3 text-[13px] ${unavailable ? 'border-l-2 border-l-down' : ''}`}
+          >
+            <p className="font-semibold text-text-0">{pos.symbol}</p>
+            {unavailable ? (
+              <p className="text-[11px] font-medium text-down" data-testid="unavailable-flag">
+                <span aria-hidden="true">✕ </span>No price: excluded from totals
+              </p>
+            ) : null}
+            <dl className="mt-1 space-y-1 text-[12px]">
+              <div className="flex items-baseline justify-between gap-3">
+                <dt className="text-text-2">Qty</dt>
+                <dd className="num text-right">
+                  {formatQty(pos.qty)}
+                  {isZeroDecimal(pos.qtyReserved) ? null : (
+                    <span className="block text-[11px] text-text-2" data-testid="qty-reserved">
+                      {formatQty(pos.qtyReserved)} reserved
+                    </span>
+                  )}
+                </dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-3">
+                <dt className="text-text-2">Avg cost</dt>
+                <dd className="num text-right" title={`Cost basis ${pos.exact.costBasis}`}>
+                  {formatPrice(pos.avgCost)}
+                </dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-3">
+                <dt className="text-text-2">Mark</dt>
+                <dd className="num text-right" data-testid="mark">
+                  {pos.mark === null ? (
+                    <>
+                      {DASH}
+                      <span className="sr-only">no price</span>
+                    </>
+                  ) : (
+                    <>
+                      {formatPrice(pos.mark)}{' '}
+                      <span className="text-[11px] text-text-2" data-testid="mark-basis">
+                        {pos.markBasis}
+                      </span>
+                    </>
+                  )}
+                </dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-3">
+                <dt className="text-text-2">Market value</dt>
+                <dd className="text-right" data-testid="market-value">
+                  <Money value={pos.marketValue} exact={pos.exact.marketValue} />
+                </dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-3">
+                <dt className="text-text-2">Unrealised P&amp;L</dt>
+                <dd className="text-right">
+                  <PnlCell
+                    value={pos.unrealisedPnl}
+                    exact={pos.exact.unrealisedPnl}
+                    testId="unrealised"
+                  />
+                </dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-3">
+                <dt className="text-text-2">Price status</dt>
+                <dd className="text-right">
+                  <FreshnessBadge
+                    state={pos.quote.freshness}
+                    source={pos.quote.source}
+                    asOf={pos.quote.asOf}
+                  />
+                  <span className="num mt-0.5 block text-[11px] text-text-2" data-testid="as-of">
+                    {pos.quote.asOf === null ? 'No quote' : formatUtcShort(pos.quote.asOf)}
+                  </span>
+                </dd>
+              </div>
+            </dl>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 function PositionsTable({ positions }: { positions: readonly PortfolioPosition[] }) {
+  const isPhone = useIsPhone() === true;
+  if (isPhone) return <PositionCards positions={positions} />;
   return (
     <div
       className="relative overflow-x-auto rounded-md border border-line bg-bg-1"

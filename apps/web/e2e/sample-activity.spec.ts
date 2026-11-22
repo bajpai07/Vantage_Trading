@@ -241,7 +241,13 @@ test.describe('D-119: head tags, icon and share image', () => {
   test('the head carries description, Open Graph, Twitter card, theme colour and the icon; the image and the icon are public and small', async ({
     request,
   }) => {
-    const html = await (await request.get('/login')).text();
+    const full = await (await request.get('/login')).text();
+    // the metadata is resolved before the page is sent (htmlLimitedBots): everything below is inside <head> of the FIRST response
+    const headEnd = full.indexOf('</head>');
+    expect(headEnd).toBeGreaterThan(0);
+    expect(full.indexOf('<title>')).toBeGreaterThan(0);
+    expect(full.indexOf('<title>')).toBeLessThan(headEnd);
+    const html = full.slice(0, headEnd);
     for (const needle of [
       '<meta name="description"',
       '<meta property="og:title"',

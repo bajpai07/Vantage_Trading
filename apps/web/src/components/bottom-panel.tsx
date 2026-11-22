@@ -31,12 +31,75 @@ function PositionsTable({
   current: string;
   onOpen: (symbol: string) => void;
 }) {
+  const isPhone = useIsPhone() === true;
   if (positions.length === 0)
     return (
       <EmptyState title="No open positions">
         Positions you hold appear here with their market value and unrealised P&amp;L.
       </EmptyState>
     );
+  if (isPhone) {
+    return (
+      <ul
+        role="list"
+        aria-label="Positions"
+        data-testid="bottom-positions-table"
+        className="space-y-2"
+      >
+        {positions.map((p) => (
+          <li
+            key={p.symbol}
+            data-testid="bottom-position-row"
+            data-symbol={p.symbol}
+            aria-current={p.symbol === current ? 'true' : undefined}
+            className={`rounded-md border border-line p-3 text-[13px] ${p.symbol === current ? 'bg-bg-3' : 'bg-bg-1'}`}
+          >
+            <button
+              type="button"
+              data-testid="bottom-position-open"
+              aria-label={`Open ${p.symbol}`}
+              onClick={() => onOpen(p.symbol)}
+              className="min-h-11 w-full rounded-sm text-left font-semibold text-text-0"
+            >
+              {p.symbol}
+              {p.valuation === 'UNAVAILABLE' ? (
+                <span className="ml-2 text-[11px] font-normal text-stale">no usable price</span>
+              ) : null}
+            </button>
+            <dl className="mt-1 space-y-1 text-[12px]">
+              <div className="flex items-baseline justify-between gap-3">
+                <dt className="text-text-2">Qty</dt>
+                <dd className="num text-right">
+                  {formatQty(p.qty)}
+                  {isZeroDecimal(p.qtyReserved) ? null : (
+                    <span className="block text-[11px] text-text-2">
+                      {formatQty(p.qtyReserved)} reserved
+                    </span>
+                  )}
+                </dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-3">
+                <dt className="text-text-2">Avg cost</dt>
+                <dd className="num text-right">{formatPrice(p.avgCost)}</dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-3">
+                <dt className="text-text-2">Market value</dt>
+                <dd className="num text-right">
+                  {p.marketValue === null ? DASH : formatMoney(p.marketValue)}
+                </dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-3">
+                <dt className="text-text-2">Unrealised P&amp;L</dt>
+                <dd className="text-right">
+                  <PnlCell value={p.unrealisedPnl} />
+                </dd>
+              </div>
+            </dl>
+          </li>
+        ))}
+      </ul>
+    );
+  }
   return (
     <div className="overflow-x-auto" role="region" aria-label="Positions table" tabIndex={0}>
       <table

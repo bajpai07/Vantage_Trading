@@ -5,7 +5,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import type { BrowserContext, Page } from '@playwright/test';
-import { control, counts, register, setQuote, shotPath } from './helpers';
+import { control, counts, placeOrder, register, setQuote, shotPath } from './helpers';
 
 const OPEN = '2026-11-10T15:00:00.000Z';
 const IPHONE_UA =
@@ -756,5 +756,121 @@ test.describe('performance of the phone instrument page (reported, not gates)', 
       `PHONE_PERF ${JSON.stringify(vitals)} idle30s total=${String(total)} ${JSON.stringify(Object.fromEntries([...counts30.entries()].sort()))}\n`,
     );
     expect(vitals.cls).toBeLessThan(0.1);
+  });
+});
+
+// ---- M11 T6: positions, open orders, history and holdings are stacked cards on a phone (no sideways scrolling table) ----
+test.describe('phone cards (M11 T6)', () => {
+  useDevice(IPHONE);
+
+  async function withActivity(page: Page, context: BrowserContext): Promise<void> {
+    await register(page);
+    await placeOrder(context, {
+      symbol: 'AAPL',
+      side: 'BUY',
+      type: 'MARKET',
+      qty: '10',
+      referencePrice: '190.00',
+    });
+    await placeOrder(context, {
+      symbol: 'BTC-USD',
+      side: 'BUY',
+      type: 'MARKET',
+      qty: '0.0025',
+      referencePrice: '90010.00',
+    });
+    await placeOrder(context, {
+      symbol: 'BTC-USD',
+      side: 'BUY',
+      type: 'LIMIT',
+      qty: '0.0025',
+      limitPrice: '88000.00',
+      tif: 'GTC',
+    });
+  }
+
+  test('holdings, open orders and history are cards with the same strings, targets of at least 44 px, no horizontal scroll, axe clean', async ({
+    page,
+    context,
+  }) => {
+    await watchCsp(context);
+    await withActivity(page, context);
+
+    // portfolio holdings
+    await page.goto('/portfolio');
+    const holdings = page.getByTestId('positions-table');
+    await expect(holdings).toBeVisible();
+    expect(await holdings.evaluate((e) => e.tagName)).toBe('UL');
+    const aapl = page.getByTestId('position-row-AAPL');
+    await expect(aapl).toContainText('190.04'); // the average cost, the exact server string
+    await expect(aapl.getByTestId('market-value')).toBeVisible();
+    await expect(aapl.getByTestId('unrealised')).toBeVisible();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
+    ).toBeLessThanOrEqual(0);
+    expect(await serious(page), 'portfolio').toEqual([]);
+
+    // orders page: open orders with a Cancel card, and the history
+    await page.goto('/orders');
+    const open = page.getByTestId('open-order-row');
+    await expect(open).toHaveCount(1);
+    expect(await page.getByTestId('open-orders-table').evaluate((e) => e.tagName)).toBe('UL');
+    await expect(open).toContainText('88,000.00');
+    const cancel = open.getByTestId('cancel-button');
+    const box = (await cancel.boundingBox()) as Box;
+    expect(box.height).toBeGreaterThanOrEqual(44);
+    expect(box.width).toBeGreaterThanOrEqual(44);
+    await expect(page.getByTestId('order-row')).toHaveCount(3);
+    await expect(page.getByTestId('order-row').first().getByTestId('order-result')).toBeVisible();
+    // every filled card shows the exact execution strings
+    await expect(
+      page.locator('[data-testid="order-row"][data-status="FILLED"]').first(),
+    ).toContainText('notional');
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
+    ).toBeLessThanOrEqual(0);
+    expect(await serious(page), 'orders').toEqual([]);
+
+    // cancelling from the card works exactly like the table's button
+    await cancel.tap();
+    await expect(page.getByTestId('open-orders-empty')).toBeVisible();
+    expect(await violations(page)).toEqual([]);
+  });
+
+  test('the terminal panels: Positions and Orders are cards; tapping a position card opens that instrument', async ({
+    page,
+    context,
+  }) => {
+    await withActivity(page, context);
+    await openInstrument(page, 'BTC-USD');
+    const tabs = page.getByRole('tablist', { name: 'Positions and orders' });
+    await tabs.getByRole('tab', { name: /Positions/ }).tap();
+    const table = page.getByTestId('bottom-positions-table');
+    await expect(table).toBeVisible();
+    expect(await table.evaluate((e) => e.tagName)).toBe('UL');
+    await expect(page.getByTestId('bottom-position-row')).toHaveCount(2);
+    const openBtn = page
+      .getByTestId('bottom-position-row')
+      .filter({ hasText: 'AAPL' })
+      .getByTestId('bottom-position-open');
+    expect(((await openBtn.boundingBox()) as Box).height).toBeGreaterThanOrEqual(44);
+    await openBtn.tap();
+    await page.waitForURL('**/instruments/AAPL');
+    await expect(page.getByTestId('chart-ready')).toBeVisible({ timeout: 20_000 });
+    await tabs.getByRole('tab', { name: /Orders/ }).tap();
+    await expect(page.getByTestId('open-order-row')).toHaveCount(1);
+    expect(await page.getByTestId('open-orders-table').evaluate((e) => e.tagName)).toBe('UL');
+  });
+
+  test('control: at a desktop width the same data is a table (cards are phone-only)', async ({
+    page,
+    context,
+  }) => {
+    await withActivity(page, context);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/portfolio');
+    expect(await page.getByTestId('positions-table').evaluate((e) => e.tagName)).toBe('TABLE');
+    await page.goto('/orders');
+    expect(await page.getByTestId('orders-table').evaluate((e) => e.tagName)).toBe('TABLE');
   });
 });
