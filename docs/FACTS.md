@@ -18,13 +18,13 @@ VANTAGE is a trading simulator for practice: an account starts with $10,000 of v
 
 ### 2.1 Tests, by layer (the latest fresh-clone run, reported in M11)
 
-Fresh clone of commit `758e3df` (branch `phase/m11-polish`), M11 report section 5. For comparison the M9b fresh clone had 1,387 unit, 541 integration and 154 + 1 end-to-end tests.
+Fresh clone of commit `66f9940` (the last M11 code commit, branch `phase/m11-polish`), M11 report section 5. Each step was run in a window with no machine sleep (the Windows System log is checked). For comparison the M9b fresh clone had 1,387 unit, 541 integration and 154 + 1 end-to-end tests.
 
-| Layer       | Result                                                                                                          | Reproduce                                     |
-| ----------- | --------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| Unit        | 59 files, **1,434 tests**, all passed                                                                           | `pnpm test:unit` (also part of `pnpm verify`) |
-| Integration | 44 files plus 4 skipped files, **559 passed, 5 skipped**, twice in a row (the second run 440 s)                 | `pnpm test:integration`                       |
-| End to end  | **185 passed** (default profile: desktop and phone projects) and **3 passed** (always-open); clean `git status` | `pnpm --filter web test:e2e`                  |
+| Layer       | Result                                                                                                                                                                                                                                                 | Reproduce                                     |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------- |
+| Unit        | 59 files, **1,434 tests**, all passed                                                                                                                                                                                                                  | `pnpm test:unit` (also part of `pnpm verify`) |
+| Integration | 44 files plus 4 skipped files, **559 passed, 5 skipped**, twice in a row (the second run 780 s)                                                                                                                                                        | `pnpm test:integration`                       |
+| End to end  | **186 passed** (default profile: desktop and phone projects) and **3 passed** (always-open); clean `git status`. One intermittent test (quantity typed before the page is ready) failed once in an earlier run of the same commit; see the limitations | `pnpm --filter web test:e2e`                  |
 
 ### 2.2 Benchmarks (not gates; Windows 11 with Docker Desktop, noisy machine, real HTTP and Postgres)
 
@@ -284,7 +284,7 @@ As stated in the phase reports and the specifications.
 **UNVERIFIED (kept on purpose):**
 
 - On real devices: the soft keyboard, iOS Safari (dynamic toolbar, safe-area insets, zoom on focus), real touch hardware, chart panning and pinch-zoom with a finger, a notched phone in landscape, reduced motion on a real device, rotation while an order is being sent (M9b report, section 7).
-- The mechanism behind the lost keystrokes seen once in the keyboard end-to-end test under heavy load (M8b-1 F5): the fix is measured, the cause is not proven. It was also not reproduced in M9a.
+- The mechanism behind the lost keystrokes seen once in the keyboard end-to-end test under heavy load (M8b-1 F5): the fix is measured, the cause is not proven. It was also not reproduced in M9a. In M11 the same symptom (an empty quantity field after typing) failed one end-to-end test once in a full run of the final commit and was reproduced in 2 of 40 repeats while the integration suite ran at the same time (0 of 30 without that load); a rerun of the full suite passed. Whether it also happens on the M10 commit was not measured (a machine sleep interrupted the comparison).
 - File mode 0600 of the env files on Windows (cannot be checked there).
 - The Postgres property test for limit orders is narrower than first asked: BTC-USD only, no stale-quote moves, and it does not compare `cost_remaining` per lot or realised P&L (M8b-1 caveat 1).
 - Results of the CI workflow in a hosted runner have not been reviewed for this document.
