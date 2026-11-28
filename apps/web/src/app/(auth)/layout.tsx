@@ -58,12 +58,12 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
 
           {/* illustrations only: an example entry and a chip with no price */}
           <div aria-hidden="true" className="relative mt-auto h-[300px] max-lg:hidden">
-            <div className="fade-up delay-3 absolute bottom-12 left-0">
+            <div className="fade-in-up delay-3 absolute bottom-12 left-0">
               <div className="glass floaty w-[372px] px-[18px] py-4">
                 <ExampleLedger />
               </div>
             </div>
-            <div className="fade-up delay-2 absolute bottom-[236px] left-[250px]">
+            <div className="fade-in-up delay-2 absolute bottom-[236px] left-[250px]">
               <div className="glass floaty-rev flex w-[250px] items-center gap-3 !rounded-[14px] px-4 py-3">
                 <Avatar symbol="BTC-USD" />
                 <span className="flex-1">

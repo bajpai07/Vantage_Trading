@@ -62,7 +62,7 @@ export default async function PortfolioPage() {
             <div className="mb-3 flex items-center justify-between gap-3">
               <h2 className="text-[15px] font-semibold text-text-0">Open orders</h2>
               <Link href="/orders" className="text-[12px]">
-                All orders
+                Order history
               </Link>
             </div>
             {orders.ok && openOrders.ok ? (

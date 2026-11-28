@@ -1,8 +1,13 @@
 /* M12 motion (S7). CSS only. Every animation is declared INSIDE prefers-reduced-motion: no-preference, so a visitor who
    asks for less motion gets the finished state with nothing moving. (globals.css also zeroes transitions for them.) */
 @media (prefers-reduced-motion: no-preference) {
-  /* entrance: headline and auth card. Transform and opacity only, so nothing moves the layout (CLS). */
+  /* entrance of anything holding TEXT: it slides up at full opacity. A fade would show the words below the contrast
+     rule for most of a second (and delay the first paint of the headline). Transform only: no layout shift. */
   .fade-up {
+    animation: rise-up 0.7s var(--ease) both;
+  }
+  /* decoration only (aria-hidden artwork) also fades */
+  .fade-in-up {
     animation: fade-up 0.7s var(--ease) both;
   }
   .delay-1 {
@@ -55,10 +60,18 @@
     animation: spin 0.8s linear infinite;
   }
   .toast-in {
-    animation: fade-up var(--slow) var(--ease) both;
+    animation: rise-up var(--slow) var(--ease) both;
   }
 }
 
+@keyframes rise-up {
+  from {
+    transform: translateY(14px);
+  }
+  to {
+    transform: none;
+  }
+}
 @keyframes fade-up {
   from {
     opacity: 0;

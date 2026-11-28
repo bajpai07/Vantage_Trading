@@ -253,7 +253,7 @@ export function OrdersList({
                     <span className="flex items-center gap-2.5">
                       <span className={`pill ${o.side === 'BUY' ? 'pill-gain' : 'pill-loss'}`}>
                         <span aria-hidden="true">{o.side === 'BUY' ? '▲ ' : '▼ '}</span>
-                        {o.side}
+                        LIMIT {o.side}
                       </span>
                       <span className="text-[14px] font-semibold text-text-0">{o.symbol}</span>
                     </span>
@@ -261,7 +261,7 @@ export function OrdersList({
                       {formatQty(o.qty)}
                     </span>
                   </div>
-                  <dl className="mt-2 space-y-1 text-[12px]">
+                  <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-[12px] [&>div]:flex-col [&>div]:items-start [&>div]:gap-0.5 [&_dd]:text-left [&_dd]:font-semibold [&_dd]:text-text-0">
                     <CardRow label="Placed" value={formatUtcShort(o.createdAt)} />
                     <CardRow label="Type" value={typeLabel(o)} testId="open-order-type" />
                     <CardRow label="Held" value={heldLabel(o) ?? '—'} testId="open-order-held" />
