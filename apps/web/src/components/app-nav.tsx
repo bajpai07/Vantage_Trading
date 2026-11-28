@@ -20,7 +20,7 @@ export function AppNav() {
   return (
     <nav
       aria-label="Primary"
-      className="fixed inset-x-0 bottom-0 z-30 flex border-t border-line bg-bg-1 pb-[env(safe-area-inset-bottom)] md:static md:pb-0 md:z-auto md:border-t-0 md:bg-transparent"
+      className="fixed inset-x-0 bottom-0 z-30 flex border-t border-line bg-bg-1 pb-[env(safe-area-inset-bottom)] md:static md:z-auto md:border-t-0 md:bg-transparent md:pb-0"
     >
       <ul className="flex w-full md:w-auto md:gap-1">
         {NAV_ITEMS.map((item) => {
@@ -31,10 +31,10 @@ export function AppNav() {
               <Link
                 href={item.href}
                 aria-current={current ? 'page' : undefined}
-                className={`flex min-h-12 items-center justify-center border-t-2 px-3 text-[13px] font-medium md:min-h-10 md:border-b-2 md:border-t-0 ${
+                className={`flex min-h-12 items-center justify-center border-t-2 px-3 text-[13px] font-semibold md:min-h-9 md:rounded-md md:border-t-0 md:px-2.5 lg:px-3 ${
                   current
-                    ? 'border-accent text-text-0'
-                    : 'border-transparent text-text-1 hover:bg-bg-3 hover:text-text-0'
+                    ? 'border-accent text-text-0 md:bg-bg-3'
+                    : 'border-transparent text-text-2 hover:bg-bg-2 hover:text-text-0'
                 }`}
               >
                 {item.label}

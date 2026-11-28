@@ -80,8 +80,8 @@
   --chart-clear: rgba(0, 0, 0, 0);
   --up-bar: rgba(34, 197, 139, 0.35);
   --down-bar: rgba(240, 88, 107, 0.35);
-  --depth-ask: rgba(240, 88, 107, 0.12);
-  --depth-bid: rgba(34, 197, 139, 0.12);
+  --depth-ask: rgba(240, 88, 107, 0.1);
+  --depth-bid: rgba(34, 197, 139, 0.1);
 
   /* generated avatar badges (original gradients, no third-party marks) */
   --av-amber-a: #f7b84b;

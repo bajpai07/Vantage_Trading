@@ -8,8 +8,10 @@ import { DASH, formatPrice } from '../lib/money';
 import type { useWatchlist } from '../lib/use-watchlist';
 import { useInstrumentNames } from '../lib/use-instrument-names';
 import { useWatchlistQuotes } from '../lib/use-watchlist-quotes';
+import { Avatar } from './avatar';
 import { ChangeCell } from './change-cell';
 import { FlashPrice } from './flash-price';
+import { PlusIcon } from './icons';
 import { Alert } from './ui';
 
 const DOT: Record<ReturnType<typeof freshnessView>['tone'], string> = {
@@ -96,21 +98,27 @@ export function WatchlistRail({
   }, [q.unknown, forget]);
 
   return (
-    <div data-testid="watchlist" className="flex h-full flex-col py-4">
-      <div className="flex items-baseline justify-between px-3 pb-2 xl:px-4">
-        <h2 className="text-[13px] font-semibold text-text-0">Watchlist</h2>
-        <span
-          className={`${fullLayout ? '' : 'hidden xl:inline'} text-[12px] text-text-2`}
-          data-testid="watch-saved-note"
+    <div data-testid="watchlist" className="flex h-full min-h-0 flex-col py-4">
+      <div className="flex items-center justify-between gap-2 px-4 pb-2">
+        <h2 className="lbl">Watchlist</h2>
+        <button
+          type="button"
+          aria-label="Add a symbol: search"
+          title="Add a symbol"
+          data-testid="watch-add"
+          onClick={() =>
+            document.querySelector<HTMLInputElement>('[data-testid="search-input"]')?.focus()
+          }
+          className={`${fullLayout ? 'hidden' : 'hidden xl:inline-flex'} size-7 items-center justify-center rounded-md border border-line bg-bg-2 text-text-2 hover:text-text-0`}
         >
-          {saved ? 'Saved in this browser' : 'Not saved (browser storage is blocked)'}
-        </span>
+          <PlusIcon size={14} />
+        </button>
       </div>
       {!loaded ? (
-        <ul aria-hidden="true" data-testid="watch-skeleton">
+        <ul aria-hidden="true" data-testid="watch-skeleton" className="px-3">
           {state.symbols.map((s) => (
-            <li key={s} className="h-[56px] px-4 py-2">
-              <div className="h-full skeleton" />
+            <li key={s} className="h-[58px] py-0.5">
+              <div className="skeleton h-full" />
             </li>
           ))}
         </ul>
@@ -119,7 +127,7 @@ export function WatchlistRail({
           Your watchlist is empty. Use the star next to a symbol to add it.
         </p>
       ) : (
-        <ul role="list" aria-label="Watchlist symbols" data-testid="watch-list">
+        <ul role="list" aria-label="Watchlist symbols" data-testid="watch-list" className="px-2">
           {state.symbols.map((symbol) => {
             const quote = q.quotes[symbol];
             const selected = symbol === current;
@@ -130,24 +138,32 @@ export function WatchlistRail({
                 data-testid="watch-row"
                 data-symbol={symbol}
                 data-selected={selected ? 'true' : 'false'}
-                className={`group flex items-center border-l-[3px] ${selected ? 'border-accent bg-bg-3' : 'border-transparent hover:bg-bg-2'}`}
+                className={`group relative mb-0.5 flex items-center rounded-lg ${selected ? 'bg-bg-2 before:absolute before:inset-y-3 before:-left-2 before:w-[3px] before:rounded-full before:bg-accent' : 'hover:bg-bg-2'}`}
               >
                 <Link
                   href={`/instruments/${encodeURIComponent(symbol)}`}
                   aria-current={selected ? 'page' : undefined}
                   data-testid="watch-link"
                   {...(onSelect === undefined ? {} : { onClick: onSelect })}
-                  className="flex min-h-[56px] min-w-0 flex-1 items-center justify-between gap-2 px-2 py-2 text-text-0 hover:text-text-0 xl:px-3"
+                  className="flex min-h-[56px] min-w-0 flex-1 items-center justify-between gap-2 rounded-lg py-2 pl-2 text-text-0 hover:text-text-0 xl:pl-2.5"
                 >
-                  <span className="flex min-w-0 items-center gap-2">
-                    {quote === undefined ? null : <FreshnessDot state={quote.freshness} />}
+                  <span className="flex min-w-0 items-center gap-2.5">
+                    <span className="relative inline-flex shrink-0">
+                      <Avatar symbol={symbol} size={fullLayout ? 'md' : 'sm'} />
+                      {quote === undefined ? null : (
+                        <span className="absolute -bottom-0.5 -right-0.5 inline-flex rounded-full ring-2 ring-bg-1">
+                          <FreshnessDot state={quote.freshness} />
+                        </span>
+                      )}
+                    </span>
                     <span className="min-w-0">
-                      <span className="block truncate font-semibold text-text-0">{symbol}</span>
+                      <span className="block truncate text-[13px] font-semibold text-text-0">
+                        {symbol}
+                      </span>
                       <span
-                        className={`${fullLayout ? 'block' : 'hidden xl:block'} truncate text-[12px] text-text-2`}
+                        className={`${fullLayout ? 'block' : 'hidden xl:block'} truncate text-[12px] text-text-3`}
                       >
                         {name ?? ''}
-                        {quote?.changeBasis === 'ROLLING_24H' ? ' · 24h' : ''}
                       </span>
                     </span>
                   </span>
@@ -167,15 +183,16 @@ export function WatchlistRail({
                         <FlashPrice
                           value={quote.last}
                           testId="watch-price"
-                          className="num block"
+                          className="num block text-[13px] font-semibold"
                           text={quote.last === undefined ? DASH : formatPrice(quote.last)}
                         />
-                        <span className="block text-[12px]">
+                        <span className="block text-[12px] font-semibold">
                           <ChangeCell
                             change={quote.change}
                             changePct={quote.changePct}
                             changeBasis={quote.changeBasis}
                             compact
+                            tinted
                             testId="watch-change"
                           />
                         </span>
@@ -187,7 +204,7 @@ export function WatchlistRail({
                   symbol={symbol}
                   on
                   onToggle={() => toggle(symbol)}
-                  className={`mr-1 ${fullLayout ? 'inline-flex' : 'hidden xl:inline-flex'}`}
+                  className={`mx-0.5 !size-6 !text-[13px] ${fullLayout ? 'inline-flex !size-11' : 'hidden xl:inline-flex [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:focus-visible:opacity-100 [@media(hover:hover)]:group-hover:opacity-100'}`}
                 />
               </li>
             );
@@ -217,6 +234,18 @@ export function WatchlistRail({
           ) : null}
         </div>
       ) : null}
+      <div
+        className={`${fullLayout ? 'block' : 'hidden xl:block'} mt-auto px-4 pt-3 text-[11px] leading-4 text-text-3`}
+      >
+        <p>
+          {Object.values(q.quotes).every((x) => x.source === 'SIM' || x.source === 'FIXTURE')
+            ? 'All prices are simulated. No real orders.'
+            : 'Each instrument names its price source. No real orders.'}
+        </p>
+        <p data-testid="watch-saved-note">
+          {saved ? 'Saved in this browser' : 'Not saved (browser storage is blocked)'}
+        </p>
+      </div>
     </div>
   );
 }

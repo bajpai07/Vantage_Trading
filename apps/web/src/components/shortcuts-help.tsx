@@ -32,7 +32,7 @@ export function ShortcutsHelp({
       data-testid="shortcuts-dialog"
       aria-labelledby="shortcuts-title"
       onClose={onClose}
-      className="m-auto w-[min(92vw,26rem)] rounded-lg border border-line-strong bg-bg-2 p-5 text-text-1 backdrop:bg-bg-0/70"
+      className="toast-in m-auto w-[min(92vw,26rem)] rounded-xl border border-line-strong bg-bg-1 p-5 text-text-1 shadow-[var(--shadow-overlay)] backdrop:bg-scrim"
     >
       <h2 id="shortcuts-title" className="mb-3 text-[16px] font-semibold text-text-0">
         Keyboard shortcuts

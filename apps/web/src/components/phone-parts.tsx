@@ -20,13 +20,13 @@ export function PhoneActionBar(props: {
       data-testid="phone-action-bar"
       role="group"
       aria-label="Trade"
-      className="sticky bottom-[calc(3rem+env(safe-area-inset-bottom))] z-30 grid grid-cols-2 gap-3 border-t border-line bg-bg-1 px-4 py-2 md:hidden"
+      className="sticky bottom-[calc(3rem+env(safe-area-inset-bottom))] z-30 grid grid-cols-2 gap-3 border-t border-line bg-bg-1 px-4 py-2.5 md:hidden"
     >
       <button
         type="button"
         data-testid="action-buy"
         onClick={(e) => props.onBuy(e.currentTarget)}
-        className="inline-flex min-h-12 items-center justify-center rounded-md bg-buy px-4 text-[15px] font-semibold text-text-0"
+        className="btn bg-buy !min-h-[52px] !text-[15px] text-text-0"
       >
         <span aria-hidden="true">▲ </span>Buy
       </button>
@@ -34,7 +34,7 @@ export function PhoneActionBar(props: {
         type="button"
         data-testid="action-sell"
         onClick={(e) => props.onSell(e.currentTarget)}
-        className="inline-flex min-h-12 items-center justify-center rounded-md bg-sell px-4 text-[15px] font-semibold text-text-0"
+        className="btn bg-sell !min-h-[52px] !text-[15px] text-text-0"
       >
         <span aria-hidden="true">▼ </span>Sell
       </button>

@@ -9,22 +9,31 @@
 //   * the in-chart TradingView logo is off (CSP, see below); the attribution link and notice are shown elsewhere on the page.
 // This file is loaded dynamically, on the instrument page only (see chart-panel.tsx).
 import {
+  AreaSeries,
   CandlestickSeries,
   ColorType,
   CrosshairMode,
   HistogramSeries,
+  LineStyle,
   createChart,
 } from 'lightweight-charts';
 import type { IChartApi, ISeriesApi, MouseEventParams, UTCTimestamp } from 'lightweight-charts';
 import { useEffect, useRef } from 'react';
 import { axisLabel, decimalsOf, plotNumber } from '../lib/chart-data';
 import type { PlotSeries } from '../lib/chart-data';
+import { formatUtcShort } from '../lib/format';
+import { formatPrice } from '../lib/money';
 
 const cssVar = (name: string): string =>
   getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
-/** Height of the volume strip under the price pane (the mock draws 56 px). */
-const VOLUME_PANE_HEIGHT = 56;
+/** The volume strip is the bottom of the price pane (fractions of the pane height, as the library takes them). */
+const VOLUME_MARGINS = {
+  price: { top: 1 / 8, bottom: 1 / 5 },
+  volume: { top: 6 / 7, bottom: 0 },
+} as const;
+
+export type ChartKind = 'area' | 'candles';
 
 export interface PriceChartProps {
   /** The plotted data. A new `dataKey` (symbol + interval) replaces the whole data set; otherwise only the latest candle moves. */
@@ -34,6 +43,10 @@ export interface PriceChartProps {
   readonly tickSize: string;
   /** Plot the volume strip (false when the answer carries no volume). */
   readonly showVolume: boolean;
+  /** An area of closing prices (the default look) or candlesticks: the same candles either way. */
+  readonly kind: ChartKind;
+  /** The colour of the area: the direction of the day change the server reports. */
+  readonly tone: 'up' | 'down';
   /** The candle time under the crosshair (epoch seconds), or null when the pointer leaves the chart. */
   readonly onHover: (time: number | null) => void;
   /** A tap or click on a candle (epoch seconds), or null when the tap is on empty space. */
@@ -43,12 +56,18 @@ export interface PriceChartProps {
 interface Handles {
   chart: IChartApi;
   candles: ISeriesApi<'Candlestick'>;
+  area: ISeriesApi<'Area'>;
   volume: ISeriesApi<'Histogram'> | null;
 }
 
 export default function PriceChart(props: PriceChartProps) {
   const host = useRef<HTMLDivElement | null>(null);
   const handles = useRef<Handles | null>(null);
+  const tip = useRef<HTMLDivElement | null>(null);
+  const tipPrice = useRef<HTMLDivElement | null>(null);
+  const tipTime = useRef<HTMLDivElement | null>(null);
+  const byTime = useRef(props.series.byTime);
+  byTime.current = props.series.byTime;
   const shown = useRef<{ key: string; count: number } | null>(null);
   const onHover = useRef(props.onHover);
   onHover.current = props.onHover;
@@ -64,56 +83,104 @@ export default function PriceChart(props: PriceChartProps) {
       autoSize: true,
       layout: {
         background: { type: ColorType.Solid, color: cssVar('--bg-1') },
-        textColor: cssVar('--text-2'),
+        textColor: cssVar('--text-3'),
         fontFamily: cssVar('--font-num'),
+        fontSize: 11,
         // OFF by decision (D-103 amendment): the library's logo widget injects an inline <style> element, which our nonce-only
         // style-src blocks (measured: 2 violations on, 0 off). The attribution is given in the chart footer, in the footer of every
         // page and on /third-party-notices instead.
         attributionLogo: false,
       },
       grid: {
-        vertLines: { color: cssVar('--chart-grid') },
+        vertLines: { visible: false },
         horzLines: { color: cssVar('--chart-grid') },
       },
-      crosshair: { mode: CrosshairMode.Normal },
+      crosshair: {
+        mode: CrosshairMode.Normal,
+        vertLine: {
+          color: cssVar('--chart-cross'),
+          style: LineStyle.Dashed,
+          labelBackgroundColor: cssVar('--bg-3'),
+        },
+        horzLine: {
+          color: cssVar('--chart-cross'),
+          style: LineStyle.Dashed,
+          labelBackgroundColor: cssVar('--bg-3'),
+        },
+      },
       // M9b: a vertical swipe that starts on the chart must scroll the PAGE; a horizontal drag pans the chart, pinch zooms it
       handleScroll: { vertTouchDrag: false },
-      rightPriceScale: { borderColor: cssVar('--line') },
-      timeScale: { borderColor: cssVar('--line'), timeVisible: true, secondsVisible: false },
+      rightPriceScale: { borderVisible: false },
+      timeScale: {
+        borderVisible: false,
+        timeVisible: true,
+        secondsVisible: false,
+        fixLeftEdge: true,
+      },
       localization: { priceFormatter: (p: number) => axisLabel(p, decimals) },
     });
     // the library lays its canvases out in <table> elements; they hold no data, so assistive technology should skip them
     el.querySelectorAll('table').forEach((t) => t.setAttribute('role', 'presentation'));
+    const priceFormat = {
+      type: 'custom' as const,
+      minMove: plotNumber(props.tickSize),
+      formatter: (p: number) => axisLabel(p, decimals),
+    };
     const candles = chart.addSeries(CandlestickSeries, {
-      upColor: cssVar('--up'),
-      downColor: cssVar('--down'),
-      wickUpColor: cssVar('--up'),
-      wickDownColor: cssVar('--down'),
+      upColor: cssVar('--gain'),
+      downColor: cssVar('--loss'),
+      wickUpColor: cssVar('--gain'),
+      wickDownColor: cssVar('--loss'),
       borderVisible: false,
       lastValueVisible: false,
-      priceFormat: {
-        type: 'custom',
-        minMove: plotNumber(props.tickSize),
-        formatter: (p: number) => axisLabel(p, decimals),
-      },
+      priceFormat,
+    });
+    const area = chart.addSeries(AreaSeries, {
+      lineWidth: 2,
+      lastValueVisible: false,
+      crosshairMarkerRadius: 5,
+      priceFormat,
     });
     const volume = props.showVolume
-      ? chart.addSeries(
-          HistogramSeries,
-          { priceFormat: { type: 'volume' }, lastValueVisible: false, priceLineVisible: false },
-          1,
-        )
+      ? chart.addSeries(HistogramSeries, {
+          priceFormat: { type: 'volume' },
+          priceScaleId: 'volume',
+          lastValueVisible: false,
+          priceLineVisible: false,
+        })
       : null;
-    if (volume !== null) chart.panes()[1]?.setHeight(VOLUME_PANE_HEIGHT);
+    if (volume !== null) {
+      chart.priceScale('right').applyOptions({ scaleMargins: VOLUME_MARGINS.price });
+      chart.priceScale('volume').applyOptions({ scaleMargins: VOLUME_MARGINS.volume });
+    }
+    // the tooltip: the exact server strings of the candle under the pointer, placed through the CSSOM (CSP, D-109)
+    const place = (p: MouseEventParams): void => {
+      const box = tip.current;
+      if (box === null) return;
+      const candle = typeof p.time === 'number' ? byTime.current.get(p.time) : undefined;
+      if (candle === undefined || p.point === undefined) {
+        box.hidden = true;
+        return;
+      }
+      if (tipPrice.current !== null) tipPrice.current.textContent = formatPrice(candle.c);
+      if (tipTime.current !== null) tipTime.current.textContent = formatUtcShort(candle.t);
+      box.hidden = false;
+      const right = p.point.x > el.clientWidth - 170;
+      box.style.setProperty(
+        '--tip-x',
+        `${String(right ? p.point.x - 14 - box.offsetWidth : p.point.x + 14)}px`,
+      );
+    };
     const move = (p: MouseEventParams): void => {
       onHover.current(typeof p.time === 'number' ? p.time : null);
+      place(p);
     };
     const click = (p: MouseEventParams): void => {
       onSelect.current(typeof p.time === 'number' ? p.time : null);
     };
     chart.subscribeCrosshairMove(move);
     chart.subscribeClick(click);
-    handles.current = { chart, candles, volume };
+    handles.current = { chart, candles, area, volume };
     return () => {
       chart.unsubscribeCrosshairMove(move);
       chart.unsubscribeClick(click);
@@ -124,6 +191,19 @@ export default function PriceChart(props: PriceChartProps) {
     // once per mount: the tick size and the volume option are fixed for the life of a page (the page is keyed by symbol)
   }, []);
 
+  useEffect(() => {
+    const h = handles.current;
+    if (h === null) return;
+    const down = props.tone === 'down';
+    h.area.applyOptions({
+      visible: props.kind === 'area',
+      lineColor: cssVar(down ? '--loss' : '--gain'),
+      topColor: cssVar(down ? '--chart-down-top' : '--chart-up-top'),
+      bottomColor: cssVar('--chart-clear'),
+    });
+    h.candles.applyOptions({ visible: props.kind === 'candles' });
+  }, [props.kind, props.tone]);
+
   // data: replace on a new key or when the number of candles changed (a new forming candle), otherwise move the latest candle
   useEffect(() => {
     const h = handles.current;
@@ -132,6 +212,7 @@ export default function PriceChart(props: PriceChartProps) {
     const last = candles[candles.length - 1];
     if (last === undefined) {
       h.candles.setData([]);
+      h.area.setData([]);
       h.volume?.setData([]);
       shown.current = { key: props.dataKey, count: 0 };
       return;
@@ -139,6 +220,7 @@ export default function PriceChart(props: PriceChartProps) {
     const prev = shown.current;
     if (prev === null || prev.key !== props.dataKey || prev.count !== candles.length) {
       h.candles.setData(candles.map((c) => ({ ...c, time: c.time as UTCTimestamp })));
+      h.area.setData(candles.map((c) => ({ time: c.time as UTCTimestamp, value: c.close })));
       h.volume?.setData(
         volume.map((v) => ({
           time: v.time as UTCTimestamp,
@@ -149,6 +231,7 @@ export default function PriceChart(props: PriceChartProps) {
       if (prev === null || prev.key !== props.dataKey) h.chart.timeScale().fitContent();
     } else {
       h.candles.update({ ...last, time: last.time as UTCTimestamp });
+      h.area.update({ time: last.time as UTCTimestamp, value: last.close });
       const lv = volume[volume.length - 1];
       if (lv !== undefined)
         h.volume?.update({
@@ -161,10 +244,16 @@ export default function PriceChart(props: PriceChartProps) {
   }, [props.series, props.dataKey]);
 
   return (
-    <div
-      ref={host}
-      data-testid="price-chart-canvas"
-      className="h-[clamp(220px,38dvh,320px)] md:h-[440px]"
-    />
+    <div className="relative">
+      <div
+        ref={host}
+        data-testid="price-chart-canvas"
+        className="h-[clamp(220px,38dvh,320px)] md:h-[clamp(230px,calc(100dvh-680px),440px)]"
+      />
+      <div ref={tip} hidden data-testid="chart-tooltip" aria-hidden="true" className="chart-tip">
+        <div ref={tipPrice} className="num font-semibold text-text-0" />
+        <div ref={tipTime} className="num mt-0.5 text-text-3" />
+      </div>
+    </div>
   );
 }

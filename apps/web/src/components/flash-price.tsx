@@ -46,7 +46,7 @@ export function FlashPrice(props: {
     <span
       data-testid={props.testId}
       data-flash={flash ?? 'none'}
-      className={`${props.className ?? ''} ${tone}`}
+      className={`price-flash ${props.className ?? ''} ${tone}`}
     >
       <span
         aria-hidden="true"

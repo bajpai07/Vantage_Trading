@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { clientRequest } from '../lib/client-api';
 import { describeFailure } from '../lib/errors';
-import { secondaryButtonClass } from './ui';
+import { SignOutIcon } from './icons';
 
 /**
  * Sign out. The API revokes the session and clears the httpOnly cookie; only then does the browser leave. If the
@@ -42,9 +42,11 @@ export function LogoutButton() {
         onClick={() => void logout()}
         disabled={busy}
         aria-busy={busy}
-        className={secondaryButtonClass}
+        aria-label={busy ? 'Signing out…' : 'Sign out'}
+        title="Sign out"
+        className="btn btn-ghost btn-sm min-w-11 !px-0 md:min-w-9"
       >
-        {busy ? 'Signing out…' : 'Sign out'}
+        {busy ? null : <SignOutIcon size={18} />}
       </button>
     </div>
   );

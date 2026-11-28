@@ -12,6 +12,7 @@ import { ListOrdersResponse } from '@vantage/contracts';
 import type { PortfolioPosition } from '@vantage/contracts';
 import { clientGet } from '../lib/client-api';
 import { DASH, formatMoney, formatPrice, formatQty, isZeroDecimal } from '../lib/money';
+import { Avatar } from './avatar';
 import { OrdersList } from './orders-list';
 import { PnlCell } from './money';
 import { usePortfolio } from './terminal-chrome';
@@ -20,7 +21,6 @@ import { Alert, EmptyState, secondaryButtonClass } from './ui';
 type Tab = 'book' | 'positions' | 'open' | 'history';
 const DESKTOP_TABS: readonly Tab[] = ['positions', 'open', 'history'];
 const PHONE_TABS: readonly Tab[] = ['book', 'positions', 'open', 'history'];
-const TH = 'whitespace-nowrap px-2 py-1.5 text-[12px] font-medium text-text-2';
 
 function PositionsTable({
   positions,
@@ -102,28 +102,16 @@ function PositionsTable({
   }
   return (
     <div className="overflow-x-auto" role="region" aria-label="Positions table" tabIndex={0}>
-      <table
-        className="w-full min-w-[640px] border-collapse text-[13px]"
-        data-testid="bottom-positions-table"
-      >
+      <table className="table table-tight min-w-[560px]" data-testid="bottom-positions-table">
         <caption className="sr-only">Your open positions. Select a symbol to open it.</caption>
         <thead>
           <tr>
-            <th scope="col" className={`${TH} text-left`}>
-              Symbol
-            </th>
-            <th scope="col" className={`${TH} text-right`}>
-              Qty
-            </th>
-            <th scope="col" className={`${TH} text-right`}>
-              Avg cost
-            </th>
-            <th scope="col" className={`${TH} text-right`}>
-              Market value
-            </th>
-            <th scope="col" className={`${TH} text-right`}>
-              Unrealised P&amp;L
-            </th>
+            <th scope="col">Symbol</th>
+            <th scope="col">Qty</th>
+            <th scope="col">Avg cost</th>
+            <th scope="col">Mark (bid)</th>
+            <th scope="col">Value</th>
+            <th scope="col">Unrealised P&amp;L</th>
           </tr>
         </thead>
         <tbody>
@@ -133,9 +121,12 @@ function PositionsTable({
               data-testid="bottom-position-row"
               data-symbol={p.symbol}
               aria-current={p.symbol === current ? 'true' : undefined}
-              className={`border-t border-line hover:bg-bg-3 ${p.symbol === current ? 'bg-bg-3' : ''}`}
+              className={p.symbol === current ? 'bg-bg-2' : ''}
             >
-              <th scope="row" className="px-2 py-1.5 text-left font-semibold text-text-0">
+              <th scope="row" className="whitespace-nowrap font-semibold text-text-0">
+                <span className="mr-2 align-middle">
+                  <Avatar symbol={p.symbol} size="sm" />
+                </span>
                 <button
                   type="button"
                   data-testid="bottom-position-open"
@@ -149,7 +140,7 @@ function PositionsTable({
                   <span className="ml-2 text-[11px] font-normal text-stale">no usable price</span>
                 ) : null}
               </th>
-              <td className="num px-2 py-1.5 text-right">
+              <td className="num">
                 {formatQty(p.qty)}
                 {isZeroDecimal(p.qtyReserved) ? null : (
                   <span className="block text-[11px] text-text-2">
@@ -157,12 +148,11 @@ function PositionsTable({
                   </span>
                 )}
               </td>
-              <td className="num px-2 py-1.5 text-right">{formatPrice(p.avgCost)}</td>
-              <td className="num px-2 py-1.5 text-right">
-                {p.marketValue === null ? DASH : formatMoney(p.marketValue)}
-              </td>
-              <td className="px-2 py-1.5 text-right">
-                <PnlCell value={p.unrealisedPnl} />
+              <td className="num">{formatPrice(p.avgCost)}</td>
+              <td className="num">{p.mark === null ? DASH : formatPrice(p.mark)}</td>
+              <td className="num">{p.marketValue === null ? DASH : formatMoney(p.marketValue)}</td>
+              <td>
+                <PnlCell value={p.unrealisedPnl} pill />
               </td>
             </tr>
           ))}
@@ -286,12 +276,12 @@ export function BottomPanel({
     <section
       aria-label="Your positions and orders"
       data-testid="terminal-bottom"
-      className="border-t border-line bg-bg-1 px-4 py-4 lg:px-6"
+      className="card min-w-0 px-3 pb-3 pt-2 md:px-4"
     >
       <div
         role="tablist"
         aria-label="Positions and orders"
-        className={`mb-3 flex font-semibold ${phone ? 'gap-1 rounded-lg border border-line bg-bg-2 p-1' : 'gap-5'}`}
+        className={`mb-3 ${phone ? 'seg' : 'tabs'}`}
       >
         {TABS.map((t, i) => (
           <button
@@ -317,15 +307,8 @@ export function BottomPanel({
               setTab(t);
             }}
             onKeyDown={(e) => onKey(e, i)}
-            className={
-              phone
-                ? `min-h-11 flex-1 rounded-md px-1 text-[13px] ${tab === t ? 'bg-bg-4 text-text-0' : 'text-text-2'}`
-                : `border-b-2 pb-1.5 text-[13px] ${
-                    tab === t
-                      ? 'border-accent text-text-0'
-                      : 'border-transparent text-text-2 hover:text-text-0'
-                  }`
-            }
+            data-on={tab === t}
+            className={phone ? 'seg-item !px-0.5 !text-[12px] whitespace-nowrap' : 'tab !min-h-11'}
           >
             {labels[t]}
           </button>

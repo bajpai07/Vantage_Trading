@@ -11,7 +11,7 @@ import { formatMoney, formatPrice, formatQty } from '../lib/money';
 import type { DepthState } from '../lib/use-depth-poll';
 import { Alert } from './ui';
 
-const CELL = 'px-2 py-0.5';
+const CELL = 'px-4 py-0';
 
 function Row({
   row,
@@ -32,13 +32,13 @@ function Row({
       data-testid={`depth-${tone}-row`}
       data-level={row.level}
       data-mine={row.mine.length > 0 ? 'true' : 'false'}
-      className="relative border-t border-line"
+      className="relative"
     >
-      <th scope="row" className={`${CELL} relative text-right font-normal`}>
+      <th scope="row" className={`${CELL} text-left font-normal`}>
         <span
           aria-hidden="true"
           data-testid="depth-bar"
-          className={`pointer-events-none absolute inset-y-0 right-0 opacity-20 ${tone === 'ask' ? 'bg-down' : 'bg-up'}`}
+          className={`pointer-events-none absolute inset-y-px right-0 rounded-l-[3px] ${tone === 'ask' ? 'bg-depth-ask' : 'bg-depth-bid'}`}
           style={{ width: `${String(row.cumPct)}%` }}
         />
         <button
@@ -50,17 +50,21 @@ function Row({
           onClick={() => {
             if (canPick) onPick(row.price);
           }}
-          className={`num relative min-h-6 text-right font-medium underline-offset-2 hover:underline ${colour} ${canPick ? '' : 'cursor-not-allowed'}`}
+          className={`num relative min-h-6 text-left font-medium underline-offset-2 hover:underline ${colour} ${canPick ? '' : 'cursor-not-allowed'}`}
         >
           {formatPrice(row.price)}
         </button>
       </th>
-      <td className={`${CELL} num text-right text-text-1`} data-testid="depth-size">
+      <td className={`${CELL} num relative text-right text-text-1`} data-testid="depth-size">
         {formatQty(row.size)}
       </td>
-      <td className={`${CELL} text-[11px]`}>
+      <td className="relative whitespace-nowrap p-0 text-[11px]">
         {row.mine.map((o) => (
-          <span key={o.orderId} data-testid="depth-your-order" className="font-medium text-text-0">
+          <span
+            key={o.orderId}
+            data-testid="depth-your-order"
+            className="mr-3 font-medium text-accent-text"
+          >
             <span aria-hidden="true">◆ </span>Your order · {o.side === 'BUY' ? 'buy' : 'sell'}{' '}
             <span className="num">{formatQty(o.qty)}</span>
           </span>
@@ -73,7 +77,7 @@ function Row({
 function Outside({ orders }: { orders: readonly MyDepthOrder[] }) {
   if (orders.length === 0) return null;
   return (
-    <div data-testid="depth-outside" className="mt-2 text-[12px] text-text-1">
+    <div data-testid="depth-outside" className="mt-2 px-4 text-[12px] text-text-1">
       <p className="font-medium text-text-0">Your orders outside the visible book</p>
       <ul className="mt-0.5">
         {orders.map((o) => (
@@ -108,19 +112,17 @@ function Book({
   return (
     <>
       <table className="w-full text-[12px]" data-testid="depth-table">
-        <caption className="mb-1 text-left text-[13px] font-medium text-text-0">
-          Simulated order book for {symbol}
-        </caption>
+        <caption className="sr-only">Simulated order book for {symbol}</caption>
         <thead>
-          <tr className="text-text-2">
-            <th scope="col" className={`${CELL} text-right font-normal`}>
+          <tr className="text-[11px] text-text-3">
+            <th scope="col" className={`${CELL} text-left font-normal`}>
               Price (USD)
             </th>
             <th scope="col" className={`${CELL} text-right font-normal`}>
               Size
             </th>
-            <th scope="col" className={`${CELL} text-left font-normal`}>
-              Yours
+            <th scope="col" className="w-0 p-0 font-normal">
+              <span className="sr-only">Yours</span>
             </th>
           </tr>
         </thead>
@@ -135,10 +137,17 @@ function Book({
               hintId={hintId}
             />
           ))}
-          <tr className="border-t border-line bg-bg-2" data-testid="depth-spread-row">
-            <td colSpan={3} className={`${CELL} num text-center text-text-1`}>
-              Spread <span data-testid="depth-spread">{formatMoney(depth.spread)}</span> · Mid{' '}
-              <span data-testid="depth-mid">{formatMoney(depth.mid)}</span>
+          <tr className="border-y border-line bg-bg-2" data-testid="depth-spread-row">
+            <td colSpan={3} className="px-4 py-1.5">
+              <span className="flex items-baseline justify-between gap-3">
+                <span className="num text-[15px] font-semibold text-text-0" data-testid="depth-mid">
+                  {formatMoney(depth.mid)}
+                </span>
+                <span className="num text-[11px] text-text-3">
+                  mid · informational · Spread{' '}
+                  <span data-testid="depth-spread">{formatMoney(depth.spread)}</span>
+                </span>
+              </span>
             </td>
           </tr>
           {bids.map((r) => (
@@ -153,7 +162,7 @@ function Book({
           ))}
         </tbody>
       </table>
-      <p id={hintId} data-testid="depth-pick-hint" className="mt-1 text-[11px] text-text-2">
+      <p id={hintId} data-testid="depth-pick-hint" className="mt-2 px-4 text-[11px] text-text-3">
         {canPick
           ? 'Select a price to copy it into the limit price.'
           : 'Switch the order ticket to Limit to copy a price from the book.'}
@@ -183,27 +192,23 @@ export function DepthBook({
   onShowMore?: (() => void) | undefined;
 }) {
   return (
-    <section
-      aria-labelledby="depth-title"
-      data-testid="depth-panel"
-      className="rounded-md border border-line bg-bg-1 p-3"
-    >
-      <h2 id="depth-title" className="mb-1 text-[16px] font-semibold leading-[22px] text-text-0">
-        Market depth
+    <section aria-labelledby="depth-title" data-testid="depth-panel" className="card py-3.5">
+      <h2 id="depth-title" className="lbl mb-1 px-4">
+        Order book · SIM
       </h2>
-      <p data-testid="depth-honesty" className="mb-2 text-[12px] text-text-1">
+      <p data-testid="depth-honesty" className="mb-2 px-4 text-[11px] leading-4 text-text-3">
         {DEPTH_NOTE}
       </p>
       {state.kind === 'loading' ? (
-        <p role="status" data-testid="depth-loading" className="text-[13px] text-text-2">
+        <p role="status" data-testid="depth-loading" className="px-4 text-[13px] text-text-2">
           Loading depth…
         </p>
       ) : state.kind === 'error' ? (
-        <div data-testid="depth-error">
+        <div data-testid="depth-error" className="px-4">
           <Alert kind="info">Depth is not available right now. It will retry shortly.</Alert>
         </div>
       ) : state.depth.levels === null ? (
-        <p role="status" data-testid="depth-unavailable" className="text-[13px] text-text-1">
+        <p role="status" data-testid="depth-unavailable" className="px-4 text-[13px] text-text-1">
           {unavailableMessage(state.depth.freshness)}
         </p>
       ) : (
@@ -220,7 +225,7 @@ export function DepthBook({
               type="button"
               data-testid="depth-show-more"
               onClick={onShowMore}
-              className="mt-2 inline-flex min-h-11 w-full items-center justify-center rounded-md border border-line-strong bg-bg-2 text-[13px] font-medium text-text-0"
+              className="btn btn-ghost mx-4 mt-2 !flex w-[calc(100%-2rem)]"
             >
               Show more levels
             </button>

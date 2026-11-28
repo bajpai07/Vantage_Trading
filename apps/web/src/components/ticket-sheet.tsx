@@ -121,14 +121,25 @@ export function TicketSheet(props: {
         aria-labelledby={modal ? 'ticket-title' : undefined}
         inert={phone && !open ? true : undefined}
         onKeyDown={onKeyDown}
-        className={`sheet-anim max-md:fixed max-md:inset-x-0 max-md:bottom-[var(--vv-bottom,0px)] max-md:z-50 max-md:max-h-[min(92dvh,var(--vv-h,100dvh))] max-md:overflow-y-auto max-md:overscroll-contain max-md:rounded-t-[18px] max-md:border-t max-md:border-line-strong max-md:bg-bg-2 max-md:px-4 max-md:pb-[calc(1rem+env(safe-area-inset-bottom))] max-md:pt-2 ${
+        className={`sheet-anim max-md:fixed max-md:inset-x-0 max-md:bottom-[var(--vv-bottom,0px)] max-md:z-50 max-md:max-h-[min(92dvh,var(--vv-h,100dvh))] max-md:overflow-y-auto max-md:overscroll-contain max-md:rounded-t-[22px] max-md:border-t max-md:border-line-strong max-md:bg-bg-1 max-md:px-4 max-md:shadow-[var(--shadow-sheet)] max-md:pb-[calc(1rem+env(safe-area-inset-bottom))] max-md:pt-2 ${
           modal ? 'max-md:translate-y-0' : 'max-md:invisible max-md:translate-y-full'
         }`}
       >
-        <div className="mb-2 flex items-center justify-between md:hidden">
-          <span aria-hidden="true" className="mx-auto h-1 w-10 rounded-sm bg-line-strong" />
-        </div>
-        <div className="mb-2 flex items-center justify-between gap-2 md:hidden">
+        {/* the grab handle, centred, with Close on the same row (a drag is not needed: Close, Esc and the backdrop work) */}
+        <div className="relative mb-1 flex min-h-11 items-center justify-end gap-2 md:hidden">
+          <span
+            aria-hidden="true"
+            className="absolute left-1/2 top-1 h-1 w-10 -translate-x-1/2 rounded-full bg-line-strong"
+          />
+          {locked ? (
+            <span
+              id="sheet-locked-reason"
+              data-testid="sheet-locked-reason"
+              className="mr-auto pt-3 text-[12px] text-text-1"
+            >
+              Your order is being sent. You can close this when it finishes.
+            </span>
+          ) : null}
           <button
             type="button"
             data-testid="sheet-close"
@@ -136,19 +147,10 @@ export function TicketSheet(props: {
             disabled={locked}
             aria-describedby={locked ? 'sheet-locked-reason' : undefined}
             onClick={onClose}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border border-line-strong bg-bg-3 px-3 text-[13px] font-medium text-text-0 disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md px-2 text-[13px] font-semibold text-text-2 hover:text-text-0 disabled:cursor-not-allowed disabled:opacity-60"
           >
             Close
           </button>
-          {locked ? (
-            <span
-              id="sheet-locked-reason"
-              data-testid="sheet-locked-reason"
-              className="text-[12px] text-text-1"
-            >
-              Your order is being sent. You can close this when it finishes.
-            </span>
-          ) : null}
         </div>
         {props.children}
       </div>

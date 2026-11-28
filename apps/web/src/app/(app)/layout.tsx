@@ -15,24 +15,27 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <>
       <BfcacheGuard />
-      <header className="sticky top-0 z-20 border-b border-line bg-bg-1">
-        <div className="mx-auto flex min-h-10 max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-1.5">
-          <Link
-            href="/portfolio"
-            aria-label="VANTAGE, go to portfolio"
-            className="text-text-0 hover:text-text-0"
-          >
-            <Brand />
+      <header className="sticky top-[var(--banner-h)] z-20 border-b border-line bg-bg-0">
+        <div className="flex min-h-14 flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2 md:min-h-[var(--topbar-h)] lg:gap-x-5 lg:px-5">
+          <Link href="/portfolio" aria-label="VANTAGE, go to portfolio">
+            <Brand wordClass="md:max-[1023px]:hidden" />
           </Link>
           <AppNav />
-          {/* a full-width second row on phones, the middle of the top bar from 768 px */}
-          <div className="order-last w-full md:order-none md:flex md:w-auto md:flex-1 md:justify-center">
+          {/* a full-width second row on phones, inside the top bar from 768 px */}
+          <div className="order-last w-full md:order-none md:ml-auto md:w-auto md:min-w-[180px] md:max-w-[340px] md:flex-1">
             <SearchBox />
           </div>
-          <div className="ml-auto flex items-center gap-3">
+          <span className="sim-badge max-lg:hidden">SIM · VIRTUAL MONEY</span>
+          <div className="ml-auto flex items-center gap-2 md:ml-0">
+            <span
+              aria-hidden="true"
+              className="hidden size-9 items-center justify-center rounded-full border border-line-strong bg-bg-3 text-[13px] font-semibold text-text-0 lg:inline-flex"
+            >
+              {me.displayName.trim().slice(0, 1).toUpperCase()}
+            </span>
             <span
               data-testid="user-name"
-              className="hidden max-w-40 truncate text-[12px] text-text-2 sm:inline"
+              className="hidden max-w-32 truncate text-[12px] text-text-2 sm:max-md:inline xl:inline"
             >
               {me.displayName}
             </span>
@@ -43,13 +46,13 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       {me.email.endsWith('@demo.invalid') ? (
         <p
           data-testid="demo-notice"
-          className="border-b border-line bg-bg-2 px-4 py-1 text-center text-[12px] text-text-1"
+          className="border-b border-line bg-bg-0 px-4 py-0.5 text-center text-[11px] leading-4 text-text-2"
         >
           You are using a temporary demo account. It cannot be recovered after you sign out.
         </p>
       ) : null}
-      <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 pb-20 pt-4 md:pb-6">
-        {children}
+      <main id="main" className="glow-top w-full flex-1 px-4 pb-20 pt-4 md:px-7 md:pb-8 md:pt-6">
+        <div className="mx-auto w-full max-w-[1384px]">{children}</div>
       </main>
     </>
   );

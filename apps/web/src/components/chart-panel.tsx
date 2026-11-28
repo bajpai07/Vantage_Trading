@@ -15,6 +15,7 @@ import { mergeCandles } from '../lib/candles-merge';
 import { clientGet } from '../lib/client-api';
 import { formatUtc } from '../lib/format';
 import { DASH, formatPrice, formatQty } from '../lib/money';
+import type { ChartKind } from './price-chart';
 import { Alert, secondaryButtonClass } from './ui';
 
 /** Height of the chart area (the price pane plus the 56 px volume strip). */
@@ -29,7 +30,7 @@ function ChartSkeleton() {
     <div
       data-testid="chart-skeleton"
       aria-hidden="true"
-      className="h-[clamp(220px,38dvh,320px)] skeleton md:h-[440px]"
+      className="skeleton h-[clamp(220px,38dvh,320px)] md:h-[clamp(230px,calc(100dvh-680px),440px)]"
     />
   );
 }
@@ -59,38 +60,38 @@ function Legend({ candle, forming }: { candle: CandleItem | undefined; forming: 
     );
   return (
     <p
-      className="num flex flex-wrap gap-x-3 gap-y-0.5 text-[12px] text-text-1"
+      className="num flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-text-3"
       data-testid="chart-legend"
       aria-live="off"
     >
       <span data-testid="legend-time">{formatUtc(candle.t)}</span>
       <span>
         O{' '}
-        <b data-testid="legend-o" className="font-medium text-text-0">
+        <b data-testid="legend-o" className="font-medium text-text-1">
           {formatPrice(candle.o)}
         </b>
       </span>
       <span>
         H{' '}
-        <b data-testid="legend-h" className="font-medium text-text-0">
+        <b data-testid="legend-h" className="font-medium text-text-1">
           {formatPrice(candle.h)}
         </b>
       </span>
       <span>
         L{' '}
-        <b data-testid="legend-l" className="font-medium text-text-0">
+        <b data-testid="legend-l" className="font-medium text-text-1">
           {formatPrice(candle.l)}
         </b>
       </span>
       <span>
         C{' '}
-        <b data-testid="legend-c" className="font-medium text-text-0">
+        <b data-testid="legend-c" className="font-medium text-text-1">
           {formatPrice(candle.c)}
         </b>
       </span>
       <span>
         Vol{' '}
-        <b data-testid="legend-v" className="font-medium text-text-0">
+        <b data-testid="legend-v" className="font-medium text-text-1">
           {formatQty(candle.v)}
         </b>
       </span>
@@ -117,6 +118,8 @@ export function ChartPanel(props: {
   const [data, setData] = useState<Data>({ kind: 'loading' });
   const [attempt, setAttempt] = useState(0);
   const [hover, setHover] = useState<number | null>(null);
+  // the mocks draw an area of closing prices; the candles stay one click away (presentation only, same data)
+  const [kind, setKind] = useState<ChartKind>('area');
   const [pinned, setPinned] = useState<number | null>(null); // a tapped candle (touch screens have no hover)
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const live = LIVE.has(quote.freshness);
@@ -201,7 +204,7 @@ export function ChartPanel(props: {
   const at = hover ?? pinned;
   const shown = at !== null && series !== null ? (series.byTime.get(at) ?? lastCandle) : lastCandle;
   const lastPrice = lastCandle?.c ?? quote.last;
-  const summary = `Candlestick chart of ${symbol}, ${interval} candles, simulated data${
+  const summary = `${kind === 'area' ? 'Area chart of closing prices' : 'Candlestick chart'} of ${symbol}, ${interval} candles, simulated data${
     lastPrice === undefined ? '' : `, last price ${formatPrice(lastPrice)}`
   }`;
 
@@ -239,39 +242,54 @@ export function ChartPanel(props: {
 
   return (
     <div data-testid="chart-panel" data-interval={interval}>
-      <div
-        role="tablist"
-        aria-label="Candle interval"
-        data-testid="interval-tabs"
-        className="mb-2 flex snap-x gap-1.5 overflow-x-auto md:flex-wrap md:overflow-visible"
-      >
-        {CANDLE_INTERVALS.map((iv, i) => {
-          const selected = iv === interval;
-          return (
+      <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+        <div
+          role="tablist"
+          aria-label="Candle interval"
+          data-testid="interval-tabs"
+          className="flex max-w-full snap-x gap-0.5 overflow-x-auto"
+        >
+          {CANDLE_INTERVALS.map((iv, i) => {
+            const selected = iv === interval;
+            return (
+              <button
+                key={iv}
+                ref={(el) => {
+                  tabRefs.current[i] = el;
+                }}
+                type="button"
+                role="tab"
+                id={`${uid}-tab-${iv}`}
+                data-testid={`interval-${iv}`}
+                aria-selected={selected}
+                aria-controls={panelId}
+                tabIndex={selected ? 0 : -1}
+                onClick={() => props.onIntervalChange(iv)}
+                onKeyDown={(e) => onTabKey(e, i)}
+                className={`shrink-0 snap-start rounded-md px-2.5 py-1.5 text-[12px] font-semibold transition-colors max-md:min-h-11 max-md:min-w-12 ${
+                  selected ? 'bg-bg-3 text-text-0' : 'text-text-2 hover:bg-bg-2 hover:text-text-0'
+                }`}
+              >
+                {iv}
+              </button>
+            );
+          })}
+        </div>
+        <div role="group" aria-label="Chart style" className="seg ml-auto" data-testid="chart-kind">
+          {(['area', 'candles'] as const).map((k) => (
             <button
-              key={iv}
-              ref={(el) => {
-                tabRefs.current[i] = el;
-              }}
+              key={k}
               type="button"
-              role="tab"
-              id={`${uid}-tab-${iv}`}
-              data-testid={`interval-${iv}`}
-              aria-selected={selected}
-              aria-controls={panelId}
-              tabIndex={selected ? 0 : -1}
-              onClick={() => props.onIntervalChange(iv)}
-              onKeyDown={(e) => onTabKey(e, i)}
-              className={`shrink-0 snap-start rounded-md px-3 py-1.5 text-[13px] max-md:min-h-11 max-md:min-w-12 ${
-                selected
-                  ? 'bg-bg-4 font-semibold text-text-0'
-                  : 'text-text-2 hover:bg-bg-3 hover:text-text-0'
-              }`}
+              data-testid={`chart-kind-${k}`}
+              aria-pressed={kind === k}
+              data-on={kind === k}
+              onClick={() => setKind(k)}
+              className="seg-item !min-h-7 !text-[11px] max-md:!min-h-11 max-md:!min-w-16"
             >
-              {iv}
+              {k === 'area' ? 'Area' : 'Candles'}
             </button>
-          );
-        })}
+          ))}
+        </div>
       </div>
 
       <div
@@ -279,13 +297,13 @@ export function ChartPanel(props: {
         role="tabpanel"
         aria-labelledby={`${uid}-tab-${interval}`}
         tabIndex={-1}
-        className="min-h-[clamp(220px,38dvh,320px)] rounded-md border border-line bg-bg-1 md:min-h-[440px]"
+        className="min-h-[clamp(220px,38dvh,320px)] md:min-h-[clamp(230px,calc(100dvh-680px),440px)]"
       >
         {!drawable ? (
           <div
             role="status"
             data-testid="chart-unavailable"
-            className="min-h-[clamp(220px,38dvh,320px)] md:min-h-[440px] flex items-center justify-center px-6 text-center text-[13px] text-text-1"
+            className="min-h-[clamp(220px,38dvh,320px)] md:min-h-[clamp(230px,calc(100dvh-680px),440px)] flex items-center justify-center px-6 text-center text-[13px] text-text-1"
           >
             {quote.freshness === 'STALE'
               ? 'Chart unavailable: quote is stale.'
@@ -297,14 +315,14 @@ export function ChartPanel(props: {
           <div
             role="status"
             data-testid="chart-no-candles"
-            className="min-h-[clamp(220px,38dvh,320px)] md:min-h-[440px] flex items-center justify-center px-6 text-center text-[13px] text-text-1"
+            className="min-h-[clamp(220px,38dvh,320px)] md:min-h-[clamp(230px,calc(100dvh-680px),440px)] flex items-center justify-center px-6 text-center text-[13px] text-text-1"
           >
             No candles are available for this instrument.
           </div>
         ) : data.kind === 'error' ? (
           <div
             data-testid="chart-error"
-            className="min-h-[clamp(220px,38dvh,320px)] md:min-h-[440px] flex flex-col items-center justify-center gap-3 px-6"
+            className="min-h-[clamp(220px,38dvh,320px)] md:min-h-[clamp(230px,calc(100dvh-680px),440px)] flex flex-col items-center justify-center gap-3 px-6"
           >
             <Alert kind="info">The chart could not be loaded.</Alert>
             <button
@@ -322,13 +340,13 @@ export function ChartPanel(props: {
               <p
                 role="status"
                 data-testid="chart-closed-note"
-                className="border-b border-line px-3 py-1.5 text-[12px] text-text-1"
+                className="py-1 text-[12px] text-text-1"
               >
                 The market is closed: these are the closed candles, the forming candle is not
                 updating.
               </p>
             ) : null}
-            <div className="border-b border-line px-3 py-1.5">
+            <div className="min-h-6 py-1">
               <Legend candle={shown} forming={shown !== undefined && shown.closed === false} />
             </div>
             {series === null ? null : (
@@ -337,6 +355,8 @@ export function ChartPanel(props: {
                 dataKey={`${symbol}|${interval}`}
                 tickSize={instrument.tickSize}
                 showVolume
+                kind={kind}
+                tone={quote.change?.startsWith('-') === true ? 'down' : 'up'}
                 onHover={setHover}
                 onSelect={setPinned}
               />
@@ -377,7 +397,7 @@ export function ChartPanel(props: {
           </div>
         )}
       </div>
-      <p className="mt-2 text-[12px] text-text-2" data-testid="chart-footer">
+      <p className="mt-1.5 text-[11px] leading-4 text-text-3" data-testid="chart-footer">
         Candles are simulated and deterministic. The forming candle updates live; closed candles
         never change.{' '}
         <span data-testid="chart-axis-note">

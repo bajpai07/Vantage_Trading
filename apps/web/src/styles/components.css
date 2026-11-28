@@ -170,6 +170,21 @@
     font-weight: 700;
     box-shadow: 0 8px 24px var(--down-bg);
   }
+  /* a side button that cannot be used yet stays readable: tinted, not a washed-out gradient */
+  .btn-buy:disabled,
+  .btn-sell:disabled {
+    opacity: 0.75;
+  }
+  .btn-buy:disabled {
+    background: var(--up-bg);
+    border-color: var(--up-line);
+    color: var(--up);
+  }
+  .btn-sell:disabled {
+    background: var(--down-bg);
+    border-color: var(--down-line);
+    color: var(--down);
+  }
   .btn-ghost,
   .btn-ghost:hover {
     background: var(--wash);
@@ -428,6 +443,36 @@
   }
   .av-teal {
     background: linear-gradient(135deg, var(--av-teal-a), var(--av-teal-b));
+  }
+
+  /* the tint behind a price that has just changed (D-105; the arrow glyph says the direction without colour) */
+  .price-flash {
+    border-radius: var(--radius-sm);
+    transition: background-color var(--slow) var(--ease);
+  }
+  .price-flash[data-flash='up'] {
+    background-color: var(--up-bg);
+  }
+  .price-flash[data-flash='down'] {
+    background-color: var(--down-bg);
+  }
+
+  /* the chart crosshair box; --tip-x is set through the CSSOM by the chart wrapper */
+  .chart-tip {
+    position: absolute;
+    top: 8px;
+    left: 0;
+    z-index: 5;
+    transform: translateX(var(--tip-x, 0));
+    padding: 8px 10px;
+    background: var(--bg-3);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-overlay);
+    font-size: 12px;
+    line-height: 16px;
+    white-space: nowrap;
+    pointer-events: none;
   }
 
   /* loading placeholder */

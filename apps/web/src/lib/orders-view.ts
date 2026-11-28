@@ -8,16 +8,16 @@ export type OrderStatusName = OrderResponse['status'];
 export interface StatusChip {
   readonly label: string;
   readonly glyph: string;
-  /** Tailwind text colour class (a token of the design system). */
+  /** The pill classes (a token-coloured status pill of the design system). */
   readonly tone: string;
 }
 
 export const STATUS_CHIPS: Readonly<Record<OrderStatusName, StatusChip>> = {
-  ACCEPTED: { label: 'Accepted', glyph: '●', tone: 'text-accent' },
-  FILLED: { label: 'Filled', glyph: '✓', tone: 'text-up' },
-  CANCELLED: { label: 'Cancelled', glyph: '—', tone: 'text-text-2' },
-  EXPIRED: { label: 'Expired', glyph: '◷', tone: 'text-text-2' },
-  REJECTED: { label: 'Rejected', glyph: '✕', tone: 'text-down' },
+  ACCEPTED: { label: 'Accepted', glyph: '●', tone: 'pill pill-neutral' },
+  FILLED: { label: 'Filled', glyph: '✓', tone: 'pill pill-gain' },
+  CANCELLED: { label: 'Cancelled', glyph: '—', tone: 'pill' },
+  EXPIRED: { label: 'Expired', glyph: '◷', tone: 'pill' },
+  REJECTED: { label: 'Rejected', glyph: '✕', tone: 'pill pill-loss' },
 };
 
 /** "Limit 89,900.00 (GTC)" for a limit order, "Market" otherwise. */

@@ -39,8 +39,10 @@ export function PnlCell(props: {
   value: string | null | undefined;
   exact?: string | null | undefined;
   testId?: string | undefined;
+  /** Drawn as a tinted pill (M12). The sign, glyph and word stay. */
+  pill?: boolean;
 }) {
-  const { value, exact, testId } = props;
+  const { value, exact, testId, pill = false } = props;
   if (value === null || value === undefined) {
     return (
       <span className="num text-text-2" data-testid={testId} data-direction="none">
@@ -53,7 +55,7 @@ export function PnlCell(props: {
   const v = DIRECTION[d];
   return (
     <span
-      className={`num ${v.text}`}
+      className={`num ${v.text} ${pill && d !== 'flat' ? `pill ${d === 'up' ? 'pill-gain' : 'pill-loss'}` : ''}`}
       data-testid={testId}
       data-direction={d}
       title={exact === null || exact === undefined ? undefined : `Exact: ${exact}`}

@@ -22,8 +22,6 @@ const pick = (r: ListOrdersResponse): Page<OrderResponse> => ({
   nextCursor: r.nextCursor,
 });
 
-const TH = 'whitespace-nowrap px-2 py-1.5 text-left text-[12px] font-medium text-text-2';
-
 /** A label and a value on one line inside a phone card (a definition list row). */
 function CardRow({ label, value, testId }: { label: string; value: string; testId?: string }) {
   return (
@@ -39,7 +37,7 @@ function CardRow({ label, value, testId }: { label: string; value: string; testI
 function StatusChip({ status }: { status: OrderResponse['status'] }) {
   const c = STATUS_CHIPS[status];
   return (
-    <span className={`font-medium ${c.tone}`} data-testid="status-chip" data-status={status}>
+    <span className={c.tone} data-testid="status-chip" data-status={status}>
       <span aria-hidden="true">{c.glyph} </span>
       {c.label}
     </span>
@@ -221,10 +219,7 @@ export function OrdersList({
     <div>
       {view === 'history' ? null : (
         <section aria-labelledby="open-orders-title" className="mb-6" data-testid="open-orders">
-          <h2
-            id="open-orders-title"
-            className="mb-2 text-[16px] font-semibold leading-[22px] text-text-0"
-          >
+          <h2 id="open-orders-title" className={view === 'all' ? 'lbl mb-2' : 'sr-only'}>
             Open orders
           </h2>
           <div
@@ -250,11 +245,7 @@ export function OrdersList({
               className="space-y-2"
             >
               {openOrders.map((o) => (
-                <li
-                  key={o.id}
-                  data-testid="open-order-row"
-                  className="rounded-md border border-line bg-bg-1 p-3 text-[13px]"
-                >
+                <li key={o.id} data-testid="open-order-row" className="well p-3 text-[13px]">
                   <div className="flex items-baseline justify-between gap-3">
                     <span className="font-semibold text-text-0">
                       {o.symbol}{' '}
@@ -282,7 +273,7 @@ export function OrdersList({
                     aria-busy={busy.has(o.id)}
                     aria-label={`Cancel ${o.side === 'BUY' ? 'buy' : 'sell'} ${formatQty(o.qty)} ${o.symbol} limit order`}
                     onClick={() => void cancel(o)}
-                    className={`${secondaryButtonClass} mt-3 w-full`}
+                    className="btn btn-danger btn-sm mt-3 w-full"
                   >
                     {busy.has(o.id) ? 'Cancelling…' : 'Cancel'}
                   </button>
@@ -291,86 +282,68 @@ export function OrdersList({
             </ul>
           ) : (
             <div
-              className="relative overflow-x-auto rounded-md border border-line bg-bg-1"
+              className="well relative overflow-x-auto"
               role="region"
               aria-label="Open orders table"
               tabIndex={0}
             >
-              <table
-                className="w-full min-w-[720px] border-collapse text-[12px] leading-4"
-                data-testid="open-orders-table"
-              >
+              <table className="table table-tight min-w-[720px]" data-testid="open-orders-table">
                 <caption className="sr-only">Your open orders</caption>
-                <thead className="bg-bg-2">
+                <thead>
                   <tr>
-                    <th scope="col" className={TH}>
+                    <th scope="col" className="!text-left">
                       Placed
                     </th>
-                    <th scope="col" className={TH}>
+                    <th scope="col" className="!text-left">
                       Symbol
                     </th>
-                    <th scope="col" className={TH}>
+                    <th scope="col" className="!text-left">
                       Side
                     </th>
-                    <th scope="col" className={`${TH} text-right`}>
-                      Qty
-                    </th>
-                    <th scope="col" className={TH}>
+                    <th scope="col">Qty</th>
+                    <th scope="col" className="!text-left">
                       Type
                     </th>
-                    <th scope="col" className={TH}>
+                    <th scope="col" className="!text-left">
                       Held
                     </th>
-                    <th scope="col" className={TH}>
+                    <th scope="col" className="!text-left">
                       Expires
                     </th>
-                    <th scope="col" className={TH}>
+                    <th scope="col" className="!text-left">
                       <span className="sr-only">Cancel</span>
                     </th>
                   </tr>
                 </thead>
                 <tbody>
                   {openOrders.map((o) => (
-                    <tr
-                      key={o.id}
-                      data-testid="open-order-row"
-                      className="border-t border-line hover:bg-bg-3"
-                    >
-                      <td className="num whitespace-nowrap px-2 py-1 align-top text-text-1">
+                    <tr key={o.id} data-testid="open-order-row">
+                      <td className="num al whitespace-nowrap text-text-2">
                         {formatUtcShort(o.createdAt)}
                       </td>
-                      <th
-                        scope="row"
-                        className="px-2 py-1 text-left align-top font-semibold text-text-0"
-                      >
+                      <th scope="row" className="whitespace-nowrap font-semibold text-text-0">
                         {o.symbol}
                       </th>
                       <td
-                        className={`px-2 py-1 align-top font-medium ${o.side === 'BUY' ? 'text-up' : 'text-down'}`}
+                        className={`al whitespace-nowrap font-semibold ${o.side === 'BUY' ? 'text-up' : 'text-down'}`}
                       >
                         <span aria-hidden="true">{o.side === 'BUY' ? '▲ ' : '▼ '}</span>
                         {o.side}
                       </td>
-                      <td className="num px-2 py-1 text-right align-top">{formatQty(o.qty)}</td>
-                      <td
-                        className="num px-2 py-1 align-top text-text-1"
-                        data-testid="open-order-type"
-                      >
+                      <td className="num">{formatQty(o.qty)}</td>
+                      <td className="num al text-text-1" data-testid="open-order-type">
                         {typeLabel(o)}
                       </td>
-                      <td
-                        className="num px-2 py-1 align-top text-text-1"
-                        data-testid="open-order-held"
-                      >
+                      <td className="num al text-text-1" data-testid="open-order-held">
                         {heldLabel(o) ?? '—'}
                       </td>
                       <td
-                        className="num whitespace-nowrap px-2 py-1 align-top text-text-1"
+                        className="num al whitespace-nowrap text-text-2"
                         data-testid="open-order-expires"
                       >
                         {o.expiresAt === null ? '—' : formatUtc(o.expiresAt)}
                       </td>
-                      <td className="px-2 py-1 align-top">
+                      <td>
                         <button
                           type="button"
                           data-testid="cancel-button"
@@ -378,7 +351,7 @@ export function OrdersList({
                           aria-busy={busy.has(o.id)}
                           aria-label={`Cancel ${o.side === 'BUY' ? 'buy' : 'sell'} ${formatQty(o.qty)} ${o.symbol} limit order`}
                           onClick={() => void cancel(o)}
-                          className={secondaryButtonClass}
+                          className="btn btn-danger btn-sm"
                         >
                           {busy.has(o.id) ? 'Cancelling…' : 'Cancel'}
                         </button>
@@ -394,7 +367,7 @@ export function OrdersList({
 
       {view === 'open' ? null : (
         <>
-          <h2 className="mb-2 text-[16px] font-semibold leading-[22px] text-text-0">History</h2>
+          <h2 className={view === 'all' ? 'lbl mb-2' : 'sr-only'}>History</h2>
           {isPhone ? (
             <ul
               role="list"
@@ -407,7 +380,7 @@ export function OrdersList({
                   key={o.id}
                   data-testid="order-row"
                   data-status={o.status}
-                  className="rounded-md border border-line bg-bg-1 p-3 text-[13px]"
+                  className="well p-3 text-[13px]"
                 >
                   <div className="flex items-baseline justify-between gap-3">
                     <span className="font-semibold text-text-0">
@@ -453,67 +426,57 @@ export function OrdersList({
             </ul>
           ) : (
             <div
-              className="relative overflow-x-auto rounded-md border border-line bg-bg-1"
+              className="well relative overflow-x-auto"
               role="region"
               aria-label="Orders table"
               tabIndex={0}
             >
               <table
-                className="w-full min-w-[640px] border-collapse text-[12px] leading-4"
+                className="table table-tight min-w-[640px] !text-[12px]"
                 data-testid="orders-table"
               >
                 <caption className="sr-only">Your orders, newest first</caption>
-                <thead className="bg-bg-2">
+                <thead>
                   <tr>
-                    <th scope="col" className={TH}>
+                    <th scope="col" className="!text-left">
                       Time
                     </th>
-                    <th scope="col" className={TH}>
+                    <th scope="col" className="!text-left">
                       Symbol
                     </th>
-                    <th scope="col" className={TH}>
+                    <th scope="col" className="!text-left">
                       Side
                     </th>
-                    <th scope="col" className={`${TH} text-right`}>
-                      Qty
-                    </th>
-                    <th scope="col" className={TH}>
+                    <th scope="col">Qty</th>
+                    <th scope="col" className="!text-left">
                       Type
                     </th>
-                    <th scope="col" className={TH}>
+                    <th scope="col" className="!text-left">
                       Status
                     </th>
-                    <th scope="col" className={TH}>
+                    <th scope="col" className="!text-left">
                       Result
                     </th>
                   </tr>
                 </thead>
                 <tbody>
                   {rows.map((o) => (
-                    <tr
-                      key={o.id}
-                      data-testid="order-row"
-                      data-status={o.status}
-                      className="border-t border-line hover:bg-bg-3"
-                    >
-                      <td className="num whitespace-nowrap px-2 py-1 align-top text-text-1">
+                    <tr key={o.id} data-testid="order-row" data-status={o.status}>
+                      <td className="num al whitespace-nowrap text-text-2">
                         {formatUtcShort(o.createdAt)}
                       </td>
-                      <th
-                        scope="row"
-                        className="px-2 py-1 text-left align-top font-semibold text-text-0"
-                      >
+                      <th scope="row" className="whitespace-nowrap font-semibold text-text-0">
                         {o.symbol}
                       </th>
                       <td
-                        className={`px-2 py-1 align-top font-medium ${o.side === 'BUY' ? 'text-up' : 'text-down'}`}
+                        className={`al whitespace-nowrap font-semibold ${o.side === 'BUY' ? 'text-up' : 'text-down'}`}
                       >
                         <span aria-hidden="true">{o.side === 'BUY' ? '▲ ' : '▼ '}</span>
                         {o.side}
                       </td>
-                      <td className="num px-2 py-1 text-right align-top">{formatQty(o.qty)}</td>
-                      <td className="num px-2 py-1 align-top text-text-1">{typeLabel(o)}</td>
-                      <td className="whitespace-nowrap px-2 py-1 align-top">
+                      <td className="num">{formatQty(o.qty)}</td>
+                      <td className="num al text-text-1">{typeLabel(o)}</td>
+                      <td className="al whitespace-nowrap">
                         {o.status === 'REJECTED' ? (
                           <span data-testid="reject-status">
                             <StatusChip status={o.status} />
@@ -522,7 +485,7 @@ export function OrdersList({
                           <StatusChip status={o.status} />
                         )}
                       </td>
-                      <td className="px-2 py-1 align-top text-text-1" data-testid="order-result">
+                      <td className="al min-w-[200px] text-text-2" data-testid="order-result">
                         {o.status === 'FILLED' && o.execution !== null ? (
                           <span className="num">
                             {formatQty(o.execution.qty)} @ {formatPrice(o.execution.price)} ·

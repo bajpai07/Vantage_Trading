@@ -90,8 +90,10 @@ export function FeedBanner({ feed }: { feed: FeedInfoResponse | null }) {
       {b === null ? null : (
         <div
           role="status"
-          className={`flex min-h-[var(--banner-h)] flex-wrap items-center justify-center gap-x-5 gap-y-0.5 border-b border-line px-4 py-1 text-center text-[12px] font-semibold ${
-            b.tone === 'warn' ? 'bg-sim-bg uppercase text-sim-fg' : 'bg-bg-2 text-info'
+          className={`flex min-h-[var(--banner-h)] flex-wrap items-center justify-center gap-x-5 gap-y-0.5 border-b border-line px-4 py-1 text-center text-[11px] font-semibold leading-4 ${
+            b.tone === 'warn'
+              ? 'bg-sim-bg uppercase tracking-[0.06em] text-sim-fg'
+              : 'bg-bg-1 text-info'
           }`}
         >
           <span data-testid="feed-banner">{b.text}</span>

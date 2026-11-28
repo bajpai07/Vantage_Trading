@@ -8,7 +8,7 @@ import { clientGet } from '../lib/client-api';
 import { describeFailure } from '../lib/errors';
 import { ASSET_CLASS_LABELS, statusView } from '../lib/market';
 import { ChangeCell } from './change-cell';
-import { inputClass } from './ui';
+import { SearchIcon } from './icons';
 
 const DEBOUNCE_MS = 250;
 
@@ -137,6 +137,7 @@ export function SearchBox() {
       <label htmlFor={`${uid}-input`} className="sr-only">
         Search stocks, ETFs and crypto
       </label>
+      <SearchIcon className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-3" />
       <input
         ref={inputRef}
         id={`${uid}-input`}
@@ -149,7 +150,7 @@ export function SearchBox() {
         autoComplete="off"
         spellCheck={false}
         maxLength={40}
-        placeholder="Search stocks, ETFs and crypto   ( / )"
+        placeholder="Search symbols"
         value={query}
         onChange={(e) => {
           setQuery(e.target.value);
@@ -161,9 +162,15 @@ export function SearchBox() {
           if (!e.currentTarget.parentElement?.contains(e.relatedTarget)) setOpen(false);
         }}
         onKeyDown={onKeyDown}
-        className={`${inputClass} py-1.5 text-[16px] md:text-[13px]`}
+        className="block h-11 w-full rounded-md border border-line bg-bg-1 pl-9 pr-10 text-[16px] text-text-0 placeholder:text-text-3 hover:border-line-strong md:h-[38px] md:text-[13px]"
         data-testid="search-input"
       />
+      <kbd
+        aria-hidden="true"
+        className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 rounded-sm border border-line-strong bg-bg-2 px-1.5 font-sans text-[11px] leading-4 text-text-2 max-md:hidden"
+      >
+        /
+      </kbd>
       <div aria-live="polite" className="sr-only" data-testid="search-status">
         {state.kind === 'loading' ? 'Searching' : null}
         {state.kind === 'empty' ? 'No results' : null}
@@ -174,7 +181,7 @@ export function SearchBox() {
       </div>
       <div
         hidden={!showPanel}
-        className="absolute left-0 right-0 top-full z-50 mt-1 max-h-80 overflow-auto rounded-lg border border-line-strong bg-bg-3 shadow-[var(--shadow-overlay)]"
+        className="absolute left-0 right-0 top-full z-50 mt-1 max-h-80 overflow-auto rounded-lg border border-line-strong bg-bg-3 shadow-[var(--shadow-overlay)] md:min-w-[420px]"
       >
         {state.kind === 'loading' ? (
           <div className="px-3 py-2 text-[13px] text-text-2" data-testid="search-loading">
