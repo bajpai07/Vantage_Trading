@@ -1,15 +1,73 @@
-import type { ReactNode } from 'react';
+import type { HTMLAttributes, ReactNode } from 'react';
 
 /** Shared form and feedback primitives. Colours come only from the design tokens (Tailwind theme). */
 
-export const inputClass =
-  'block w-full rounded-md border border-line bg-bg-2 px-3 py-2 text-[16px] leading-5 text-text-0 placeholder:text-text-2 aria-[invalid=true]:border-down disabled:opacity-60 md:text-[14px]';
+export const inputClass = 'input';
 
-export const primaryButtonClass =
-  'inline-flex min-h-11 items-center justify-center rounded-md bg-accent px-4 py-2 text-[14px] font-semibold text-bg-0 hover:bg-accent-hi disabled:cursor-not-allowed disabled:opacity-60 md:min-h-9';
+export const primaryButtonClass = 'btn btn-primary';
 
-export const secondaryButtonClass =
-  'inline-flex min-h-11 items-center justify-center rounded-md border border-line-strong bg-bg-2 px-3 py-1.5 text-[13px] font-medium text-text-0 hover:bg-bg-3 disabled:cursor-not-allowed disabled:opacity-60 md:min-h-8';
+export const secondaryButtonClass = 'btn btn-ghost btn-sm';
+
+/** A surface: radius 16, hairline border, a faint highlight on top. */
+export function Card({
+  children,
+  className = '',
+  ...rest
+}: HTMLAttributes<HTMLDivElement> & { children: ReactNode }) {
+  return (
+    <div className={`card ${className}`} {...rest}>
+      {children}
+    </div>
+  );
+}
+
+export type PillTone = 'gain' | 'loss' | 'neutral' | 'plain';
+
+/** A rounded status or change pill. The text inside always says the thing; the colour only repeats it. */
+export function Pill({
+  tone = 'plain',
+  children,
+  className = '',
+  ...rest
+}: HTMLAttributes<HTMLSpanElement> & { tone?: PillTone; children: ReactNode }) {
+  const t = tone === 'plain' ? '' : `pill-${tone}`;
+  return (
+    <span className={`pill ${t} ${className}`} {...rest}>
+      {children}
+    </span>
+  );
+}
+
+/** A label above a figure, with an optional line under it. */
+export function Stat({
+  label,
+  children,
+  note,
+  size = 'md',
+  testId,
+}: {
+  label: string;
+  children: ReactNode;
+  note?: ReactNode;
+  size?: 'md' | 'lg' | 'hero';
+  testId?: string;
+}) {
+  const figure =
+    size === 'hero'
+      ? 'text-[36px] leading-[44px] tracking-[-0.03em] md:text-[44px] md:leading-[52px]'
+      : size === 'lg'
+        ? 'text-[26px] leading-8 tracking-[-0.02em]'
+        : 'text-[17px] leading-6 tracking-[-0.01em]';
+  return (
+    <div data-testid={testId} className="min-w-0">
+      <div className="lbl">{label}</div>
+      <div className={`num mt-0.5 font-semibold text-text-0 ${figure}`}>{children}</div>
+      {note === undefined ? null : (
+        <div className="mt-0.5 text-[12px] leading-4 text-text-3">{note}</div>
+      )}
+    </div>
+  );
+}
 
 export function Field(props: {
   id: string;
@@ -21,7 +79,7 @@ export function Field(props: {
   const { id, label, error, hint, children } = props;
   return (
     <div className="mb-4">
-      <label htmlFor={id} className="mb-1 block text-[13px] font-medium text-text-0">
+      <label htmlFor={id} className="lbl mb-1.5 block">
         {label}
       </label>
       {children}
@@ -56,12 +114,14 @@ export function Alert(props: {
       role={isError ? 'alert' : 'status'}
       tabIndex={-1}
       data-testid={testId ?? (isError ? 'error-message' : 'notice')}
-      className={`rounded-md border px-3 py-2 text-[13px] ${
-        isError ? 'border-down bg-down-bg text-text-0' : 'border-info bg-bg-2 text-text-0'
+      className={`toast-in rounded-lg border px-3 py-2 text-[13px] ${
+        isError
+          ? 'border-down-line bg-down-bg text-text-0'
+          : 'border-accent-line bg-accent-bg text-text-0'
       }`}
     >
       <p>
-        <strong className={isError ? 'text-down' : 'text-info'}>
+        <strong className={isError ? 'text-down' : 'text-accent-text'}>
           {isError ? 'Error: ' : 'Note: '}
         </strong>
         {children}
@@ -78,7 +138,7 @@ export function SkeletonRows({ rows = 5, label = 'Loading' }: { rows?: number; l
   return (
     <div role="status" aria-label={label} aria-busy="true" data-testid="loading">
       {Array.from({ length: rows }, (_, i) => (
-        <div key={i} className="mb-1 h-7 rounded-sm bg-bg-2 motion-safe:animate-pulse" />
+        <div key={i} className="skeleton mb-1 h-7" />
       ))}
       <span className="sr-only">{label}…</span>
     </div>
@@ -87,11 +147,8 @@ export function SkeletonRows({ rows = 5, label = 'Loading' }: { rows?: number; l
 
 export function EmptyState({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div
-      data-testid="empty-state"
-      className="rounded-md border border-dashed border-line-strong bg-bg-1 px-4 py-8 text-center"
-    >
-      <p className="text-[16px] font-semibold text-text-0">{title}</p>
+    <div data-testid="empty-state" className="empty">
+      <p className="text-[15px] font-semibold text-text-0">{title}</p>
       {children === undefined ? null : <p className="mt-1 text-[13px] text-text-2">{children}</p>}
     </div>
   );

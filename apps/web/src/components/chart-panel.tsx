@@ -29,7 +29,7 @@ function ChartSkeleton() {
     <div
       data-testid="chart-skeleton"
       aria-hidden="true"
-      className="h-[clamp(220px,38dvh,320px)] rounded-md bg-bg-2 motion-safe:animate-pulse md:h-[440px]"
+      className="h-[clamp(220px,38dvh,320px)] skeleton md:h-[440px]"
     />
   );
 }

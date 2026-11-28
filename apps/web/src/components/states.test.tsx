@@ -1,4 +1,7 @@
 // The loading, load-error and error-boundary states of the private pages (M6a acceptance 10, tested in M6b T5).
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { isValidElement } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -6,6 +9,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { networkFailure } from '../lib/api-core';
 import type { ApiFailure } from '../lib/api-core';
 
+const here = dirname(fileURLToPath(import.meta.url));
 const refresh = vi.fn();
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ refresh }),
@@ -39,10 +43,25 @@ describe('loading state', () => {
     expect(html).not.toMatch(/\d,\d{3}\.\d{2}/); // no figures: nothing here pretends to be data
   });
 
-  it('respects reduced motion: the pulse only applies under motion-safe', () => {
+  it('respects reduced motion: the shimmer only applies when motion was not reduced', () => {
     const html = renderToStaticMarkup(<Loading />);
-    expect(html).toContain('motion-safe:animate-pulse');
-    expect(html).not.toMatch(/(^|[\s"])animate-pulse/);
+    expect(html).toContain('skeleton'); // M12: the shimmer is the .skeleton class of styles/motion.css
+    expect(html).not.toMatch(/(^|[\s"])animate-/); // no unconditional utility animation
+    const motion = readFileSync(join(here, '..', 'styles', 'motion.css'), 'utf8');
+    // every animation of the app is declared inside the no-preference block, which closes before the first @keyframes
+    const guarded = motion.slice(
+      motion.indexOf('@media (prefers-reduced-motion: no-preference)'),
+      motion.indexOf('@keyframes'),
+    );
+    expect(guarded).toMatch(/\.skeleton \{[^}]*animation: shimmer/);
+    const outside = motion.slice(
+      0,
+      motion.indexOf('@media (prefers-reduced-motion: no-preference)'),
+    );
+    expect(outside.replace(/\/\*[\s\S]*?\*\//g, '')).not.toContain('animation'); // comments aside
+    for (const file of ['components.css', 'tokens.css']) {
+      expect(readFileSync(join(here, '..', 'styles', file), 'utf8')).not.toMatch(/animation\s*:/);
+    }
   });
 });
 

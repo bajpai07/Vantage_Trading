@@ -4,10 +4,7 @@ import { SkeletonRows } from '../../components/ui';
 export default function Loading() {
   return (
     <div>
-      <div
-        className="mb-3 h-[26px] w-40 rounded-sm bg-bg-2 motion-safe:animate-pulse"
-        aria-hidden="true"
-      />
+      <div className="mb-3 h-[26px] w-40 skeleton" aria-hidden="true" />
       <SkeletonRows rows={6} label="Loading your data" />
     </div>
   );

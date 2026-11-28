@@ -202,11 +202,7 @@ function OrdersTabs({
   }, [attempt]);
   if (data === null)
     return (
-      <div
-        aria-hidden="true"
-        className="h-[120px] rounded-md bg-bg-2 motion-safe:animate-pulse"
-        data-testid="bottom-orders-skeleton"
-      />
+      <div aria-hidden="true" className="h-[120px] skeleton" data-testid="bottom-orders-skeleton" />
     );
   if (data === 'error')
     return (

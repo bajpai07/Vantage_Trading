@@ -29,12 +29,13 @@ describe('the share image (public/og-image.png)', () => {
 });
 
 describe('the favicon and the theme colour use the design tokens', () => {
-  it('icon.svg is the V mark in the accent and violet tokens on the page background', () => {
+  it('icon.svg is the V mark: the brand gradient tile and a white V, from the tokens', () => {
     const svg = readFileSync(join(web, 'src', 'app', 'icon.svg'), 'utf8').toLowerCase();
-    expect(svg).toContain(token('bg-0'));
-    expect(svg).toContain(token('accent'));
-    expect(svg).toContain(token('violet'));
-    expect(svg).not.toMatch(/href=|<image|url\(|<script/); // no external reference and no script
+    expect(svg).toContain(token('mark-hi'));
+    expect(svg).toContain(token('mark-lo'));
+    expect(svg).toContain(token('white'));
+    // the only url() is the gradient defined inside the file itself
+    expect(svg.replaceAll('url(#m)', '')).not.toMatch(/href=|<image|url\(|<script/);
   });
 
   it('theme-color.json equals the --bg-0 token (the metadata API needs a literal)', () => {

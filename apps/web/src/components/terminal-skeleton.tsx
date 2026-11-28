@@ -3,7 +3,7 @@
  * Decoration for sighted users; the live region tells assistive technology that the page is loading.
  */
 export function TerminalSkeleton() {
-  const block = 'rounded-md bg-bg-2 motion-safe:animate-pulse';
+  const block = 'skeleton';
   return (
     <div data-testid="terminal-skeleton" className="px-4 py-4 lg:px-6">
       <p role="status" className="sr-only">

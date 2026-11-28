@@ -110,7 +110,7 @@ export function WatchlistRail({
         <ul aria-hidden="true" data-testid="watch-skeleton">
           {state.symbols.map((s) => (
             <li key={s} className="h-[56px] px-4 py-2">
-              <div className="h-full rounded-sm bg-bg-2 motion-safe:animate-pulse" />
+              <div className="h-full skeleton" />
             </li>
           ))}
         </ul>

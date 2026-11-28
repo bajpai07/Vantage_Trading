@@ -1,5 +1,7 @@
 @import 'tailwindcss';
 @import '../styles/tokens.css';
+@import '../styles/components.css';
+@import '../styles/motion.css';
 
 /* Tailwind theme: every colour and font is a reference to a token (tokens.css), nothing is defined twice. */
 /*
@@ -60,37 +62,52 @@
   --color-bg-3: var(--bg-3);
   --color-bg-4: var(--bg-4);
   --color-line: var(--line);
+  --color-line-soft: var(--line-soft);
   --color-line-strong: var(--line-strong);
   --color-text-0: var(--text-0);
   --color-text-1: var(--text-1);
   --color-text-2: var(--text-2);
   --color-text-3: var(--text-3);
+  --color-white: var(--white);
+  --color-ink: var(--ink);
   --color-accent: var(--accent);
   --color-accent-hi: var(--accent-hi);
-  --color-violet: var(--violet);
+  --color-accent-text: var(--accent-text);
+  --color-accent-bg: var(--accent-bg);
+  --color-accent-line: var(--accent-line);
+  --color-gain: var(--gain);
   --color-up: var(--up);
   --color-up-bg: var(--up-bg);
+  --color-up-line: var(--up-line);
+  --color-loss: var(--loss);
   --color-down: var(--down);
+  --color-down-text: var(--down-text);
   --color-down-bg: var(--down-bg);
+  --color-down-line: var(--down-line);
   --color-warn: var(--warn);
   --color-stale: var(--stale);
   --color-info: var(--info);
-  --color-primary: var(--primary);
-  --color-down-text: var(--down-text);
-  --color-sim-bg: var(--sim-bg);
-  --color-sim-fg: var(--sim-fg);
   --color-buy: var(--buy);
   --color-sell: var(--sell);
-  --color-chip-up: var(--chip-up);
+  --color-sim-bg: var(--sim-bg);
+  --color-sim-fg: var(--sim-fg);
+  --color-scrim: var(--scrim);
+  --color-wash: var(--wash);
+  --color-depth-ask: var(--depth-ask);
+  --color-depth-bid: var(--depth-bid);
   --font-sans: var(--font-ui);
-  --font-mono: var(--font-num);
+  --font-mono: var(--font-code);
 }
 
 html {
   /* the height of the persistent simulated-data banner: the sticky terminal header sits right under it */
-  --banner-h: 2rem;
+  --banner-h: 1.75rem;
   background: var(--bg-0);
   color: var(--text-1);
+  scrollbar-color: var(--bg-4) var(--bg-0);
+}
+* {
+  scrollbar-width: thin;
 }
 body {
   margin: 0;
@@ -103,19 +120,24 @@ body {
   font-feature-settings: 'cv11', 'ss01';
   font-size: 13px;
   line-height: 18px;
+  -webkit-font-smoothing: antialiased;
 }
 
-/* Numbers, prices, quantities, timestamps: mono and tabular, always (DESIGN_SYSTEM section 3). */
+/* Numbers, prices, quantities, timestamps: tabular figures, always (DESIGN_SYSTEM section 3). */
 .num {
   font-family: var(--font-num);
   font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum', 'cv11';
 }
 
-a {
-  color: var(--accent);
-}
-a:hover {
-  color: var(--accent-hi);
+/* in the base layer, so button classes and text utilities can set their own colour */
+@layer base {
+  a {
+    color: var(--accent-hi);
+  }
+  a:hover {
+    color: var(--accent-text);
+  }
 }
 /* A link inside running text is told apart by more than colour (WCAG 1.4.1): it is underlined. */
 p a,
