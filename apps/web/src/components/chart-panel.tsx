@@ -310,7 +310,9 @@ export function ChartPanel(props: {
               : 'Chart unavailable: no quote right now.'}
           </div>
         ) : data.kind === 'loading' ? (
-          <ChartSkeleton />
+          <div className="pt-[26px]">
+            <ChartSkeleton />
+          </div>
         ) : data.kind === 'unavailable' ? (
           <div
             role="status"

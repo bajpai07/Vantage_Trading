@@ -200,7 +200,11 @@ export function DepthBook({
         {DEPTH_NOTE}
       </p>
       {state.kind === 'loading' ? (
-        <p role="status" data-testid="depth-loading" className="px-4 text-[13px] text-text-2">
+        <p
+          role="status"
+          data-testid="depth-loading"
+          className="px-4 text-[13px] text-text-2 md:min-h-[580px]"
+        >
           Loading depth…
         </p>
       ) : state.kind === 'error' ? (

@@ -20,7 +20,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
       className="auth-bg relative flex w-full flex-1 flex-col overflow-hidden lg:min-h-[800px]"
     >
       <div aria-hidden="true" className="grid-texture absolute inset-0 max-lg:hidden" />
-      <CandleBackdrop className="pointer-events-none absolute bottom-11 left-0 h-[420px] w-[760px] max-lg:hidden" />
+      <CandleBackdrop className="pointer-events-none absolute left-0 top-[336px] h-[420px] w-[760px] max-lg:hidden" />
 
       <div className="relative z-[1] flex flex-1 flex-col lg:flex-row">
         <section className="relative flex flex-col px-5 pt-6 lg:h-[756px] lg:flex-[1.15] lg:self-start lg:px-[72px] lg:pt-10">
@@ -76,7 +76,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
           </div>
         </section>
 
-        <section className="flex items-center justify-center px-4 py-6 lg:flex-1 lg:px-10 lg:py-10">
+        <section className="flex items-start justify-center px-4 py-6 lg:flex-1 lg:px-10 lg:py-12">
           <div className="ring-card fade-up delay-1 w-full max-w-[440px]">
             <div className="rounded-[21px] bg-bg-1 p-5 md:p-8">
               <AuthTabs />
