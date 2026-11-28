@@ -102,6 +102,7 @@ describe('contrast (text at least 4.5:1, UI components at least 3:1)', () => {
     ['sell-ink', 'sell-lo'],
     ['sim-fg', 'sim-bg'],
     ['ink', 'white'],
+    ['accent-hi', 'bg-0'],
   ])('button and bar text --%s on --%s is at least 4.5:1', (t, s) => {
     expect(contrast(token(t), token(s))).toBeGreaterThanOrEqual(4.5);
   });

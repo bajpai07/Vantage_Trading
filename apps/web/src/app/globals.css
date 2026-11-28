@@ -178,6 +178,11 @@ li a:not([class]) {
   }
 }
 
+/* The landing page has its own footer with the same notice (D-120). */
+body:has([data-landing]) > footer {
+  display: none;
+}
+
 /* Motion only confirms a change, and never when the user asked for less of it. */
 @media (prefers-reduced-motion: reduce) {
   *,
