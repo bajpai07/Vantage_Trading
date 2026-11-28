@@ -18,8 +18,6 @@ const pickActivity = (r: ListActivityResponse): Page<ActivityItem> => ({
   nextCursor: r.nextCursor,
 });
 
-const TH = 'whitespace-nowrap px-2 py-1.5 text-left text-[12px] font-medium text-text-2';
-
 function LoadMore(props: {
   hasMore: boolean;
   loading: boolean;
@@ -74,77 +72,57 @@ function Executions({ initial }: { initial: ListExecutionsResponse }) {
   return (
     <div>
       <div
-        className="relative overflow-x-auto rounded-md border border-line bg-bg-1"
+        className="relative overflow-x-auto card"
         role="region"
         aria-label="Executions table"
         tabIndex={0}
       >
         <table
-          className="w-full min-w-[820px] border-collapse text-[12px] leading-4"
+          className="table table-tight min-w-[820px] !text-[12px]"
           data-testid="executions-table"
         >
           <caption className="sr-only">Your executions, newest first</caption>
-          <thead className="bg-bg-2">
+          <thead>
             <tr>
-              <th scope="col" className={TH}>
+              <th scope="col" className="al !">
                 Time
               </th>
-              <th scope="col" className={TH}>
+              <th scope="col" className="al !">
                 Symbol
               </th>
-              <th scope="col" className={TH}>
+              <th scope="col" className="al !">
                 Side
               </th>
-              <th scope="col" className={`${TH} text-right`}>
-                Qty
-              </th>
-              <th scope="col" className={`${TH} text-right`}>
-                Price
-              </th>
-              <th scope="col" className={`${TH} text-right`}>
-                Fee
-              </th>
-              <th scope="col" className={`${TH} text-right`}>
-                Realised P&amp;L
-              </th>
-              <th scope="col" className={TH}>
+              <th scope="col">Qty</th>
+              <th scope="col">Price</th>
+              <th scope="col">Fee</th>
+              <th scope="col">Realised P&amp;L</th>
+              <th scope="col" className="al !">
                 Quote used
               </th>
             </tr>
           </thead>
           <tbody>
             {list.items.map((e) => (
-              <tr
-                key={e.id}
-                data-testid="execution-row"
-                className="border-t border-line hover:bg-bg-3"
-              >
-                <td className="num whitespace-nowrap px-2 py-1 align-top text-text-1">
+              <tr key={e.id} data-testid="execution-row" className="whitespace-nowrap">
+                <td className="al num whitespace-nowrap text-text-1">
                   {formatUtcShort(e.executedAt)}
                 </td>
-                <th scope="row" className="px-2 py-1 text-left align-top font-semibold text-text-0">
+                <th scope="row" className="al font-semibold text-text-0">
                   {e.symbol}
                 </th>
-                <td
-                  className={`px-2 py-1 align-top font-medium ${e.side === 'BUY' ? 'text-up' : 'text-down'}`}
-                >
+                <td className={`al font-medium ${e.side === 'BUY' ? 'text-up' : 'text-down'}`}>
                   <span aria-hidden="true">{e.side === 'BUY' ? '▲ ' : '▼ '}</span>
                   {e.side}
                 </td>
-                <td className="num px-2 py-1 text-right align-top">{formatQty(e.qty)}</td>
-                <td
-                  className="num px-2 py-1 text-right align-top"
-                  title={`Notional ${e.exact.notional}`}
-                >
+                <td className="num">{formatQty(e.qty)}</td>
+                <td className="num" title={`Notional ${e.exact.notional}`}>
                   {formatPrice(e.price)}
                 </td>
-                <td
-                  className="num px-2 py-1 text-right align-top"
-                  title={`Exact fee ${e.exact.fee}`}
-                >
+                <td className="num" title={`Exact fee ${e.exact.fee}`}>
                   {formatMoney(e.fee)}
                 </td>
-                <td className="px-2 py-1 text-right align-top">
+                <td className="">
                   {e.realisedPnl === null ? (
                     <span className="num text-text-2" data-testid="no-pnl">
                       —<span className="sr-only">a purchase has no realised result</span>
@@ -153,7 +131,7 @@ function Executions({ initial }: { initial: ListExecutionsResponse }) {
                     <PnlCell value={e.realisedPnl} exact={e.exact.realisedPnl} testId="realised" />
                   )}
                 </td>
-                <td className="px-2 py-1 align-top text-text-2">
+                <td className="al text-text-2">
                   <span className="num">{e.quote.source}</span> ·{' '}
                   {e.quote.entitlement === 'DELAYED' ? 'delayed' : 'real-time'}
                   <div className="num text-[11px]">{formatUtcShort(e.quote.asOf)}</div>
@@ -192,52 +170,46 @@ function Ledger({ initial }: { initial: ListActivityResponse }) {
   return (
     <div>
       <div
-        className="relative overflow-x-auto rounded-md border border-line bg-bg-1"
+        className="relative overflow-x-auto card"
         role="region"
         aria-label="Account activity table"
         tabIndex={0}
       >
         <table
-          className="w-full min-w-[620px] border-collapse text-[12px] leading-4"
+          className="table table-tight min-w-[620px] !text-[12px]"
           data-testid="activity-table"
         >
           <caption className="sr-only">Your account activity, newest first</caption>
-          <thead className="bg-bg-2">
+          <thead>
             <tr>
-              <th scope="col" className={TH}>
+              <th scope="col" className="al !">
                 Time
               </th>
-              <th scope="col" className={TH}>
+              <th scope="col" className="al !">
                 What
               </th>
-              <th scope="col" className={`${TH} text-right`}>
-                Cash effect
-              </th>
-              <th scope="col" className={TH}>
+              <th scope="col">Cash effect</th>
+              <th scope="col" className="al !">
                 Order
               </th>
             </tr>
           </thead>
           <tbody>
             {list.items.map((a) => (
-              <tr
-                key={a.id}
-                data-testid="activity-row"
-                className="border-t border-line hover:bg-bg-3"
-              >
-                <td className="num whitespace-nowrap px-2 py-1 align-top text-text-1">
+              <tr key={a.id} data-testid="activity-row" className="whitespace-nowrap">
+                <td className="al num whitespace-nowrap text-text-1">
                   {formatUtcShort(a.createdAt)}
                 </td>
-                <th scope="row" className="px-2 py-1 text-left align-top font-normal text-text-0">
+                <th scope="row" className="al font-normal text-text-0">
                   <span className="font-semibold">{a.title}</span>
                   {a.description === null ? null : (
                     <div className="text-text-2">{a.description}</div>
                   )}
                 </th>
-                <td className="px-2 py-1 text-right align-top">
+                <td className="">
                   <PnlCell value={a.cashEffect} exact={a.exact.cashEffect} testId="cash-effect" />
                 </td>
-                <td className="num px-2 py-1 align-top text-text-2">
+                <td className="al num text-text-2">
                   {a.orderId === null ? '—' : `#${shortId(a.orderId)}`}
                 </td>
               </tr>
@@ -264,11 +236,9 @@ export function ActivityView(props: {
 }) {
   return (
     <div>
-      <h2 className="mb-2 text-[16px] font-semibold leading-[22px] text-text-0">Fills</h2>
+      <h2 className="mb-3 text-[15px] font-semibold text-text-0">Fills</h2>
       <Executions initial={props.executions} />
-      <h2 className="mb-2 mt-8 text-[16px] font-semibold leading-[22px] text-text-0">
-        Account activity
-      </h2>
+      <h2 className="mb-3 mt-8 text-[15px] font-semibold text-text-0">Account activity</h2>
       <Ledger initial={props.activity} />
     </div>
   );

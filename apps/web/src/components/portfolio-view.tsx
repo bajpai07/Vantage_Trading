@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { PortfolioResponse } from '@vantage/contracts';
@@ -10,11 +11,12 @@ import { useIsPhone } from '../lib/use-is-phone';
 import { describeFailure } from '../lib/errors';
 import type { FailureMessage } from '../lib/errors';
 import { formatUtc, formatUtcShort } from '../lib/format';
-import { DASH, formatPrice, formatQty, isZeroDecimal } from '../lib/money';
+import { DASH, formatMoney, formatPrice, formatQty, isZeroDecimal } from '../lib/money';
+import { Avatar } from './avatar';
 import { EquityLine } from './equity-line';
 import { FreshnessBadge } from './freshness-badge';
-import { MetricCard, Money, PnlCell } from './money';
-import { Alert, EmptyState } from './ui';
+import { Money, PnlCell } from './money';
+import { Alert, EmptyState, Stat } from './ui';
 
 /**
  * The portfolio screen. Everything shown is a string from the API, validated against the contract, displayed as
@@ -25,6 +27,8 @@ export function PortfolioView(props: {
   initial: PortfolioResponse;
   history: readonly EquitySnapshot[] | null;
   pollMs: number;
+  /** The open-orders card beside the positions (it has its own data and Cancel action). */
+  openOrders?: ReactNode;
 }) {
   const router = useRouter();
   const [data, setData] = useState<PortfolioResponse>(props.initial);
@@ -75,23 +79,20 @@ export function PortfolioView(props: {
   }, [props.pollMs, router]);
 
   const p = data;
+  const open = p.positions.length;
   return (
     <section
       aria-labelledby="portfolio-title"
       data-testid="portfolio"
       data-generated-at={p.generatedAt}
+      className="flex flex-col gap-4"
     >
-      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-        <h1 id="portfolio-title" className="text-[20px] font-semibold leading-[26px] text-text-0">
-          Portfolio
-        </h1>
-        <p className="text-[12px] text-text-2" data-testid="updated-at">
-          Updated <span className="num">{formatUtc(p.generatedAt)}</span>
-        </p>
-      </div>
+      <h1 id="portfolio-title" className="sr-only">
+        Portfolio
+      </h1>
 
       {refreshError === null ? null : (
-        <div className="mb-3" data-testid="refresh-error">
+        <div data-testid="refresh-error">
           <Alert kind="error" support={refreshError.support}>
             Could not refresh. {refreshError.message} The figures below are from{' '}
             <span className="num">{formatUtc(p.generatedAt)}</span>.
@@ -100,7 +101,7 @@ export function PortfolioView(props: {
       )}
 
       {p.incomplete ? (
-        <div className="mb-3" data-testid="incomplete-notice">
+        <div data-testid="incomplete-notice">
           <Alert kind="info" testId="incomplete-alert">
             <strong>Incomplete valuation.</strong> {String(p.unvaluedCount)} position
             {p.unvaluedCount === 1 ? ' has' : 's have'} no usable price and{' '}
@@ -110,83 +111,152 @@ export function PortfolioView(props: {
         </div>
       ) : null}
 
-      <div className="mb-4 grid grid-cols-2 gap-2 md:grid-cols-3 lg:grid-cols-7">
-        <MetricCard
-          label="Equity"
-          testId="metric-equity"
-          note={p.incomplete ? 'Excludes positions without a price' : undefined}
-        >
-          <Money value={p.equity} exact={p.exact.equity} />
-        </MetricCard>
-        <MetricCard label="Cash" testId="metric-cash">
-          <Money value={p.cash} exact={p.exact.cash} />
-        </MetricCard>
-        <MetricCard label="Reserved" testId="metric-reserved" note="Held for open limit orders">
-          <Money value={p.reservedUsd} exact={p.exact.reservedUsd} />
-        </MetricCard>
-        <MetricCard
-          label="Total return"
-          testId="metric-total-return"
-          note={
-            p.totalReturn === null ? 'Not available while some positions have no price' : undefined
-          }
-        >
-          {p.totalReturn === null ? (
-            <span data-testid="total-return-unavailable">
-              {DASH}
-              <span className="sr-only">not available</span>
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        <div className="card flex min-w-0 flex-col p-5 md:px-6">
+          <div data-testid="metric-equity">
+            <div className="lbl">Total equity</div>
+            <div className="mt-1 flex flex-wrap items-baseline gap-x-3.5 gap-y-1">
+              <span className="text-[36px] font-semibold leading-[44px] tracking-[-0.03em] text-text-0 md:text-[44px] md:leading-[52px]">
+                <Money value={p.equity} exact={p.exact.equity} />
+              </span>
+              <span className="flex items-baseline gap-2" data-testid="metric-total-return">
+                {p.totalReturn === null ? (
+                  <span data-testid="total-return-unavailable" className="pill num">
+                    {DASH}
+                    <span className="sr-only">not available</span>
+                  </span>
+                ) : (
+                  <PnlCell value={p.totalReturn} exact={p.exact.totalReturn} pill />
+                )}
+                <span className="text-[12px] text-text-3">total return</span>
+              </span>
+            </div>
+            {p.incomplete ? (
+              <p className="text-[12px] text-stale">Excludes positions without a price</p>
+            ) : null}
+            {p.totalReturn === null ? (
+              <p className="text-[12px] text-text-3">
+                Total return is not available while some positions have no price.
+              </p>
+            ) : null}
+          </div>
+          <div className="mt-3 min-w-0 flex-1">
+            {props.history === null ? (
+              <p className="text-[13px] text-text-2" data-testid="history-error">
+                The equity history is not available right now.
+              </p>
+            ) : (
+              <EquityLine snapshots={props.history} />
+            )}
+          </div>
+          <p className="mt-3 flex flex-wrap justify-between gap-x-4 gap-y-1 text-[11px] text-text-3">
+            <span>
+              Starting balance <span className="num">${formatMoney(p.initialCapital)}</span> ·
+              equity curve from simulated prices
             </span>
-          ) : (
-            <PnlCell value={p.totalReturn} exact={p.exact.totalReturn} />
-          )}
-        </MetricCard>
-        <MetricCard label="Unrealised P&L" testId="metric-unrealised">
-          <PnlCell value={p.unrealisedPnl} exact={p.exact.unrealisedPnl} />
-        </MetricCard>
-        <MetricCard label="Realised P&L" testId="metric-realised">
-          <PnlCell value={p.realisedPnl} exact={p.exact.realisedPnl} />
-        </MetricCard>
-        <MetricCard label="Fees paid" testId="metric-fees">
-          <Money value={p.fees} exact={p.exact.fees} />
-        </MetricCard>
+            <span data-testid="updated-at">
+              Updated <span className="num">{formatUtc(p.generatedAt)}</span>
+            </span>
+          </p>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-1">
+          <div className="card flex flex-col justify-center px-5 py-4">
+            <Stat
+              size="lg"
+              label="Available cash"
+              testId="metric-cash"
+              note={
+                <span data-testid="metric-reserved">
+                  Reserved for open orders{' '}
+                  <span className="text-text-2">
+                    <Money value={p.reservedUsd} exact={p.exact.reservedUsd} />
+                  </span>
+                </span>
+              }
+            >
+              <Money value={p.cash} exact={p.exact.cash} />
+            </Stat>
+          </div>
+          <div className="card flex flex-col justify-center px-5 py-4">
+            <Stat
+              size="lg"
+              label="Invested (at cost)"
+              testId="metric-invested"
+              note={
+                <>
+                  <span>
+                    {String(open)} open position{open === 1 ? '' : 's'}
+                  </span>
+                  {' · '}
+                  <span data-testid="metric-realised">
+                    Realised P&amp;L <PnlCell value={p.realisedPnl} exact={p.exact.realisedPnl} />
+                  </span>
+                </>
+              }
+            >
+              <Money value={p.costBasis} exact={p.exact.costBasis} />
+            </Stat>
+          </div>
+          <div className="card flex flex-col justify-center px-5 py-4">
+            <Stat
+              size="lg"
+              label="Unrealised P&L"
+              testId="metric-unrealised"
+              note={
+                <span data-testid="metric-fees">
+                  Fees paid{' '}
+                  <span className="text-text-2">
+                    <Money value={p.fees} exact={p.exact.fees} />
+                  </span>
+                </span>
+              }
+            >
+              <PnlCell value={p.unrealisedPnl} exact={p.exact.unrealisedPnl} />
+            </Stat>
+          </div>
+        </div>
       </div>
 
-      <p className="mb-4 text-[12px] text-text-2" data-testid="marks-as-of">
-        {p.asOf === null ? (
-          'No prices were used for this valuation.'
-        ) : (
-          <>
-            Oldest price used: <span className="num">{formatUtc(p.asOf)}</span>. Positions are
-            valued at the bid.
-          </>
-        )}
-      </p>
+      <div
+        className={`grid gap-4 ${props.openOrders === undefined ? '' : 'lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]'}`}
+      >
+        <div className="card min-w-0 self-start pb-3">
+          <div className="flex items-center justify-between gap-3 px-5 pb-3 pt-4">
+            <h2 className="text-[15px] font-semibold text-text-0">Positions</h2>
+            <span className="pill pill-neutral num">{String(open)} open</span>
+          </div>
+          {open === 0 ? (
+            <div className="px-5 pb-2">
+              <EmptyState title="No positions yet">
+                You hold only cash, so your equity equals your cash. Pick a symbol from the
+                watchlist to place your first trade (
+                <Link href="/instruments/AAPL">open the terminal</Link>). Positions appear here
+                after your first order fills.
+              </EmptyState>
+            </div>
+          ) : (
+            <PositionsTable positions={p.positions} />
+          )}
+          <p className="px-5 pt-3 text-[12px] text-text-3" data-testid="marks-as-of">
+            {p.asOf === null ? (
+              'No prices were used for this valuation.'
+            ) : (
+              <>
+                Oldest price used: <span className="num">{formatUtc(p.asOf)}</span>. Positions are
+                valued at the bid.
+              </>
+            )}
+          </p>
+        </div>
+        {props.openOrders}
+      </div>
 
-      <h2 className="mb-2 text-[16px] font-semibold leading-[22px] text-text-0">Holdings</h2>
-      {p.positions.length === 0 ? (
-        <EmptyState title="No positions yet">
-          You hold only cash, so your equity equals your cash. Pick a symbol from the watchlist to
-          place your first trade (<Link href="/instruments/AAPL">open the terminal</Link>).
-          Positions appear here after your first order fills.
-        </EmptyState>
-      ) : (
-        <PositionsTable positions={p.positions} />
-      )}
-
-      <h2 className="mb-2 mt-6 text-[16px] font-semibold leading-[22px] text-text-0">
-        Equity history
-      </h2>
-      {props.history === null ? (
-        <p className="text-[13px] text-text-2" data-testid="history-error">
-          The equity history is not available right now.
-        </p>
-      ) : (
-        <EquityLine snapshots={props.history} />
-      )}
-
-      <details className="mt-6" data-testid="exact-amounts">
-        <summary className="cursor-pointer text-[13px] text-accent">Exact amounts</summary>
-        <p className="mt-2 text-[12px] text-text-2" data-testid="equity-identity">
+      <details className="card px-5 py-3" data-testid="exact-amounts">
+        <summary className="cursor-pointer py-1 text-[13px] font-semibold text-accent-hi">
+          Exact amounts
+        </summary>
+        <p className="mt-2 text-[12px] text-text-3" data-testid="equity-identity">
           Equity = cash + reserved + positions value. Cash + reserved + cost basis + fees − realised
           P&amp;L always equals your starting capital.
         </p>
@@ -215,16 +285,13 @@ export function PortfolioView(props: {
   );
 }
 
-const TH = 'whitespace-nowrap px-2 py-1.5 text-right text-[12px] font-medium text-text-2';
-const TD = 'whitespace-nowrap px-2 py-1 text-right align-top';
-
 function PositionCards({ positions }: { positions: readonly PortfolioPosition[] }) {
   return (
     <ul
       role="list"
       aria-label="Holdings, valued at the bid price"
       data-testid="positions-table"
-      className="space-y-2"
+      className="space-y-2 px-3"
     >
       {positions.map((pos) => {
         const unavailable = pos.valuation === 'UNAVAILABLE';
@@ -233,9 +300,12 @@ function PositionCards({ positions }: { positions: readonly PortfolioPosition[] 
             key={pos.symbol}
             data-testid={`position-row-${pos.symbol}`}
             data-valuation={pos.valuation}
-            className={`rounded-md border border-line bg-bg-1 p-3 text-[13px] ${unavailable ? 'border-l-2 border-l-down' : ''}`}
+            className={`well p-3 text-[13px] ${unavailable ? 'border-l-2 !border-l-down' : ''}`}
           >
-            <p className="font-semibold text-text-0">{pos.symbol}</p>
+            <p className="flex items-center gap-2 font-semibold text-text-0">
+              <Avatar symbol={pos.symbol} size="sm" />
+              {pos.symbol}
+            </p>
             {unavailable ? (
               <p className="text-[11px] font-medium text-down" data-testid="unavailable-flag">
                 <span aria-hidden="true">✕ </span>No price: excluded from totals
@@ -319,43 +389,22 @@ function PositionsTable({ positions }: { positions: readonly PortfolioPosition[]
   if (isPhone) return <PositionCards positions={positions} />;
   return (
     <div
-      className="relative overflow-x-auto rounded-md border border-line bg-bg-1"
+      className="relative overflow-x-auto"
       role="region"
       aria-label="Holdings table"
       tabIndex={0}
     >
-      <table
-        className="w-full min-w-[720px] border-collapse text-[12px] leading-4"
-        data-testid="positions-table"
-      >
+      <table className="table table-tight min-w-[680px]" data-testid="positions-table">
         <caption className="sr-only">Your positions, valued at the bid price</caption>
-        <thead className="bg-bg-2">
+        <thead>
           <tr>
-            <th
-              scope="col"
-              className="whitespace-nowrap px-2 py-1.5 text-left text-[12px] font-medium text-text-2"
-            >
-              Symbol
-            </th>
-            <th scope="col" className={TH}>
-              Qty
-            </th>
-            <th scope="col" className={TH}>
-              Avg cost
-            </th>
-            <th scope="col" className={TH}>
-              Mark
-            </th>
-            <th scope="col" className={TH}>
-              Market value
-            </th>
-            <th scope="col" className={TH}>
-              Unrealised P&amp;L
-            </th>
-            <th
-              scope="col"
-              className="whitespace-nowrap px-2 py-1.5 text-left text-[12px] font-medium text-text-2"
-            >
+            <th scope="col">Asset</th>
+            <th scope="col">Qty</th>
+            <th scope="col">Avg cost</th>
+            <th scope="col">Mark</th>
+            <th scope="col">Market value</th>
+            <th scope="col">Unrealised P&amp;L</th>
+            <th scope="col" className="!text-left">
               Price status
             </th>
           </tr>
@@ -368,9 +417,12 @@ function PositionsTable({ positions }: { positions: readonly PortfolioPosition[]
                 key={pos.symbol}
                 data-testid={`position-row-${pos.symbol}`}
                 data-valuation={pos.valuation}
-                className={`border-t border-line hover:bg-bg-3 ${unavailable ? 'border-l-2 border-l-down' : ''}`}
+                className={unavailable ? 'border-l-2 border-l-down' : ''}
               >
-                <th scope="row" className="px-2 py-1 text-left align-top font-semibold text-text-0">
+                <th scope="row" className="whitespace-nowrap font-semibold text-text-0">
+                  <span className="mr-2.5 align-middle">
+                    <Avatar symbol={pos.symbol} size="sm" />
+                  </span>
                   {pos.symbol}
                   {unavailable ? (
                     <div
@@ -381,7 +433,7 @@ function PositionsTable({ positions }: { positions: readonly PortfolioPosition[]
                     </div>
                   ) : null}
                 </th>
-                <td className={`num ${TD}`}>
+                <td className="num">
                   {formatQty(pos.qty)}
                   {isZeroDecimal(pos.qtyReserved) ? null : (
                     <div className="text-[11px] text-text-2" data-testid="qty-reserved">
@@ -389,12 +441,12 @@ function PositionsTable({ positions }: { positions: readonly PortfolioPosition[]
                     </div>
                   )}
                 </td>
-                <td className={`num ${TD}`}>
+                <td className="num">
                   <span title={`Cost basis ${pos.exact.costBasis}`}>
                     {formatPrice(pos.avgCost)}
                   </span>
                 </td>
-                <td className={`num ${TD}`} data-testid="mark">
+                <td className="num whitespace-nowrap" data-testid="mark">
                   {pos.mark === null ? (
                     <>
                       {DASH}
@@ -409,17 +461,18 @@ function PositionsTable({ positions }: { positions: readonly PortfolioPosition[]
                     </>
                   )}
                 </td>
-                <td className={TD} data-testid="market-value">
+                <td data-testid="market-value">
                   <Money value={pos.marketValue} exact={pos.exact.marketValue} />
                 </td>
-                <td className={TD}>
+                <td className="whitespace-nowrap">
                   <PnlCell
                     value={pos.unrealisedPnl}
                     exact={pos.exact.unrealisedPnl}
                     testId="unrealised"
+                    pill
                   />
                 </td>
-                <td className="px-2 py-1 text-left align-top">
+                <td className="al whitespace-nowrap">
                   <FreshnessBadge
                     state={pos.quote.freshness}
                     source={pos.quote.source}

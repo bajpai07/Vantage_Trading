@@ -54,6 +54,7 @@ export function OrdersList({
   initial,
   open,
   view = 'all',
+  cards = false,
   onOpenCount,
   pollMs,
   refreshSignal,
@@ -61,6 +62,8 @@ export function OrdersList({
   initial: ListOrdersResponse;
   open: ListOrdersResponse;
   /** The terminal's bottom panel shows the open orders and the history in separate tabs (M9a); the orders page shows both. */
+  /** Show the open orders as cards at every width (the portfolio's side column). */
+  cards?: boolean;
   view?: 'all' | 'open' | 'history';
   /** Reports how many orders are open (for a tab label); called when the count changes. */
   onOpenCount?: (count: number) => void;
@@ -237,7 +240,7 @@ export function OrdersList({
               No open orders. A limit order that is not filled right away rests here until it fills,
               you cancel it or it expires.
             </p>
-          ) : isPhone ? (
+          ) : isPhone || cards ? (
             <ul
               role="list"
               aria-label="Open orders"
@@ -246,15 +249,17 @@ export function OrdersList({
             >
               {openOrders.map((o) => (
                 <li key={o.id} data-testid="open-order-row" className="well p-3 text-[13px]">
-                  <div className="flex items-baseline justify-between gap-3">
-                    <span className="font-semibold text-text-0">
-                      {o.symbol}{' '}
-                      <span className={`font-medium ${o.side === 'BUY' ? 'text-up' : 'text-down'}`}>
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="flex items-center gap-2.5">
+                      <span className={`pill ${o.side === 'BUY' ? 'pill-gain' : 'pill-loss'}`}>
                         <span aria-hidden="true">{o.side === 'BUY' ? '▲ ' : '▼ '}</span>
                         {o.side}
                       </span>
+                      <span className="text-[14px] font-semibold text-text-0">{o.symbol}</span>
                     </span>
-                    <span className="num text-text-0">{formatQty(o.qty)}</span>
+                    <span className="num text-[14px] font-semibold text-text-0">
+                      {formatQty(o.qty)}
+                    </span>
                   </div>
                   <dl className="mt-2 space-y-1 text-[12px]">
                     <CardRow label="Placed" value={formatUtcShort(o.createdAt)} />

@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import { DASH, direction, formatMoney, formatSigned } from '../lib/money';
 
 /**
@@ -64,23 +63,5 @@ export function PnlCell(props: {
       {formatSigned(value)}
       {v.word === '' ? null : <span className="sr-only"> ({v.word})</span>}
     </span>
-  );
-}
-
-/** A compact summary tile: a 12 px label, a 18 px mono value, an optional note. */
-export function MetricCard(props: {
-  label: string;
-  children: ReactNode;
-  note?: ReactNode;
-  testId?: string;
-}) {
-  return (
-    <div data-testid={props.testId} className="rounded-md border border-line bg-bg-1 px-3 py-2">
-      <div className="text-[12px] leading-4 text-text-2">{props.label}</div>
-      <div className="num mt-0.5 text-[18px] leading-6 text-text-0">{props.children}</div>
-      {props.note === undefined ? null : (
-        <div className="mt-0.5 text-[11px] leading-[14px] text-text-2">{props.note}</div>
-      )}
-    </div>
   );
 }

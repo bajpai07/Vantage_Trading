@@ -19,7 +19,10 @@ export default async function ActivityPage() {
   if (!activity.ok) return <LoadError failure={activity} what="Activity" />;
   return (
     <section aria-labelledby="activity-title">
-      <h1 id="activity-title" className="mb-3 text-[20px] font-semibold leading-[26px] text-text-0">
+      <h1
+        id="activity-title"
+        className="mb-4 text-[22px] font-semibold tracking-[-0.02em] text-text-0"
+      >
         Activity
       </h1>
       <ActivityView executions={executions.data} activity={activity.data} />

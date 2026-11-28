@@ -62,11 +62,7 @@ export function SampleActivity({ accountId }: { accountId: string }) {
 
   if (!ready) return null;
   return (
-    <section
-      aria-labelledby="sample-title"
-      data-testid="sample-activity"
-      className="mb-4 rounded-md border border-line bg-bg-1 p-4"
-    >
+    <section aria-labelledby="sample-title" data-testid="sample-activity" className="card mb-4 p-5">
       {created ? (
         <p data-testid="sample-label" className="text-[13px] text-text-1">
           Sample activity created by the demo button

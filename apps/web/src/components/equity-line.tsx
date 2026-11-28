@@ -2,8 +2,8 @@ import type { EquitySnapshot } from '@vantage/contracts';
 import { scaleSeries } from '../lib/chart';
 import { formatMoney } from '../lib/money';
 
-const W = 600;
-const H = 140;
+const W = 800;
+const H = 170;
 const PAD = 8;
 
 /**
@@ -20,10 +20,24 @@ export function EquityLine({ snapshots }: { snapshots: readonly EquitySnapshot[]
   );
   if (pts === null) {
     return (
-      <p data-testid="equity-curve-empty" className="text-[13px] text-text-2">
-        The equity curve appears once there are two daily snapshots (one is saved after each market
-        close).
-      </p>
+      <div className="relative flex min-h-[150px] items-center justify-center">
+        {/* a faint grid only: no line is drawn until there is data for one */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 800 160"
+          preserveAspectRatio="none"
+          className="absolute inset-0 size-full stroke-line"
+        >
+          <path d="M0 40H800M0 80H800M0 120H800" fill="none" vectorEffect="non-scaling-stroke" />
+        </svg>
+        <p
+          data-testid="equity-curve-empty"
+          className="relative max-w-sm px-4 text-center text-[13px] text-text-2"
+        >
+          The equity curve appears once there are two daily snapshots (one is saved after each
+          market close).
+        </p>
+      </div>
     );
   }
   const placed = pts.map((p) => ({ x: p.x + PAD, y: p.y + PAD }));
@@ -39,13 +53,30 @@ export function EquityLine({ snapshots }: { snapshots: readonly EquitySnapshot[]
         aria-label={summary}
         className="h-auto w-full"
       >
-        <line
-          x1={PAD}
-          y1={H - PAD}
-          x2={W - PAD}
-          y2={H - PAD}
-          className="stroke-line"
-          strokeWidth={1}
+        <defs>
+          <linearGradient id="equity-fill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" className="[stop-color:var(--chart-accent-top)]" />
+            <stop offset="1" className="[stop-color:var(--chart-clear)]" />
+          </linearGradient>
+        </defs>
+        {[1, 2, 3].map((i) => (
+          <line
+            key={i}
+            x1={0}
+            x2={W}
+            y1={(H / 4) * i}
+            y2={(H / 4) * i}
+            className="stroke-line"
+            strokeWidth={1}
+          />
+        ))}
+        <polygon
+          points={[
+            ...placed.map((p) => `${String(p.x)},${String(p.y)}`),
+            `${String(W - PAD)},${String(H)}`,
+            `${String(PAD)},${String(H)}`,
+          ].join(' ')}
+          fill="url(#equity-fill)"
         />
         <polyline
           points={placed.map((p) => `${String(p.x)},${String(p.y)}`).join(' ')}
@@ -82,7 +113,9 @@ export function EquityLine({ snapshots }: { snapshots: readonly EquitySnapshot[]
         </p>
       ) : null}
       <details className="mt-2">
-        <summary className="cursor-pointer text-[13px] text-accent">Open data table</summary>
+        <summary className="cursor-pointer text-[12px] font-semibold text-accent-hi">
+          Open data table
+        </summary>
         <div
           className="relative mt-2 overflow-x-auto"
           tabIndex={0}

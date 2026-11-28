@@ -23,7 +23,10 @@ export default async function OrdersPage() {
   }
   return (
     <section aria-labelledby="orders-title">
-      <h1 id="orders-title" className="mb-3 text-[20px] font-semibold leading-[26px] text-text-0">
+      <h1
+        id="orders-title"
+        className="mb-4 text-[22px] font-semibold tracking-[-0.02em] text-text-0"
+      >
         Orders
       </h1>
       <OrdersList initial={orders.data} open={open.data} pollMs={getWebConfig().ordersPollMs} />
