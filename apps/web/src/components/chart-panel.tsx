@@ -100,6 +100,12 @@ function Legend({ candle, forming }: { candle: CandleItem | undefined; forming: 
   );
 }
 
+// D-123: candlesticks are the default and the line is the alternative. The choice lasts for this visit: it is kept in
+// memory only (not stored), so moving to another symbol keeps it and a reload starts with candles again. Only a click in
+// the browser changes it, so the server always renders the default.
+let sessionKind: ChartKind = 'candles';
+const KIND_LABELS = { candles: 'Candles', area: 'Line' } as const;
+
 /**
  * The chart panel. `interval` is owned by the terminal (the `[` and `]` shortcuts move it too). Without a live quote the chart is
  * not drawn as if it were live: STALE and UNAVAILABLE replace it with a message, CLOSED shows the closed candles and says the
@@ -118,8 +124,11 @@ export function ChartPanel(props: {
   const [data, setData] = useState<Data>({ kind: 'loading' });
   const [attempt, setAttempt] = useState(0);
   const [hover, setHover] = useState<number | null>(null);
-  // the mocks draw an area of closing prices; the candles stay one click away (presentation only, same data)
-  const [kind, setKind] = useState<ChartKind>('area');
+  const [kind, setKindState] = useState<ChartKind>(() => sessionKind);
+  const setKind = (k: ChartKind): void => {
+    sessionKind = k;
+    setKindState(k);
+  };
   const [pinned, setPinned] = useState<number | null>(null); // a tapped candle (touch screens have no hover)
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const live = LIVE.has(quote.freshness);
@@ -276,7 +285,7 @@ export function ChartPanel(props: {
           })}
         </div>
         <div role="group" aria-label="Chart style" className="seg ml-auto" data-testid="chart-kind">
-          {(['area', 'candles'] as const).map((k) => (
+          {(['candles', 'area'] as const).map((k) => (
             <button
               key={k}
               type="button"
@@ -286,7 +295,7 @@ export function ChartPanel(props: {
               onClick={() => setKind(k)}
               className="seg-item !min-h-7 !text-[11px] max-md:!min-h-11 max-md:!min-w-16"
             >
-              {k === 'area' ? 'Area' : 'Candles'}
+              {KIND_LABELS[k]}
             </button>
           ))}
         </div>

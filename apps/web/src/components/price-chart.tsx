@@ -23,6 +23,7 @@ import { axisLabel, decimalsOf, plotNumber } from '../lib/chart-data';
 import type { PlotSeries } from '../lib/chart-data';
 import { formatUtcShort } from '../lib/format';
 import { formatPrice } from '../lib/money';
+import { PHONE_QUERY } from '../lib/use-is-phone';
 
 const cssVar = (name: string): string =>
   getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -35,6 +36,9 @@ const VOLUME_MARGINS = {
 
 export type ChartKind = 'area' | 'candles';
 
+/** Pixels per candle on a phone, so each body stays readable at 390 px (the older ones are a swipe away). */
+const PHONE_BAR_SPACING = 7;
+
 export interface PriceChartProps {
   /** The plotted data. A new `dataKey` (symbol + interval) replaces the whole data set; otherwise only the latest candle moves. */
   readonly series: PlotSeries;
@@ -43,7 +47,7 @@ export interface PriceChartProps {
   readonly tickSize: string;
   /** Plot the volume strip (false when the answer carries no volume). */
   readonly showVolume: boolean;
-  /** An area of closing prices (the default look) or candlesticks: the same candles either way. */
+  /** Candlesticks (the default, D-123) or a line of closing prices with its area: the same candles either way. */
   readonly kind: ChartKind;
   /** The colour of the area: the direction of the day change the server reports. */
   readonly tone: 'up' | 'down';
@@ -131,7 +135,10 @@ export default function PriceChart(props: PriceChartProps) {
       downColor: cssVar('--loss'),
       wickUpColor: cssVar('--gain'),
       wickDownColor: cssVar('--loss'),
-      borderVisible: false,
+      // bodies, 1 px borders and wicks in one colour: no heavy outline
+      borderVisible: true,
+      borderUpColor: cssVar('--gain'),
+      borderDownColor: cssVar('--loss'),
       lastValueVisible: false,
       priceFormat,
     });
@@ -201,7 +208,11 @@ export default function PriceChart(props: PriceChartProps) {
       topColor: cssVar(down ? '--chart-down-top' : '--chart-up-top'),
       bottomColor: cssVar('--chart-clear'),
     });
-    h.candles.applyOptions({ visible: props.kind === 'candles' });
+    // the dashed last-price line keeps the M12 look in both styles: the colour of the day change
+    h.candles.applyOptions({
+      visible: props.kind === 'candles',
+      priceLineColor: cssVar(down ? '--loss' : '--gain'),
+    });
   }, [props.kind, props.tone]);
 
   // data: replace on a new key or when the number of candles changed (a new forming candle), otherwise move the latest candle
@@ -228,7 +239,13 @@ export default function PriceChart(props: PriceChartProps) {
           color: cssVar(v.up ? '--up-bar' : '--down-bar'),
         })),
       );
-      if (prev === null || prev.key !== props.dataKey) h.chart.timeScale().fitContent();
+      if (prev === null || prev.key !== props.dataKey) {
+        const scale = h.chart.timeScale();
+        if (window.matchMedia(PHONE_QUERY).matches) {
+          scale.applyOptions({ barSpacing: PHONE_BAR_SPACING });
+          scale.scrollToRealTime();
+        } else scale.fitContent();
+      }
     } else {
       h.candles.update({ ...last, time: last.time as UTCTimestamp });
       h.area.update({ time: last.time as UTCTimestamp, value: last.close });

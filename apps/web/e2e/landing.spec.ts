@@ -63,18 +63,45 @@ test('the sign-in card has tabs that link the two routes', async ({ page }) => {
   await expect(page.getByTestId('auth-tab-register')).toHaveAttribute('aria-current', 'page');
 });
 
-test('the chart switches between the area of closes and candles, with the same legend', async ({
+test('the chart opens with candles; the switch goes to Line and back with the same legend, and is kept between symbols', async ({
   page,
 }) => {
   await setQuote('BTC-USD', '89990.00', '90010.00');
+  await setQuote('ETH-USD', '3000.00', '3001.00');
   await register(page);
   await page.goto('/instruments/BTC-USD');
   await expect(page.getByTestId('chart-ready')).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByTestId('chart-kind-area')).toHaveAttribute('aria-pressed', 'true');
+  const candles = page.getByTestId('chart-kind-candles');
+  const line = page.getByTestId('chart-kind-area');
+  await expect(candles).toHaveText('Candles');
+  await expect(line).toHaveText('Line');
+  await expect(candles).toHaveAttribute('aria-pressed', 'true');
+  await expect(line).toHaveAttribute('aria-pressed', 'false');
   const close = await page.getByTestId('legend-c').textContent();
-  await page.getByTestId('chart-kind-candles').click();
-  await expect(page.getByTestId('chart-kind-candles')).toHaveAttribute('aria-pressed', 'true');
+  // every timeframe opens with candles
+  for (const interval of ['1m', '5m', '1h', '4h', '1d', '15m']) {
+    await page.getByTestId(`interval-${interval}`).click();
+    await expect(page.getByTestId('chart-ready')).toHaveAttribute(
+      'aria-label',
+      /^Candlestick chart/,
+    );
+  }
+  await line.click();
+  await expect(line).toHaveAttribute('aria-pressed', 'true');
+  await expect(candles).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.getByTestId('chart-ready')).toHaveAttribute('aria-label', /^Area chart/);
   await expect(page.getByTestId('legend-c')).toHaveText(close ?? '');
+  // the choice lasts for the visit: another symbol, reached inside the app, keeps it
+  await page.locator('[data-testid="watch-row"][data-symbol="ETH-USD"] a').click();
+  await page.waitForURL('**/instruments/ETH-USD');
+  await expect(line).toHaveAttribute('aria-pressed', 'true');
+  await candles.click();
+  await expect(candles).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('chart-ready')).toHaveAttribute('aria-label', /^Candlestick chart/);
+  // control: nothing is stored, a reload starts with candles
+  await line.click();
+  await page.reload();
+  await expect(candles).toHaveAttribute('aria-pressed', 'true', { timeout: 20_000 });
 });
 
 test('reduced motion stops every animation; without it the page does animate (control)', async ({

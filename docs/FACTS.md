@@ -240,6 +240,7 @@ Every decision in [specs/DECISIONS.md](specs/DECISIONS.md), one line each. Gener
 | D-120       | Public landing page at `/` and the M12 pure-dark design                                                     | APPROVED by founder (M12)                 |
 | D-121       | The terminal chart draws an area of closing prices by default, with a candles switch                        | PROPOSED (M12)                            |
 | D-122       | Numbers are set in Inter with tabular figures                                                               | APPROVED by founder (M12, with the mocks) |
+| D-123       | Candles are the default chart; Line/Area is the switch                                                      | APPROVED by founder (M12b)                |
 
 <!-- decisions:end -->
 

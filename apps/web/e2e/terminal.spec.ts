@@ -360,12 +360,12 @@ test.describe('4. the chart', () => {
     // screen readers: a summary and the exact values of the latest candles in a table
     await expect(page.getByTestId('chart-ready')).toHaveAttribute(
       'aria-label',
-      /^Area chart of closing prices of BTC-USD, 15m candles, simulated data, last price/,
+      /^Candlestick chart of BTC-USD, 15m candles, simulated data, last price/,
     );
-    await page.getByTestId('chart-kind-candles').click();
+    await page.getByTestId('chart-kind-area').click();
     await expect(page.getByTestId('chart-ready')).toHaveAttribute(
       'aria-label',
-      /^Candlestick chart of BTC-USD, 15m candles, simulated data, last price/,
+      /^Area chart of closing prices of BTC-USD, 15m candles, simulated data, last price/,
     );
     const rows = page.getByTestId('chart-a11y-table').locator('tbody tr');
     await expect(rows).toHaveCount(8);
