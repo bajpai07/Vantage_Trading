@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { LoginForm } from '../../../components/auth-forms';
 import { DemoButton } from '../../../components/demo-button';
 import { getWebConfig } from '../../../lib/config';
@@ -24,11 +23,12 @@ export default async function LoginPage({
   const notice = typeof reason === 'string' ? (NOTICES[reason] ?? null) : null;
   return (
     <>
-      <h1 className="mb-4 text-[20px] font-semibold leading-[26px] text-text-0">Sign in</h1>
+      <h1 className="sr-only">Sign in</h1>
+      <h2 className="mt-6 text-[26px] font-semibold tracking-[-0.025em] text-text-0">
+        Welcome back
+      </h2>
+      <p className="mb-6 mt-1 text-[14px] text-text-2">Sign in to your practice account.</p>
       <LoginForm notice={notice} returnTo={returnTo} />
-      <p className="mt-4 text-center text-[13px] text-text-2">
-        New here? <Link href="/register">Create an account</Link>
-      </p>
       <DemoButton enabled={getWebConfig().demoAccounts} />
     </>
   );

@@ -9,6 +9,7 @@ import type { FieldErrors } from '../lib/auth-forms';
 import { clientRequest } from '../lib/client-api';
 import { describeFailure } from '../lib/errors';
 import type { FailureMessage } from '../lib/errors';
+import { LockIcon, MailIcon } from './icons';
 import { Alert, Field, inputClass, primaryButtonClass } from './ui';
 
 /**
@@ -76,36 +77,43 @@ export function LoginForm({ notice, returnTo }: { notice: string | null; returnT
         </div>
       )}
       <Field id="email" label="Email" error={s.errors.email}>
-        <input
-          id="email"
-          name="email"
-          type="email"
-          autoComplete="email"
-          required
-          disabled={s.submitting}
-          aria-invalid={s.errors.email !== undefined}
-          aria-describedby={describedBy('email', s.errors)}
-          className={inputClass}
-        />
+        <div className="with-icon relative">
+          <MailIcon />
+          <input
+            id="email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            required
+            disabled={s.submitting}
+            aria-invalid={s.errors.email !== undefined}
+            aria-describedby={describedBy('email', s.errors)}
+            placeholder="you@example.com"
+            className={inputClass}
+          />
+        </div>
       </Field>
       <Field id="password" label="Password" error={s.errors.password}>
-        <input
-          id="password"
-          name="password"
-          type="password"
-          autoComplete="current-password"
-          required
-          disabled={s.submitting}
-          aria-invalid={s.errors.password !== undefined}
-          aria-describedby={describedBy('password', s.errors)}
-          className={inputClass}
-        />
+        <div className="with-icon relative">
+          <LockIcon />
+          <input
+            id="password"
+            name="password"
+            type="password"
+            autoComplete="current-password"
+            required
+            disabled={s.submitting}
+            aria-invalid={s.errors.password !== undefined}
+            aria-describedby={describedBy('password', s.errors)}
+            className={inputClass}
+          />
+        </div>
       </Field>
       <button
         type="submit"
         disabled={s.submitting}
         aria-busy={s.submitting}
-        className={`${primaryButtonClass} w-full`}
+        className={`${primaryButtonClass} btn-lg shine w-full`}
       >
         {s.submitting ? 'Signing in…' : 'Sign in'}
       </button>
@@ -168,17 +176,21 @@ export function RegisterForm({
         </div>
       )}
       <Field id="email" label="Email" error={s.errors.email}>
-        <input
-          id="email"
-          name="email"
-          type="email"
-          autoComplete="email"
-          required
-          disabled={s.submitting}
-          aria-invalid={s.errors.email !== undefined}
-          aria-describedby={describedBy('email', s.errors)}
-          className={inputClass}
-        />
+        <div className="with-icon relative">
+          <MailIcon />
+          <input
+            id="email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            required
+            disabled={s.submitting}
+            aria-invalid={s.errors.email !== undefined}
+            aria-describedby={describedBy('email', s.errors)}
+            placeholder="you@example.com"
+            className={inputClass}
+          />
+        </div>
       </Field>
       <Field
         id="password"
@@ -186,19 +198,22 @@ export function RegisterForm({
         hint="10 to 128 characters. It must not be your email address."
         error={s.errors.password}
       >
-        <input
-          id="password"
-          name="password"
-          type="password"
-          autoComplete="new-password"
-          required
-          minLength={10}
-          maxLength={128}
-          disabled={s.submitting}
-          aria-invalid={s.errors.password !== undefined}
-          aria-describedby={describedBy('password', s.errors, true)}
-          className={inputClass}
-        />
+        <div className="with-icon relative">
+          <LockIcon />
+          <input
+            id="password"
+            name="password"
+            type="password"
+            autoComplete="new-password"
+            required
+            minLength={10}
+            maxLength={128}
+            disabled={s.submitting}
+            aria-invalid={s.errors.password !== undefined}
+            aria-describedby={describedBy('password', s.errors, true)}
+            className={inputClass}
+          />
+        </div>
       </Field>
       <Field
         id="displayName"
@@ -282,7 +297,7 @@ export function RegisterForm({
         type="submit"
         disabled={s.submitting}
         aria-busy={s.submitting}
-        className={`${primaryButtonClass} w-full`}
+        className={`${primaryButtonClass} btn-lg shine w-full`}
       >
         {s.submitting ? 'Creating your account…' : 'Create account'}
       </button>

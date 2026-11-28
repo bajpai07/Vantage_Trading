@@ -10,7 +10,8 @@ import { MeResponse } from '@vantage/contracts';
 import { clientRequest } from '../lib/client-api';
 import { describeFailure } from '../lib/errors';
 import type { FailureMessage } from '../lib/errors';
-import { Alert, secondaryButtonClass } from './ui';
+import { BoltIcon } from './icons';
+import { Alert } from './ui';
 
 const b64url = (bytes: Uint8Array): string =>
   btoa(String.fromCharCode(...bytes))
@@ -48,18 +49,15 @@ export function DemoButton({ enabled }: { enabled: boolean }) {
   }
 
   return (
-    <section
-      aria-labelledby="demo-title"
-      data-testid="demo-section"
-      className="mt-6 rounded-md border border-line bg-bg-1 p-4"
-    >
-      <h2 id="demo-title" className="mb-1 text-[14px] font-semibold text-text-0">
-        Just looking?
+    <section aria-labelledby="demo-title" data-testid="demo-section">
+      <div className="my-5 flex items-center gap-3">
+        <span className="h-px flex-1 bg-line-strong" />
+        <span className="text-[12px] text-text-3">or</span>
+        <span className="h-px flex-1 bg-line-strong" />
+      </div>
+      <h2 id="demo-title" className="sr-only">
+        Try the demo
       </h2>
-      <p className="mb-3 text-[13px] text-text-1">
-        Try VANTAGE with a temporary demo account: no email, no password to remember, $10,000 of
-        virtual money. It cannot be recovered after you sign out.
-      </p>
       {problem === null ? null : (
         <div className="mb-3" data-testid="demo-problem">
           <Alert kind="error" support={problem.support}>
@@ -73,12 +71,14 @@ export function DemoButton({ enabled }: { enabled: boolean }) {
         disabled={busy}
         aria-busy={busy}
         onClick={() => void go()}
-        className={`${secondaryButtonClass} w-full`}
+        className="btn pulse-ring w-full !min-h-14 !border-up-line bg-up-bg !text-[15px] text-text-0"
       >
-        {busy ? 'Creating a demo account…' : 'Try the demo'}
+        {busy ? null : <BoltIcon size={18} className="text-up" />}
+        {busy ? 'Creating a demo account…' : 'Try the demo · no sign-up'}
       </button>
-      <p className="mt-2 text-[12px] text-text-2">
-        By continuing you confirm you are an adult and accept the terms: virtual money, simulated
+      <p className="mt-2.5 text-center text-[12px] leading-5 text-text-3">
+        A fresh $10,000 virtual account in one click. It cannot be recovered after you sign out. By
+        continuing you confirm you are an adult and accept the terms: virtual money, simulated
         prices, not real trading.
       </p>
     </section>
