@@ -106,6 +106,13 @@ html {
   color: var(--text-1);
   scrollbar-color: var(--bg-4) var(--bg-0);
 }
+/* Anything scrolled into view (a page after navigation, a focused control) stops below the sticky bars, not under
+   them: without this the app opened scrolled by the header's height after sign-in. */
+@media (min-width: 768px) {
+  html {
+    scroll-padding-top: calc(var(--banner-h) + var(--topbar-h) + 1.5rem);
+  }
+}
 * {
   scrollbar-width: thin;
 }

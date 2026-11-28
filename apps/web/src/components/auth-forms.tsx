@@ -263,7 +263,7 @@ export function RegisterForm({
             disabled={s.submitting}
             aria-invalid={s.errors.confirmAdult !== undefined}
             aria-describedby={describedBy('confirmAdult', s.errors)}
-            className="mt-0.5 size-4 accent-accent"
+            className="mt-0.5 size-4 shrink-0 accent-accent"
           />
           <span>I confirm that I am an adult.</span>
         </label>
@@ -282,7 +282,7 @@ export function RegisterForm({
             disabled={s.submitting}
             aria-invalid={s.errors.acceptTerms !== undefined}
             aria-describedby={describedBy('acceptTerms', s.errors)}
-            className="mt-0.5 size-4 accent-accent"
+            className="mt-0.5 size-4 shrink-0 accent-accent"
           />
           <span>I accept the terms and understand this is virtual money, not real trading.</span>
         </label>

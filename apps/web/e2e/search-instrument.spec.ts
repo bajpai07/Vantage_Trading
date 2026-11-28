@@ -27,7 +27,7 @@ test.describe('search', () => {
     await register(page);
     await page.keyboard.press('/');
     await expect(search(page)).toBeFocused();
-    await expect(search(page)).toHaveAttribute('placeholder', /Search stocks, ETFs and crypto/);
+    await expect(search(page)).toHaveAttribute('placeholder', /^Search symbols$/);
     await page.keyboard.type('aapl');
     const first = page.getByTestId('search-option').first();
     await expect(first).toBeVisible();

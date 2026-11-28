@@ -54,7 +54,7 @@ export function ExampleLedger({ large = false }: { large?: boolean }) {
   return (
     <>
       <div className="flex items-center justify-between gap-3">
-        <span className="lbl">Example ledger entry · BUY 0.0010 BTC-USD</span>
+        <span className="lbl">Example entry · BUY 0.0010 BTC-USD</span>
         <span className="pill pill-gain !text-[11px]">Balanced</span>
       </div>
       <div

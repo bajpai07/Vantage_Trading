@@ -14,7 +14,7 @@ export default function PrivateError({
   reset: () => void;
 }) {
   return (
-    <div className="mx-auto max-w-xl py-10" data-testid="page-error">
+    <div className="card fade-up mx-auto my-10 max-w-xl p-6" data-testid="page-error">
       <Alert
         kind="error"
         support={error.digest === undefined ? null : `Support code: ${error.digest}`}

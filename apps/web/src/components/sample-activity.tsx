@@ -62,9 +62,14 @@ export function SampleActivity({ accountId }: { accountId: string }) {
 
   if (!ready) return null;
   return (
-    <section aria-labelledby="sample-title" data-testid="sample-activity" className="card mb-4 p-5">
+    <section
+      aria-labelledby="sample-title"
+      data-testid="sample-activity"
+      // once created it is only a label: a slim line, not a card
+      className={created ? 'mb-3' : 'card mb-4 p-5'}
+    >
       {created ? (
-        <p data-testid="sample-label" className="text-[13px] text-text-1">
+        <p data-testid="sample-label" className="pill pill-neutral">
           Sample activity created by the demo button
         </p>
       ) : (

@@ -365,8 +365,7 @@
     white-space: nowrap;
     text-align: right;
   }
-  .table thead th:first-child,
-  .table tbody th:first-child {
+  .table thead th:first-child {
     text-align: left;
   }
   .table tbody td,
@@ -375,6 +374,10 @@
     border-bottom: 1px solid var(--line-soft);
     text-align: right;
     vertical-align: middle;
+  }
+  /* a row header names the row: it reads from the left */
+  .table tbody th {
+    text-align: left;
   }
   .table tbody tr {
     transition: background-color var(--fast) var(--ease);
@@ -656,11 +659,26 @@
     }
   }
   .section-title {
+    line-height: 1.15;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 18px;
     text-align: center;
+  }
+  .section-title > i {
+    flex: none;
+    width: 7px;
+    height: 7px;
+    transform: rotate(45deg);
+    background: var(--accent);
+  }
+  @media (max-width: 767px) {
+    .section-title > i,
+    .section-title::before,
+    .section-title::after {
+      display: none;
+    }
   }
   .section-title::before,
   .section-title::after {

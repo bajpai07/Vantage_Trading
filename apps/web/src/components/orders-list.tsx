@@ -278,7 +278,7 @@ export function OrdersList({
                     aria-busy={busy.has(o.id)}
                     aria-label={`Cancel ${o.side === 'BUY' ? 'buy' : 'sell'} ${formatQty(o.qty)} ${o.symbol} limit order`}
                     onClick={() => void cancel(o)}
-                    className="btn btn-danger btn-sm mt-3 w-full"
+                    className={`btn btn-danger btn-sm mt-3 w-full ${cards ? 'md:ml-auto md:flex md:w-auto' : ''}`}
                   >
                     {busy.has(o.id) ? 'Cancelling…' : 'Cancel'}
                   </button>

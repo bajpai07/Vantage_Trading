@@ -117,7 +117,7 @@ export function PortfolioView(props: {
             <div className="lbl">Total equity</div>
             <div className="mt-1 flex flex-wrap items-baseline gap-x-3.5 gap-y-1">
               <span className="text-[36px] font-semibold leading-[44px] tracking-[-0.03em] text-text-0 md:text-[44px] md:leading-[52px]">
-                <Money value={p.equity} exact={p.exact.equity} />
+                $<Money value={p.equity} exact={p.exact.equity} />
               </span>
               <span className="flex items-baseline gap-2" data-testid="metric-total-return">
                 {p.totalReturn === null ? (
@@ -175,7 +175,7 @@ export function PortfolioView(props: {
                 </span>
               }
             >
-              <Money value={p.cash} exact={p.exact.cash} />
+              $<Money value={p.cash} exact={p.exact.cash} />
             </Stat>
           </div>
           <div className="card flex flex-col justify-center px-5 py-4">
@@ -195,7 +195,7 @@ export function PortfolioView(props: {
                 </>
               }
             >
-              <Money value={p.costBasis} exact={p.exact.costBasis} />
+              $<Money value={p.costBasis} exact={p.exact.costBasis} />
             </Stat>
           </div>
           <div className="card flex flex-col justify-center px-5 py-4">
@@ -212,7 +212,9 @@ export function PortfolioView(props: {
                 </span>
               }
             >
-              <PnlCell value={p.unrealisedPnl} exact={p.exact.unrealisedPnl} />
+              <span className="[&_span[aria-hidden]]:text-[13px] [&_span[aria-hidden]]:align-[3px]">
+                <PnlCell value={p.unrealisedPnl} exact={p.exact.unrealisedPnl} />
+              </span>
             </Stat>
           </div>
         </div>

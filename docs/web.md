@@ -232,3 +232,13 @@ What changed in the web app in M11 (the punch list that drove it, with before an
 - **Indexing and sharing (D-119).** `/robots.txt` disallows everything unless `ALLOW_INDEXING=on`; an SVG favicon; description, Open Graph and Twitter-card tags with a committed 1200 x 630 image (a real screenshot of the terminal with the simulated-data banner); `theme-color` read from a JSON file that a test keeps equal to the `--bg-0` token. `htmlLimitedBots` makes the metadata blocking so `<title>` is in the head of the first response. No tracking and no third-party request.
 
 **M11 e2e.** `e2e/polish.spec.ts` (punch-list items, robots, td-has-header, the fonts and the phone layout shift on a slow network, the watchlist lookups), `e2e/sample-activity.spec.ts` (sample activity, the hint, the head tags), three tests in `phone.spec.ts` (cards). `e2e/m11-screens.spec.ts` takes the full-page screenshots and runs only with `M11_SHOTS=before|after` (images go to the git-ignored `test-results/` unless `UPDATE_SCREENSHOTS=1`).
+
+## The pure-dark design (M12, D-120 to D-122)
+
+Presentation only: no API, order, ledger, matcher or sign-in logic changed.
+
+- **Tokens and primitives.** `src/styles/tokens.css` is still the only file with raw colours. `src/styles/components.css` defines the shared card, pill, segmented control, tabs, button, input, table, avatar, skeleton, empty state and tooltip classes; `src/styles/motion.css` holds every animation, each inside `prefers-reduced-motion: no-preference`. Icons are inline SVG in `src/components/icons.tsx`; avatars are generated badges (initials on a gradient), no third-party logos.
+- **CSP unchanged.** No `style` attribute is written in markup. The two moving numbers (the chart tooltip position and the phone sheet height) are CSS custom properties set through the CSSOM.
+- **Public home page** (`/`, D-120): static, no account data, no price. A signed-in visitor is redirected to `/portfolio` by `src/proxy.ts`. The stats strip reads `src/lib/landing-facts.ts`; `landing-facts.test.ts` fails if it disagrees with `docs/FACTS.md`. Lines about the demo button and about simulated prices render only when the server says they are true.
+- **Chart** (D-121): an area of closing prices by default, candlesticks behind the "Candles" switch; same data and number rule.
+- **Not shown because the API does not return it:** a 24-hour range, a day change for the whole account (the header shows total return), a weekly candle interval.

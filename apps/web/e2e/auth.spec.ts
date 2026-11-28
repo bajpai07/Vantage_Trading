@@ -5,7 +5,11 @@ test.describe('register, login, logout and server-side route protection', () => 
   test('protected pages redirect to /login before anything private is rendered; /login is open (control)', async ({
     page,
   }) => {
-    for (const path of ['/portfolio', '/orders', '/activity', '/']) {
+    // '/' is the public home page since M12 (D-120): it is open, and holds nothing private (landing.spec.ts)
+    await page.goto('/');
+    await expect(page).toHaveURL(/:[0-9]+\/$/);
+    await expect(page.getByTestId('header-equity')).toHaveCount(0);
+    for (const path of ['/portfolio', '/orders', '/activity']) {
       await page.goto(path);
       await expect(page).toHaveURL(/\/login$/);
       await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();

@@ -24,10 +24,12 @@ export default async function LoginPage({
   return (
     <>
       <h1 className="sr-only">Sign in</h1>
-      <h2 className="mt-6 text-[26px] font-semibold tracking-[-0.025em] text-text-0">
+      <h2 className="mt-7 text-[26px] font-semibold leading-8 tracking-[-0.025em] text-text-0">
         Welcome back
       </h2>
-      <p className="mb-6 mt-1 text-[14px] text-text-2">Sign in to your practice account.</p>
+      <p className="mb-6 mt-1.5 text-[14px] leading-5 text-text-2">
+        Sign in to your practice account.
+      </p>
       <LoginForm notice={notice} returnTo={returnTo} />
       <DemoButton enabled={getWebConfig().demoAccounts} />
     </>

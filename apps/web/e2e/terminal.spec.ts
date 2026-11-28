@@ -360,7 +360,12 @@ test.describe('4. the chart', () => {
     // screen readers: a summary and the exact values of the latest candles in a table
     await expect(page.getByTestId('chart-ready')).toHaveAttribute(
       'aria-label',
-      /Candlestick chart of BTC-USD, 15m candles, simulated data, last price/,
+      /^Area chart of closing prices of BTC-USD, 15m candles, simulated data, last price/,
+    );
+    await page.getByTestId('chart-kind-candles').click();
+    await expect(page.getByTestId('chart-ready')).toHaveAttribute(
+      'aria-label',
+      /^Candlestick chart of BTC-USD, 15m candles, simulated data, last price/,
     );
     const rows = page.getByTestId('chart-a11y-table').locator('tbody tr');
     await expect(rows).toHaveCount(8);
@@ -405,13 +410,16 @@ test.describe('4. the chart', () => {
     const skeleton = page.getByTestId('chart-skeleton').first();
     await expect(skeleton).toBeVisible();
     const sk = await skeleton.boundingBox();
-    expect(sk?.height).toBe(440); // the final height: nothing moves when the chart arrives
+    expect(sk?.height).toBe(230); // the final height: nothing moves when the chart arrives
     expect(await serious(page)).toEqual([]); // axe: loading
     await expect(page.getByTestId('chart-error')).toBeVisible({ timeout: 20_000 });
     expect(await serious(page)).toEqual([]); // axe: error
     fail = false;
     await page.getByTestId('chart-retry').click();
     await expect(page.getByTestId('chart-ready')).toBeVisible({ timeout: 20_000 });
+    // the drawn chart is exactly as tall as the space the skeleton held
+    const canvas = await page.getByTestId('price-chart-canvas').boundingBox();
+    expect(canvas?.height).toBe(sk?.height);
   });
 
   test('the chart reserves its space: no layout shift of the page below it when the chart arrives', async ({

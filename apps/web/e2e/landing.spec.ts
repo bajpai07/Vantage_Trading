@@ -1,0 +1,99 @@
+// M12 (D-120): the public home page for signed-out visitors, the sign-in tabs and the chart style switch.
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+import { register, setQuote } from './helpers';
+
+test('a signed-out visitor sees the home page; a signed-in one is sent to the portfolio by the server', async ({
+  page,
+}) => {
+  const res = await page.request.get('/', { maxRedirects: 0 });
+  expect(res.status()).toBe(200);
+  expect(res.headers()['content-security-policy']).toContain("style-src 'self' 'nonce-");
+  expect(await res.text()).not.toMatch(/ style="/); // no inline style in the served page
+  await register(page);
+  const authed = await page.request.get('/', { maxRedirects: 0 });
+  expect(authed.status()).toBe(307);
+  expect(authed.headers()['location']).toContain('/portfolio');
+  // control: a private page is still protected from a signed-out visitor
+  await page.context().clearCookies();
+  expect((await page.request.get('/portfolio', { maxRedirects: 0 })).status()).toBe(307);
+});
+
+for (const width of [1440, 390]) {
+  test(`home page at ${String(width)} px: honest labels, working FAQ, no overflow, no CSP or axe problem`, async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+    await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({ reducedMotion: 'reduce' }); // axe measures the finished page, not a fade
+    await page.goto('/');
+    const main = page.locator('main');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Risk nothing.');
+    await expect(main).toContainText('Virtual money, not real trading.');
+    await expect(main).toContainText('1,434');
+    await expect(main).not.toContainText(/real market data/i);
+    const first = page.getByRole('button', { name: 'Is this real money?' });
+    const second = page.getByRole('button', { name: 'What if I click Buy twice?' });
+    await expect(first).toHaveAttribute('aria-expanded', 'true');
+    await expect(second).toHaveAttribute('aria-expanded', 'false');
+    await second.click();
+    await expect(second).toHaveAttribute('aria-expanded', 'true');
+    await expect(first).toHaveAttribute('aria-expanded', 'false');
+    await expect(main).toContainText('idempotency key');
+    // the picture of the terminal is decoration and carries a SIM mark
+    await expect(page.getByTestId('landing-mockup')).toHaveAttribute('aria-hidden', 'true');
+    await expect(page.getByTestId('landing-mockup')).toContainText('SIM');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      width,
+    );
+    const axe = await new AxeBuilder({ page }).analyze();
+    expect(axe.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual(
+      [],
+    );
+    expect(errors).toEqual([]);
+  });
+}
+
+test('the sign-in card has tabs that link the two routes', async ({ page }) => {
+  await page.goto('/login');
+  await expect(page.getByTestId('auth-tab-login')).toHaveAttribute('aria-current', 'page');
+  await page.getByTestId('auth-tab-register').click();
+  await page.waitForURL('**/register');
+  await expect(page.getByTestId('auth-tab-register')).toHaveAttribute('aria-current', 'page');
+});
+
+test('the chart switches between the area of closes and candles, with the same legend', async ({
+  page,
+}) => {
+  await setQuote('BTC-USD', '89990.00', '90010.00');
+  await register(page);
+  await page.goto('/instruments/BTC-USD');
+  await expect(page.getByTestId('chart-ready')).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByTestId('chart-kind-area')).toHaveAttribute('aria-pressed', 'true');
+  const close = await page.getByTestId('legend-c').textContent();
+  await page.getByTestId('chart-kind-candles').click();
+  await expect(page.getByTestId('chart-kind-candles')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('legend-c')).toHaveText(close ?? '');
+});
+
+test('reduced motion stops every animation; without it the page does animate (control)', async ({
+  page,
+}) => {
+  const running = () =>
+    page.evaluate(
+      () =>
+        document
+          .getAnimations()
+          .filter((a) => a instanceof CSSAnimation && a.playState === 'running').length,
+    );
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/login');
+  await expect.poll(running).toBeGreaterThan(0);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const path of ['/login', '/']) {
+    await page.goto(path);
+    await page.waitForTimeout(300);
+    expect(await running(), path).toBe(0);
+  }
+});

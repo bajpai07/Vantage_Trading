@@ -10,7 +10,7 @@ export function LoadError({ failure, what }: { failure: ApiFailure; what: string
   const router = useRouter();
   const m = describeFailure(failure, 'load');
   return (
-    <div className="mx-auto max-w-xl py-6" data-testid="load-error">
+    <div className="card mx-auto my-6 max-w-xl p-6" data-testid="load-error">
       <h1 className="mb-3 text-[20px] font-semibold leading-[26px] text-text-0">{what}</h1>
       <Alert kind="error" support={m.support}>
         {m.message}

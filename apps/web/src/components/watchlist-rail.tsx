@@ -149,9 +149,13 @@ export function WatchlistRail({
                 >
                   <span className="flex min-w-0 items-center gap-2.5">
                     <span className="relative inline-flex shrink-0">
-                      <Avatar symbol={symbol} size={fullLayout ? 'md' : 'sm'} />
+                      <span className={fullLayout ? 'inline-flex' : 'inline-flex max-xl:hidden'}>
+                        <Avatar symbol={symbol} size={fullLayout ? 'md' : 'sm'} />
+                      </span>
                       {quote === undefined ? null : (
-                        <span className="absolute -bottom-0.5 -right-0.5 inline-flex rounded-full ring-2 ring-bg-1">
+                        <span
+                          className={`inline-flex rounded-full ring-2 ring-bg-1 ${fullLayout ? 'absolute -bottom-0.5 -right-0.5' : 'xl:absolute xl:-bottom-0.5 xl:-right-0.5'}`}
+                        >
                           <FreshnessDot state={quote.freshness} />
                         </span>
                       )}

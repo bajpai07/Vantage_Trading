@@ -77,9 +77,8 @@ export function DemoButton({ enabled }: { enabled: boolean }) {
         {busy ? 'Creating a demo account…' : 'Try the demo · no sign-up'}
       </button>
       <p className="mt-2.5 text-center text-[12px] leading-5 text-text-3">
-        A fresh $10,000 virtual account in one click. It cannot be recovered after you sign out. By
-        continuing you confirm you are an adult and accept the terms: virtual money, simulated
-        prices, not real trading.
+        A fresh $10,000 virtual account in one click, not recoverable after sign-out. By continuing
+        you confirm you are an adult and accept the terms: virtual money, simulated prices.
       </p>
     </section>
   );

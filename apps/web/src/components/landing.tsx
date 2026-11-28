@@ -116,7 +116,9 @@ function SectionTitle({ id, children }: { id: string; children: ReactNode }) {
       id={id}
       className="section-title text-[28px] font-semibold tracking-[-0.03em] text-text-0 md:text-[40px]"
     >
+      <i aria-hidden="true" />
       {children}
+      <i aria-hidden="true" />
     </h2>
   );
 }
@@ -286,7 +288,7 @@ export function Landing({ demo, simulated }: { demo: boolean; simulated: boolean
             ).map(([figure, label]) => (
               <div key={label} className="stat-cell flex flex-col px-5 py-6 md:px-8">
                 <dt className="order-2 mt-1 text-[13px] text-text-2">{label}</dt>
-                <dd className="num text-[28px] font-semibold tracking-[-0.03em] text-text-0 md:text-[34px]">
+                <dd className="num text-[28px] font-semibold leading-10 tracking-[-0.03em] text-text-0 md:text-[34px]">
                   {figure}
                 </dd>
               </div>

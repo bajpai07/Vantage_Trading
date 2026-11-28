@@ -23,7 +23,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
       <CandleBackdrop className="pointer-events-none absolute bottom-11 left-0 h-[420px] w-[760px] max-lg:hidden" />
 
       <div className="relative z-[1] flex flex-1 flex-col lg:flex-row">
-        <section className="relative flex flex-col px-5 pt-6 lg:flex-[1.15] lg:px-[72px] lg:pt-10">
+        <section className="relative flex flex-col px-5 pt-6 lg:h-[756px] lg:flex-[1.15] lg:self-start lg:px-[72px] lg:pt-10">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <Link href="/login" aria-label="VANTAGE home">
               <Brand />
@@ -33,7 +33,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
             </p>
           </div>
 
-          <div className="fade-up mt-6 max-w-[600px] lg:mt-16">
+          <div className="fade-up mt-6 max-w-[600px] lg:mt-20">
             <p className="text-[30px] font-semibold leading-[1.08] tracking-[-0.04em] text-text-0 md:text-[44px] lg:text-[62px] lg:leading-[1.02]">
               Practise trading.
               <br />

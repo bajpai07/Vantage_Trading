@@ -17,10 +17,10 @@ function countryOptions(): Array<{ code: string; name: string }> {
 export default function RegisterPage() {
   return (
     <>
-      <h1 className="mt-6 text-[26px] font-semibold tracking-[-0.025em] text-text-0">
+      <h1 className="mt-7 text-[26px] font-semibold leading-8 tracking-[-0.025em] text-text-0">
         Create your account
       </h1>
-      <p className="mb-6 mt-1 text-[14px] text-text-2">
+      <p className="mb-6 mt-1.5 text-[14px] leading-5 text-text-2">
         You start with $10,000 of virtual money. Nothing here is real trading.
       </p>
       <RegisterForm countries={countryOptions()} />

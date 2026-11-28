@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { QuotesResponse, SearchResponse } from '@vantage/contracts';
 import type { InstrumentItem, QuoteItem } from '@vantage/contracts';
@@ -37,8 +37,9 @@ export function SearchBox() {
   const [quotes, setQuotes] = useState<Readonly<Record<string, QuoteItem>>>({});
   const latest = useRef(0); // only the newest request may update the screen
 
-  // "/" focuses the search unless the user is already typing somewhere
-  useEffect(() => {
+  // "/" focuses the search unless the user is already typing somewhere. A layout effect: the shortcut is listening as soon
+  // as the header is on screen (a key pressed right after a page change is not lost)
+  useLayoutEffect(() => {
     const onKey = (e: KeyboardEvent): void => {
       if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
       const t = e.target as HTMLElement | null;
