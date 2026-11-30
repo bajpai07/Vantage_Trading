@@ -22,7 +22,7 @@ Fresh clone of commit `66f9940` (the last M11 code commit, branch `phase/m11-pol
 
 | Layer       | Result                                                                                                                                                                                                                                                 | Reproduce                                     |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------- |
-| Unit        | 60 files, **1,458 tests**, all passed (M12, `phase/m12-ui-premium`; not a fresh clone)                                                                                                                                                                 | `pnpm test:unit` (also part of `pnpm verify`) |
+| Unit        | 60 files, **1,461 tests**, all passed (M12, `phase/m12-ui-premium`; not a fresh clone)                                                                                                                                                                 | `pnpm test:unit` (also part of `pnpm verify`) |
 | Integration | 44 files plus 4 skipped files, **559 passed, 5 skipped**, twice in a row (the second run 780 s)                                                                                                                                                        | `pnpm test:integration`                       |
 | End to end  | **186 passed** (default profile: desktop and phone projects) and **3 passed** (always-open); clean `git status`. One intermittent test (quantity typed before the page is ready) failed once in an earlier run of the same commit; see the limitations | `pnpm --filter web test:e2e`                  |
 
@@ -241,6 +241,7 @@ Every decision in [specs/DECISIONS.md](specs/DECISIONS.md), one line each. Gener
 | D-121       | The terminal chart draws an area of closing prices by default, with a candles switch                        | PROPOSED (M12)                            |
 | D-122       | Numbers are set in Inter with tabular figures                                                               | APPROVED by founder (M12, with the mocks) |
 | D-123       | Candles are the default chart; Line/Area is the switch                                                      | APPROVED by founder (M12b)                |
+| D-124       | No simulated-data bar while every price is simulated; a warmer portfolio                                    | APPROVED by founder (2026-11-29, in chat) |
 
 <!-- decisions:end -->
 

@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { runSampleActivity, sampleFlagKey } from '../lib/sample-activity';
 import type { SampleOutcome, SampleStepView } from '../lib/sample-activity';
-import { Alert, secondaryButtonClass } from './ui';
+import { Alert } from './ui';
 
 const MARK: Record<SampleStepView['state'], string> = {
   pending: '○',
@@ -66,7 +66,7 @@ export function SampleActivity({ accountId }: { accountId: string }) {
       aria-labelledby="sample-title"
       data-testid="sample-activity"
       // once created it is only a label: a slim line, not a card
-      className={created ? 'mb-3' : 'card mb-4 p-5'}
+      className={created ? 'mb-0' : 'card p-4'}
     >
       {created ? (
         <p data-testid="sample-label" className="pill pill-neutral">
@@ -77,7 +77,7 @@ export function SampleActivity({ accountId }: { accountId: string }) {
           <h2 id="sample-title" className="mb-1 text-[14px] font-semibold text-text-0">
             Want something to look at?
           </h2>
-          <p className="mb-3 text-[13px] text-text-1">
+          <p className="mb-3 text-[12px] leading-5 text-text-3">
             Add a few small orders to this demo account: a fractional BTC-USD buy, a partial sell, a
             resting limit buy below the market and a resting limit sell above your cost (and a stock
             buy when the stock market is open). They are placed with your own session through the
@@ -89,7 +89,7 @@ export function SampleActivity({ accountId }: { accountId: string }) {
             disabled={busy}
             aria-busy={busy}
             onClick={() => void go()}
-            className={secondaryButtonClass}
+            className="btn btn-ghost btn-sm"
           >
             {busy ? 'Adding sample activity…' : 'Add sample activity'}
           </button>

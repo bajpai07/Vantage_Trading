@@ -83,10 +83,10 @@ export function TerminalChrome(props: {
   const initial = props.displayName.trim().slice(0, 1).toUpperCase();
   return (
     <PortfolioContext.Provider value={poll}>
-      <header className="border-b border-line bg-bg-0 md:sticky md:top-[var(--banner-h)] md:z-20">
-        <div className="flex min-h-14 flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2 md:min-h-[var(--topbar-h)] md:justify-start lg:gap-x-5 lg:px-5">
+      <header className="border-b border-line bg-bg-1 md:sticky md:top-[var(--banner-h)] md:z-20">
+        <div className="flex min-h-14 flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2 md:min-h-[var(--topbar-h)] md:py-0 md:justify-start lg:gap-x-5 lg:px-5">
           <Link href="/portfolio" aria-label="VANTAGE, go to portfolio">
-            <Brand wordClass="md:max-[1439px]:hidden" />
+            <Brand wordClass="max-[419px]:hidden md:max-[1439px]:hidden" />
           </Link>
           <AppNav />
           <div className="order-last w-full md:order-none md:w-auto md:min-w-[180px] md:max-w-[340px] md:flex-1">
@@ -95,7 +95,7 @@ export function TerminalChrome(props: {
           <div className="md:ml-auto">
             <HeaderStats />
           </div>
-          <span className="sim-badge max-lg:hidden">
+          <span className="sim-badge" data-testid="sim-badge">
             SIM<span className="max-[1399px]:hidden">&nbsp;· VIRTUAL MONEY</span>
           </span>
           <div className="flex items-center gap-2">

@@ -14,14 +14,6 @@ export default async function TerminalLayout({ children }: { children: React.Rea
   return (
     <>
       <BfcacheGuard />
-      {me.email.endsWith('@demo.invalid') ? (
-        <p
-          data-testid="demo-notice"
-          className="border-b border-line bg-bg-0 px-4 py-0.5 text-center text-[11px] leading-4 text-text-2"
-        >
-          You are using a temporary demo account. It cannot be recovered after you sign out.
-        </p>
-      ) : null}
       <TerminalChrome
         initialPortfolio={portfolio.ok ? portfolio.data : null}
         pollMs={getWebConfig().portfolioPollMs}
@@ -29,6 +21,11 @@ export default async function TerminalLayout({ children }: { children: React.Rea
       >
         {children}
       </TerminalChrome>
+      {me.email.endsWith('@demo.invalid') ? (
+        <p data-testid="demo-notice" className="px-4 pb-2 text-[11px] text-text-3 md:px-5">
+          You are using a temporary demo account. It cannot be recovered after you sign out.
+        </p>
+      ) : null}
     </>
   );
 }

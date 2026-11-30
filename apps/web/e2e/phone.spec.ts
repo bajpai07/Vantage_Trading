@@ -131,9 +131,11 @@ async function touchTargets(page: Page): Promise<string[]> {
 async function checkPage(page: Page, label: string, device: Device, phone: boolean): Promise<void> {
   const top = await facts(page);
   expect(top.overflow, `${label}: horizontal scroll`).toBeLessThanOrEqual(0);
-  expect(top.banner, `${label}: the simulated-data bar is shown`).not.toBeNull();
-  expect(top.banner?.top ?? 99, `${label}: the bar is at the top`).toBeLessThanOrEqual(1);
-  expect(top.banner?.covered, `${label}: the bar is not covered`).toBe(false);
+  // D-124: no bar while everything is simulated; the footer says virtual money, and the app header carries the SIM badge
+  expect(top.banner, `${label}: no bar for simulated data`).toBeNull();
+  await expect(page.getByTestId('virtual-money-notice')).toContainText('Virtual money');
+  const badge = page.getByTestId('sim-badge');
+  if ((await badge.count()) > 0) await expect(badge, `${label}: SIM badge`).toBeInViewport();
   if (phone) expect(await touchTargets(page), `${label}: touch targets`).toEqual([]);
   if (phone) {
     // text inputs are at least 16 px (iOS does not zoom on focus); pinch-zoom itself stays allowed (the viewport meta)

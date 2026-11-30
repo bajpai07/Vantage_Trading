@@ -85,6 +85,7 @@
   --color-down-bg: var(--down-bg);
   --color-down-line: var(--down-line);
   --color-warn: var(--warn);
+  --color-warn-bg: var(--warn-bg);
   --color-stale: var(--stale);
   --color-info: var(--info);
   --color-buy: var(--buy);
@@ -100,8 +101,8 @@
 }
 
 html {
-  /* the height of the persistent simulated-data banner: the sticky terminal header sits right under it */
-  --banner-h: 1.75rem;
+  /* the height of the feed notice bar, when there is one: the sticky headers sit right under it */
+  --banner-h: 0px;
   background: var(--bg-0);
   color: var(--text-1);
   scrollbar-color: var(--bg-4) var(--bg-0);
@@ -112,6 +113,9 @@ html {
   html {
     scroll-padding-top: calc(var(--banner-h) + var(--topbar-h) + 1.5rem);
   }
+}
+html:has([data-feed-bar]) {
+  --banner-h: 1.75rem;
 }
 * {
   scrollbar-width: thin;

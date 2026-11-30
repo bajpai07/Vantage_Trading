@@ -5,11 +5,11 @@
 export function TerminalSkeleton() {
   const block = 'skeleton !rounded-xl';
   return (
-    <div data-testid="terminal-skeleton" className="p-3 md:p-4 lg:px-5">
+    <div data-testid="terminal-skeleton" className="p-1.5">
       <p role="status" className="sr-only">
         Loading the trading terminal
       </p>
-      <div aria-hidden="true" className="grid gap-4 xl:grid-cols-[268px_minmax(0,1fr)_344px]">
+      <div aria-hidden="true" className="grid gap-1.5 xl:grid-cols-[268px_minmax(0,1fr)_344px]">
         <div className={`${block} hidden h-[460px] xl:block`} />
         <div className="space-y-3">
           <div className={`${block} h-16`} />

@@ -98,9 +98,13 @@ describe('market data banner (driven by what the API reports, never by a flag in
 
   it('is persistent: no close button and no dismiss control in the markup', () => {
     const html = renderToStaticMarkup(<FeedBanner feed={feed()} />);
-    expect(html).toContain(SIMULATED_TEXT);
-    expect(html).toContain('role="status"');
-    expect(html).not.toMatch(/<button|dismiss|close|aria-label="(close|dismiss)/i);
+    expect(html).toBe(''); // D-124: no bar while everything is simulated
+    // control: a feed that is switched off still shows the bar, with no way to close it
+    const off = renderToStaticMarkup(<FeedBanner feed={feed({ enabled: false })} />);
+    expect(off).toContain('role="status"');
+    expect(off).toContain('switched off');
+    expect(off).not.toMatch(/<button|dismiss|close|aria-label="(close|dismiss)/i);
+    expect(feedBannerText(feed())?.text).toContain(SIMULATED_TEXT);
   });
 
   it('a non-simulated delayed feed shows the delay from the API instead (control: not the simulated text)', () => {
@@ -160,7 +164,7 @@ describe('a feed that stopped publishing is said, in a separate notice (not mixe
       <FeedBanner feed={feed({ sources: sources({ status: 'DISCONNECTED' }) })} />,
     );
     expect(html).toContain('data-testid="feed-status-notice"');
-    expect(html).toContain('data-testid="feed-banner"');
+    expect(html).not.toContain('data-testid="feed-banner"'); // simulated: only the notice (D-124)
     expect(html).not.toMatch(/<button/);
   });
   it('OFF is not a disconnect (crypto off by configuration says nothing)', () => {

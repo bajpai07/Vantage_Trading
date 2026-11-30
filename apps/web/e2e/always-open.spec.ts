@@ -10,13 +10,12 @@ test.beforeEach(async () => {
   await control('/sim-refresh', {});
 });
 
-test('the banner says "Simulated 24/7 session" and a stock is tradable at a weekend instant', async ({
+test('the market line says "Simulated 24/7 session" and a stock is tradable at a weekend instant', async ({
   page,
 }) => {
   const { email } = await register(page);
-  await expect(page.getByTestId('feed-banner')).toHaveText(
-    'Simulated market data — not real prices · Simulated 24/7 session · Demo mode — virtual money, no real trading',
-  );
+  await expect(page.getByTestId('feed-banner')).toHaveCount(0); // D-124: no bar while everything is simulated
+  await expect(page.getByTestId('sim-badge')).toContainText('SIM');
   await page.goto('/instruments/AAPL');
   await expect(page.getByTestId('market-line')).toHaveAttribute('data-market-state', 'OPEN');
   await expect(page.getByTestId('market-line')).toContainText('Simulated 24/7 session');

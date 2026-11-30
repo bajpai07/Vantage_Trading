@@ -315,11 +315,11 @@ export function InstrumentView(props: {
         </div>
       )}
       {/* >= 1280: rail | chart over tables | ticket, book, position. 1024-1279: narrow rail, ticket and book under the chart. */}
-      <div className="grid grid-cols-1 gap-3 p-3 md:gap-4 md:p-4 lg:grid-cols-[152px_minmax(0,1fr)] lg:px-5 xl:grid-cols-[268px_minmax(0,1fr)_344px] xl:grid-rows-[auto_1fr]">
+      <div className="grid grid-cols-1 gap-1.5 p-1.5 lg:grid-cols-[152px_minmax(0,1fr)] xl:grid-cols-[268px_minmax(0,1fr)_344px] xl:grid-rows-[auto_1fr]">
         <aside
           aria-label="Watchlist"
           data-testid="terminal-rail"
-          className="card order-4 overflow-y-auto max-md:hidden lg:order-none lg:row-span-3 lg:max-h-[calc(100dvh-var(--banner-h)-var(--topbar-h)-2rem)] lg:min-h-[620px] lg:self-start xl:sticky xl:top-[calc(var(--banner-h)+var(--topbar-h)+1rem)] xl:row-span-2"
+          className="card order-4 overflow-y-auto max-md:hidden lg:order-none lg:row-span-3 lg:max-h-[calc(100dvh-var(--banner-h)-var(--topbar-h)-0.75rem)] lg:min-h-[620px] lg:self-start xl:h-[calc(100dvh-var(--banner-h)-var(--topbar-h)-0.75rem)] xl:sticky xl:top-[calc(var(--banner-h)+var(--topbar-h)+0.375rem)] xl:row-span-2"
         >
           {isPhone === true ? null : (
             <WatchlistRail
@@ -405,7 +405,7 @@ export function InstrumentView(props: {
         <aside
           aria-label="Order ticket and book"
           data-testid="terminal-right"
-          className="order-2 grid min-w-0 content-start gap-3 md:gap-4 lg:order-none lg:col-start-2 lg:grid-cols-2 xl:col-start-3 xl:row-span-2 xl:row-start-1 xl:grid-cols-1"
+          className="order-2 grid min-w-0 content-start gap-3 md:gap-1.5 lg:order-none lg:col-start-2 lg:grid-cols-2 xl:col-start-3 xl:row-span-2 xl:row-start-1 xl:grid-cols-1"
         >
           <TicketSheet open={sheetOpen} locked={locked} onClose={closeSheet}>
             <OrderTicket
@@ -428,7 +428,7 @@ export function InstrumentView(props: {
               }}
             />
           </TicketSheet>
-          <div className="space-y-3 md:space-y-4">
+          <div className="space-y-3 md:space-y-1.5">
             {isPhone === true ? null : bookNode}
             <PositionPanel
               symbol={instrument.symbol}
@@ -437,7 +437,7 @@ export function InstrumentView(props: {
             />
           </div>
         </aside>
-        <div className="order-3 flex min-w-0 flex-col gap-3 self-start md:gap-4 lg:order-none lg:col-start-2 xl:row-start-2">
+        <div className="order-3 flex min-w-0 flex-col gap-3 self-start md:gap-1.5 lg:order-none lg:col-start-2 xl:row-start-2">
           <BottomPanel
             current={instrument.symbol}
             ordersPollMs={props.ordersPollMs}

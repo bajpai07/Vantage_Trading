@@ -102,6 +102,18 @@ export const LadderIcon = (p: IconProps) => (
     <path d="M4 6h16M4 12h10M4 18h6" />
   </Icon>
 );
+export const WalletIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <rect x="3" y="6" width="18" height="13" rx="3" />
+    <path d="M3 10h18M16 14.5h.01M7 6V5a2 2 0 0 1 2-2h8" />
+  </Icon>
+);
+export const SparkIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z" />
+    <path d="M19 16v4M17 18h4" />
+  </Icon>
+);
 export const InfoIcon = (p: IconProps) => (
   <Icon {...p}>
     <circle cx="12" cy="12" r="9" />

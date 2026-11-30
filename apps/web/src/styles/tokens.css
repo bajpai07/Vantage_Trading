@@ -55,6 +55,14 @@
   --down-bg: rgba(240, 88, 107, 0.12);
   --down-line: rgba(240, 88, 107, 0.4);
   --warn: #f5b93b;
+  --warn-bg: rgba(245, 185, 59, 0.14);
+  --violet: #b49bff;
+  --violet-bg: rgba(155, 123, 255, 0.16);
+  /* tinted card washes of the portfolio */
+  --tint-accent: rgba(91, 124, 255, 0.28);
+  --tint-gain: rgba(34, 197, 139, 0.24);
+  --tint-violet: rgba(155, 123, 255, 0.26);
+  --tint-gold: rgba(245, 185, 59, 0.2);
   --stale: #e8884a;
   --info: #4bb5e8;
 
@@ -112,11 +120,11 @@
     'Cascadia Mono', Consolas, monospace;
 
   /* shape and elevation */
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
-  --radius-2xl: 22px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 8px;
+  --radius-2xl: 12px;
   --shadow-card: inset 0 1px 0 var(--highlight);
   --shadow-overlay: 0 24px 60px rgba(0, 0, 0, 0.55);
   --shadow-sheet: 0 -20px 60px rgba(0, 0, 0, 0.6);
@@ -127,5 +135,5 @@
   --slow: 220ms;
 
   /* layout */
-  --topbar-h: 60px;
+  --topbar-h: 52px;
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { scaleSeries, toScaledBigInt } from './chart';
+import { scaleSeries, shareWidths, toScaledBigInt } from './chart';
 
 describe('toScaledBigInt: exact, no floats', () => {
   it.each([
@@ -55,5 +55,20 @@ describe('scaleSeries', () => {
       expect(p.y).toBeGreaterThanOrEqual(0);
       expect(p.y).toBeLessThanOrEqual(140);
     }
+  });
+});
+
+describe('shareWidths: the allocation bar of the wallet', () => {
+  it('shares the width out by value, from exact integers', () => {
+    expect(shareWidths(['7500.00', '0.00', '2500.00'], 1000)).toEqual([750, 0, 250]);
+    expect(shareWidths(['10000.00'], 1000)).toEqual([1000]);
+  });
+  it('never exceeds the width when the shares do not divide evenly', () => {
+    expect(shareWidths(['1', '1', '1'], 1000)).toEqual([333, 333, 333]);
+  });
+  it('gives no bar for nothing, a negative value or text that is not a decimal', () => {
+    expect(shareWidths(['0.00', '0.00'], 1000)).toBeNull();
+    expect(shareWidths(['-1.00', '2.00'], 1000)).toBeNull();
+    expect(shareWidths(['abc', '2.00'], 1000)).toBeNull();
   });
 });

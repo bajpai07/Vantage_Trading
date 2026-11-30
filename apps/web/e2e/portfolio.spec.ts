@@ -29,9 +29,9 @@ test.describe('1. register lands on an empty portfolio', () => {
     await expect(page.getByTestId('metric-equity')).toContainText('10,000.00');
     await expect(page.getByTestId('metric-total-return')).toContainText('0.00');
     await expect(page.getByTestId('empty-state')).toContainText('No positions yet');
-    await expect(page.getByTestId('feed-banner')).toHaveText(
-      'Simulated market data — not real prices · Demo mode — virtual money, no real trading',
-    );
+    await expect(page.getByTestId('feed-banner')).toHaveCount(0); // D-124: no bar while everything is simulated
+    await expect(page.getByTestId('sim-badge')).toContainText('SIM');
+    await expect(page.getByTestId('demo-footer')).toContainText('This is a demo');
     await expect(page.getByTestId('virtual-money-notice')).toContainText(
       'Virtual money — not real trading',
     );
@@ -42,17 +42,17 @@ test.describe('1. register lands on an empty portfolio', () => {
     });
   });
 
-  test('the banner is persistent and non-dismissible: it is on the login page too, with no close control', async ({
+  test('the sign-in page says simulated and virtual without a bar: in its tagline and in the footer', async ({
     page,
   }) => {
     await page.goto('/login');
-    const banner = page.getByTestId('feed-banner');
-    await expect(banner).toHaveText(
-      'Simulated market data — not real prices · Demo mode — virtual money, no real trading',
+    await expect(page.getByTestId('feed-banner')).toHaveCount(0); // D-124
+    await expect(page.locator('main')).toContainText(
+      'Virtual money, simulated market data. Not a brokerage.',
     );
-    await expect(banner.getByRole('button')).toHaveCount(0);
+    await expect(page.getByTestId('demo-footer')).toContainText('prices are simulated');
     await page.reload();
-    await expect(banner).toBeVisible();
+    await expect(page.getByTestId('virtual-money-notice')).toContainText('not real trading');
     await page.screenshot({ path: shotPath('../../docs/phase-reports/m6a/login-1280.png') });
   });
 });

@@ -265,7 +265,7 @@ export default function PriceChart(props: PriceChartProps) {
       <div
         ref={host}
         data-testid="price-chart-canvas"
-        className="h-[clamp(220px,38dvh,320px)] md:h-[clamp(230px,calc(100dvh-680px),440px)]"
+        className="h-[clamp(220px,38dvh,320px)] md:h-[clamp(360px,calc(100dvh-480px),540px)]"
       />
       <div ref={tip} hidden data-testid="chart-tooltip" aria-hidden="true" className="chart-tip">
         <div ref={tipPrice} className="num font-semibold text-text-0" />

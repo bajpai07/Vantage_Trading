@@ -93,8 +93,8 @@ test.describe('1. layout: no horizontal scroll and no overlapping regions at 144
             overlap(boxes[i] as never, boxes[j] as never),
             `${regions[i] ?? ''} / ${regions[j] ?? ''}`,
           ).toBe(false);
-      // the banner is always visible and the header sits under it
-      await expect(page.getByTestId('feed-banner')).toBeVisible();
+      // no bar while everything is simulated (D-124): the SIM badge is visible at every width
+      await expect(page.getByTestId('sim-badge')).toBeVisible();
       expect(await violations(page)).toEqual([]);
       await page.waitForTimeout(2000); // let the chart paint
       if (width === 1440 || width === 1024 || width === 768)
@@ -114,10 +114,11 @@ test.describe('2. the mock: header, copy and honesty', () => {
     await watchCsp(context);
     await register(page);
     await open(page);
-    await expect(page.getByTestId('feed-banner')).toContainText('Simulated market data');
-    await expect(
-      page.getByText('Virtual money, not real trading', { exact: true }).first(),
-    ).toBeVisible();
+    await expect(page.getByTestId('sim-badge')).toContainText('SIM');
+    // D-124: the footer carries the statement the removed bar had
+    await expect(page.getByTestId('virtual-money-notice')).toContainText(
+      'Virtual money — not real trading',
+    );
     await expect(page.getByTestId('header-equity')).toHaveText('$10,000.00');
     await expect(page.getByTestId('buying-power')).toHaveText('$10,000.00'); // M9b: the free cash, a server string, next to "You hold"
     await expect(page.getByRole('link', { name: 'Trade' })).toHaveAttribute('aria-current', 'page');
@@ -410,7 +411,7 @@ test.describe('4. the chart', () => {
     const skeleton = page.getByTestId('chart-skeleton').first();
     await expect(skeleton).toBeVisible();
     const sk = await skeleton.boundingBox();
-    expect(sk?.height).toBe(230); // the final height: nothing moves when the chart arrives
+    expect(sk?.height).toBe(360); // the final height: nothing moves when the chart arrives
     expect(await serious(page)).toEqual([]); // axe: loading
     await expect(page.getByTestId('chart-error')).toBeVisible({ timeout: 20_000 });
     expect(await serious(page)).toEqual([]); // axe: error

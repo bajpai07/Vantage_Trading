@@ -54,22 +54,20 @@ test.describe('labelling: every price says where it comes from', () => {
     ]);
   });
 
-  test('the banner and the footer say simulated and demo, on the login page and inside the app', async ({
+  test('the footer and the SIM badge say simulated, and no bar is shown, on the login page and inside the app', async ({
     page,
   }) => {
-    const banner =
-      'Simulated market data — not real prices · Demo mode — virtual money, no real trading';
     await page.goto('/login');
-    await expect(page.getByTestId('feed-banner')).toHaveText(banner);
+    await expect(page.getByTestId('feed-banner')).toHaveCount(0); // D-124
     await expect(page.getByTestId('demo-footer')).toContainText('This is a demo');
     await expect(page.getByTestId('feed-status-notice')).toHaveCount(0); // control: the feed is publishing
     await register(page);
     await page.goto('/instruments/BTC-USD');
-    await expect(page.getByTestId('feed-banner')).toHaveText(banner);
+    await expect(page.getByTestId('feed-banner')).toHaveCount(0);
+    await expect(page.getByTestId('sim-badge')).toContainText('SIM');
     await expect(page.getByTestId('virtual-money-notice')).toContainText(
       'Virtual money — not real trading',
     );
-    await expect(page.getByTestId('feed-banner').getByRole('button')).toHaveCount(0); // not dismissible
   });
 
   test('a feed that stops publishing says so (separate notice), and the notice goes away when it publishes again', async ({
@@ -81,9 +79,8 @@ test.describe('labelling: every price says where it comes from', () => {
     await expect(page.getByTestId('feed-status-notice')).toContainText(
       'The stock and crypto price feed is not publishing right now',
     );
-    await expect(page.getByTestId('feed-banner')).toHaveText(
-      'Simulated market data — not real prices · Demo mode — virtual money, no real trading',
-    ); // the banner itself still says what the data is
+    await expect(page.getByTestId('feed-status-notice').getByRole('button')).toHaveCount(0); // not dismissible
+    await expect(page.getByTestId('sim-badge')).toContainText('SIM'); // the data is still labelled
     await control('/sim-refresh', {});
     await page.reload();
     await expect(page.getByTestId('feed-status-notice')).toHaveCount(0);
@@ -217,9 +214,7 @@ test.describe('the NYSE session at a weekend instant (control for the 24/7 sessi
     await control('/clock', { iso: '2026-11-15T12:00:00.000Z' });
     await control('/sim-refresh', {});
     await register(page);
-    await expect(page.getByTestId('feed-banner')).toHaveText(
-      'Simulated market data — not real prices · Demo mode — virtual money, no real trading',
-    );
+    await expect(page.getByTestId('sim-badge')).toContainText('SIM');
     await page.goto('/instruments/AAPL');
     await expect(page.getByTestId('market-line')).toHaveAttribute('data-market-state', 'CLOSED');
     await enterQty(page, '2');

@@ -31,10 +31,10 @@ export function AppNav() {
               <Link
                 href={item.href}
                 aria-current={current ? 'page' : undefined}
-                className={`flex min-h-12 items-center justify-center border-t-2 px-3 text-[13px] font-semibold md:min-h-9 md:rounded-md md:border-t-0 md:px-2.5 lg:px-3 ${
+                className={`flex min-h-12 items-center justify-center border-t-2 px-3 text-[13px] font-semibold md:min-h-[var(--topbar-h)] md:border-b-2 md:border-t-0 md:px-2.5 lg:px-3 ${
                   current
-                    ? 'border-accent text-text-0 md:bg-bg-3'
-                    : 'border-transparent text-text-2 hover:bg-bg-2 hover:text-text-0'
+                    ? 'border-accent text-text-0'
+                    : 'border-transparent text-text-2 hover:text-text-0'
                 }`}
               >
                 {item.label}

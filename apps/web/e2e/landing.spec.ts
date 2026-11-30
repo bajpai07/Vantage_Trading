@@ -31,7 +31,7 @@ for (const width of [1440, 390]) {
     const main = page.locator('main');
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Risk nothing.');
     await expect(main).toContainText('Virtual money, not real trading.');
-    await expect(main).toContainText('1,458');
+    await expect(main).toContainText('1,461');
     await expect(main).not.toContainText(/real market data/i);
     const first = page.getByRole('button', { name: 'Is this real money?' });
     const second = page.getByRole('button', { name: 'What if I click Buy twice?' });

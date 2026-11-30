@@ -1,4 +1,5 @@
 import type { FeedInfoResponse, FeedSource } from '@vantage/contracts';
+import { allSimulated } from '../lib/feed-claims';
 
 export const SIMULATED_TEXT = 'Simulated market data — not real prices';
 export const SESSION_24_7_TEXT = 'Simulated 24/7 session';
@@ -78,15 +79,17 @@ export function feedStatusNotice(feed: FeedInfoResponse | null): string | null {
 }
 
 /**
- * Persistent, NON-dismissible banner at the top of every page (no close button by design). Driven by `GET
+ * NON-dismissible notice at the top of the page (no close button by design). Driven by `GET
  * /v1/market/feed`. Uses a polite live region so assistive technology announces it once, not on every update.
  */
 export function FeedBanner({ feed }: { feed: FeedInfoResponse | null }) {
-  const b = feedBannerText(feed);
+  // D-124: when every price is simulated the SIM badge in the header and the footer say so; the bar appears only when
+  // there is something else to know (no status, feed off, live or mixed sources, a feed that stopped)
+  const b = allSimulated(feed) ? null : feedBannerText(feed);
   const notice = feedStatusNotice(feed);
   if (b === null && notice === null) return null;
   return (
-    <div className="sticky top-0 z-40">
+    <div className="sticky top-0 z-40" data-feed-bar>
       {b === null ? null : (
         <div
           role="status"

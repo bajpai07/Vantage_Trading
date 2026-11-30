@@ -44,7 +44,7 @@ test.describe('the book renders, is labelled, and matches the quote', () => {
     await page.goto('/instruments/BTC-USD');
     await expect(page.getByTestId('depth-ready')).toBeVisible({ timeout: 15_000 });
     await expect(page.getByTestId('depth-honesty')).toHaveText(HONESTY); // visible text, not a tooltip
-    await expect(page.getByTestId('feed-banner')).toContainText('Simulated market data'); // the banner stays
+    await expect(page.getByTestId('sim-badge')).toContainText('SIM'); // the SIM label is on the page (D-124)
     await expect(page.getByTestId('depth-table').locator('caption')).toContainText(
       'Simulated order book for BTC-USD',
     );

@@ -134,9 +134,8 @@ test.describe('instrument page', () => {
     await expect(page.getByTestId('quote-as-of')).toContainText('2026-11-10 14:45:00 UTC');
     await expect(page.getByTestId('quote-age')).toHaveText('15 min ago'); // the API's ageSeconds (900), as words
     await expect(page.getByTestId('market-line')).toHaveAttribute('data-market-state', 'OPEN');
-    await expect(page.getByTestId('feed-banner')).toHaveText(
-      'Simulated market data — not real prices · Demo mode — virtual money, no real trading',
-    );
+    await expect(page.getByTestId('feed-banner')).toHaveCount(0); // D-124: no bar while everything is simulated
+    await expect(page.getByTestId('sim-badge')).toContainText('SIM');
     await page.screenshot({
       path: shotPath('../../docs/phase-reports/m6b/instrument-1280.png'),
       fullPage: true,

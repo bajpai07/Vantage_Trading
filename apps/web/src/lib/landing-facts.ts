@@ -3,7 +3,7 @@
 export const LANDING_FACTS = {
   startingCash: '$10,000',
   decimals: '8 dp',
-  unitTests: '1,458',
+  unitTests: '1,461',
   integrationTests: '559',
   realOrders: '0',
 } as const;

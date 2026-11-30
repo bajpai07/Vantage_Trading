@@ -30,7 +30,7 @@ function ChartSkeleton() {
     <div
       data-testid="chart-skeleton"
       aria-hidden="true"
-      className="skeleton h-[clamp(220px,38dvh,320px)] md:h-[clamp(230px,calc(100dvh-680px),440px)]"
+      className="skeleton h-[clamp(220px,38dvh,320px)] md:h-[clamp(360px,calc(100dvh-480px),540px)]"
     />
   );
 }
@@ -306,13 +306,13 @@ export function ChartPanel(props: {
         role="tabpanel"
         aria-labelledby={`${uid}-tab-${interval}`}
         tabIndex={-1}
-        className="min-h-[clamp(220px,38dvh,320px)] md:min-h-[clamp(230px,calc(100dvh-680px),440px)]"
+        className="min-h-[clamp(220px,38dvh,320px)] md:min-h-[clamp(360px,calc(100dvh-480px),540px)]"
       >
         {!drawable ? (
           <div
             role="status"
             data-testid="chart-unavailable"
-            className="min-h-[clamp(220px,38dvh,320px)] md:min-h-[clamp(230px,calc(100dvh-680px),440px)] flex items-center justify-center px-6 text-center text-[13px] text-text-1"
+            className="min-h-[clamp(220px,38dvh,320px)] md:min-h-[clamp(360px,calc(100dvh-480px),540px)] flex items-center justify-center px-6 text-center text-[13px] text-text-1"
           >
             {quote.freshness === 'STALE'
               ? 'Chart unavailable: quote is stale.'
@@ -326,14 +326,14 @@ export function ChartPanel(props: {
           <div
             role="status"
             data-testid="chart-no-candles"
-            className="min-h-[clamp(220px,38dvh,320px)] md:min-h-[clamp(230px,calc(100dvh-680px),440px)] flex items-center justify-center px-6 text-center text-[13px] text-text-1"
+            className="min-h-[clamp(220px,38dvh,320px)] md:min-h-[clamp(360px,calc(100dvh-480px),540px)] flex items-center justify-center px-6 text-center text-[13px] text-text-1"
           >
             No candles are available for this instrument.
           </div>
         ) : data.kind === 'error' ? (
           <div
             data-testid="chart-error"
-            className="min-h-[clamp(220px,38dvh,320px)] md:min-h-[clamp(230px,calc(100dvh-680px),440px)] flex flex-col items-center justify-center gap-3 px-6"
+            className="min-h-[clamp(220px,38dvh,320px)] md:min-h-[clamp(360px,calc(100dvh-480px),540px)] flex flex-col items-center justify-center gap-3 px-6"
           >
             <Alert kind="info">The chart could not be loaded.</Alert>
             <button

@@ -20,6 +20,20 @@ export interface ChartPoint {
 }
 
 /**
+ * The widths of the parts of an allocation bar of `width` units, in the order given: each part's share of the sum, from
+ * exact BigInt values. Pixels only, never a figure that is shown. Null when a value is not a plain non-negative decimal
+ * or when there is nothing to share out.
+ */
+export function shareWidths(values: readonly string[], width: number): number[] | null {
+  const scaled = values.map(toScaledBigInt);
+  if (scaled.some((v) => v === null || v < 0n)) return null;
+  const vs = scaled as bigint[];
+  const total = vs.reduce((a, b) => a + b, 0n);
+  if (total === 0n) return null;
+  return vs.map((v) => Number((v * BigInt(width)) / total));
+}
+
+/**
  * Maps the values to an `width` x `height` box: the first value at the left edge, the last at the right edge, equal
  * spacing in between (trading days are not drawn to calendar scale), the highest value at the top (y = 0). A flat
  * series is drawn through the middle. Returns null when there are fewer than two valid values.
