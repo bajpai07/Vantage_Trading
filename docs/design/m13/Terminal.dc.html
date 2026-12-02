@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VANTAGE Terminal</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#000}
+*{box-sizing:border-box}
+.root{width:1440px;height:900px;background:#000;color:#d8dde3;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:12px;line-height:16px;display:flex;flex-direction:column;overflow:hidden;font-variant-numeric:tabular-nums}
+.cond{font-family:'IBM Plex Sans Condensed','Arial Narrow',sans-serif}
+.top{height:32px;flex:none;display:flex;align-items:center;gap:14px;padding:0 10px;background:#0b0c0e;border-bottom:1px solid #23272d}
+.logo{display:flex;align-items:center;gap:8px;color:#ffb000;font:600 15px 'IBM Plex Sans Condensed',sans-serif;letter-spacing:.22em}
+.mark{width:14px;height:14px;background:#ffb000;clip-path:polygon(0 0,100% 0,50% 100%)}
+.cmd{display:flex;align-items:center;gap:8px;height:22px;border:1px solid #ffb000;padding:0 8px;background:#000;width:320px}
+.cmd input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#ffb000;font:500 12px 'IBM Plex Mono',monospace}
+.go{background:#00d26a;color:#000;font-weight:600;font-size:10px;padding:0 5px;line-height:14px}
+.chip{border:1px solid #3a3f47;color:#aab2bd;font-size:10px;padding:0 6px;line-height:16px;letter-spacing:.08em}
+.chip.sim{border-color:#ffb000;color:#ffb000}
+.sp{flex:1}
+.mut{color:#8d95a0}
+.fk{height:26px;flex:none;display:flex;background:#050607;border-bottom:1px solid #23272d}
+.fk button{all:unset;cursor:pointer;display:flex;align-items:center;gap:6px;padding:0 12px;color:#ffb000;font:500 11px 'IBM Plex Sans Condensed',sans-serif;letter-spacing:.08em;border-right:1px solid #1b1e23}
+.fk button b{background:#ff7a00;color:#000;font:600 10px 'IBM Plex Mono',monospace;padding:0 4px;line-height:14px}
+.fk button.on{background:#1a1300;box-shadow:inset 0 -2px 0 #ffb000}
+.tape{height:22px;flex:none;display:flex;align-items:center;gap:22px;padding:0 10px;border-bottom:1px solid #23272d;overflow:hidden;white-space:nowrap;background:#000}
+.tape span{display:inline-flex;gap:6px}
+.grid{flex:1;min-height:0;display:flex;gap:2px;background:#16181c;padding:2px 0 0}
+.col{display:flex;flex-direction:column;gap:2px;min-height:0;min-width:0}
+.pn{background:#040506;display:flex;flex-direction:column;min-height:0;min-width:0}
+.ph{height:22px;flex:none;display:flex;align-items:center;gap:8px;padding:0 8px;background:#0d0f12;border-bottom:1px solid #23272d;color:#ffb000;font:600 11px 'IBM Plex Sans Condensed',sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.ph .n{background:#ffb000;color:#000;padding:0 4px;line-height:14px}
+.ph .r{margin-left:auto;color:#8d95a0;font-weight:500;letter-spacing:.04em}
+.th{display:grid;height:18px;align-items:center;padding:0 8px;color:#8d95a0;font-size:10px;letter-spacing:.06em;border-bottom:1px solid #1b1e23;text-transform:uppercase}
+.tr{display:grid;height:20px;align-items:center;padding:0 8px;border-bottom:1px solid #101215}
+.tr.sel{background:#1a1300;box-shadow:inset 2px 0 0 #ffb000}
+.r{text-align:right}
+.up{color:#19d27c}.dn{color:#ff5a5a}.am{color:#ffb000}.wh{color:#f3f5f7}
+.w4{grid-template-columns:78px 1fr 70px 62px}
+.hdr{display:flex;align-items:flex-end;gap:14px;padding:8px 12px;height:66px;flex:none;border-bottom:1px solid #1b1e23}
+.stat{display:flex;flex-direction:column;gap:1px;white-space:nowrap}
+.stat i{font-style:normal;color:#8d95a0;font-size:10px;letter-spacing:.08em}
+.tb{height:26px;flex:none;display:flex;align-items:center;gap:2px;padding:0 8px;border-bottom:1px solid #1b1e23}
+.tb button{all:unset;cursor:pointer;padding:0 8px;line-height:20px;color:#aab2bd;font:500 11px 'IBM Plex Mono',monospace}
+.tb button.on{background:#ffb000;color:#000;font-weight:600}
+.tb .sep{width:1px;height:14px;background:#2a2e35;margin:0 6px}
+.chart{position:relative;flex:1;min-height:0;overflow:hidden}
+.plot{position:absolute;left:8px;top:8px;width:714px;height:340px}
+.vol{position:absolute;left:8px;top:356px;width:714px;height:50px}
+.gl{position:absolute;left:0;width:714px;height:1px;background:#14171b}
+.ax{position:absolute;left:728px;color:#8d95a0;font-size:10px;line-height:12px}
+.tk{position:absolute;color:#6f7782;font-size:10px;top:410px}
+.tkt{display:flex;flex-direction:column;gap:6px;padding:8px 10px}
+.seg{display:flex;border:1px solid #2a2e35}
+.seg button{all:unset;cursor:pointer;flex:1;text-align:center;line-height:24px;font:600 11px 'IBM Plex Sans Condensed',sans-serif;letter-spacing:.1em;color:#aab2bd}
+.seg button.buy{background:#0f9d58;color:#000}
+.seg button.on{background:#ffb000;color:#000}
+.fld{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.fld i{font-style:normal;font-size:10px;color:#8d95a0;letter-spacing:.08em}
+.fld input{width:100%;min-width:0;height:26px;background:#000;border:1px solid #2a2e35;color:#f3f5f7;padding:0 8px;font:500 12px 'IBM Plex Mono',monospace;text-align:right;outline:0}
+.est{display:flex;justify-content:space-between;line-height:15px}
+.go-btn{all:unset;cursor:pointer;display:block;text-align:center;line-height:34px;background:#19d27c;color:#000;font:600 13px 'IBM Plex Sans Condensed',sans-serif;letter-spacing:.12em}
+.dpr{position:relative;display:grid;grid-template-columns:1fr 1fr 1fr;height:15px;align-items:center;padding:0 8px}
+.dpr .bar{position:absolute;right:0;top:1px;bottom:1px;opacity:.22}
+.dpr span{position:relative}
+.bl{flex:1;min-height:0;display:flex;gap:2px;background:#16181c}
+.stat-b{height:22px;flex:none;display:flex;align-items:center;gap:18px;padding:0 10px;background:#0b0c0e;border-top:1px solid #23272d;font-size:10px;color:#8d95a0;letter-spacing:.06em}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#19d27c;margin-right:6px}
+.p1{grid-template-columns:90px 70px 100px 100px 110px 100px 70px 1fr}
+.o1{grid-template-columns:90px 48px 64px 70px 100px 110px 1fr}
+.f1{grid-template-columns:68px 38px 70px 54px 84px 1fr}
+.t1{grid-template-columns:70px 1fr 1fr}
+</style>
+</helmet>
+<div class="root">
+
+<div class="top">
+  <div class="logo"><span class="mark"></span>VANTAGE</div>
+  <div class="cmd"><span class="mut" aria-hidden="true">&gt;</span><input aria-label="Command line" value="BTC-USD"><span class="go">GO</span></div>
+  <span class="mut" style="font-size:10px;letter-spacing:.06em">TYPE A SYMBOL OR  /ORDERS  /LEDGER  /PORTFOLIO</span>
+  <div class="sp"></div>
+  <span class="chip sim">SIM FEED</span>
+  <span class="mut">02 DEC 2026 &nbsp;11:16:08 IST</span>
+  <span class="chip">AB · ACCT 0001</span>
+</div>
+
+<div class="fk" role="toolbar" aria-label="Function keys">
+  <button><b>F1</b>HELP</button>
+  <button><b>F2</b>MARKETS</button>
+  <button class="on"><b>F3</b>CHART</button>
+  <button><b>F4</b>ORDERS</button>
+  <button><b>F5</b>PORTFOLIO</button>
+  <button><b>F6</b>LEDGER</button>
+  <button><b>F7</b>ALERTS</button>
+  <button><b>F8</b>NEWS</button>
+  <button><b>F9</b>SETTINGS</button>
+</div>
+
+<div class="tape" aria-label="Market ticker">
+  <sc-for list="{{tape}}" as="t" hint-placeholder-count="12">
+    <span><span class="am">{{t.s}}</span><span class="wh">{{t.p}}</span><span class="{{t.c}}">{{t.d}}</span></span>
+  </sc-for>
+</div>
+
+<div class="grid">
+
+  <!-- LEFT -->
+  <div class="col" style="width:300px;flex:none">
+    <div class="pn" style="flex:none">
+      <div class="ph"><span class="n">1</span>Watchlist<span class="r">16 · SIM</span></div>
+      <div class="th w4"><span>Sym</span><span class="r">Last</span><span class="r">Chg</span><span class="r">%</span></div>
+      <sc-for list="{{watch}}" as="w" hint-placeholder-count="16">
+        <div class="{{w.cls}} tr w4"><span class="{{w.sc}}">{{w.s}}</span><span class="r wh">{{w.p}}</span><span class="r {{w.c}}">{{w.d}}</span><span class="r {{w.c}}">{{w.pc}}</span></div>
+      </sc-for>
+    </div>
+    <div class="pn" style="flex:1">
+      <div class="ph"><span class="n">2</span>Account<span class="r">USD</span></div>
+      <div style="display:flex;flex-direction:column;gap:0;padding:6px 10px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;padding-bottom:6px;border-bottom:1px solid #1b1e23">
+          <span class="mut" style="font-size:10px;letter-spacing:.08em">EQUITY</span>
+          <span class="wh" style="font:600 20px 'IBM Plex Mono',monospace">10,029.56</span>
+        </div>
+        <div class="est" style="margin-top:6px"><span class="mut">Cash</span><span class="wh">6,770.44</span></div>
+        <div class="est"><span class="mut">Positions MV</span><span class="wh">3,259.12</span></div>
+        <div class="est"><span class="mut">Reserved (limit)</span><span class="am">224.97</span></div>
+        <div class="est"><span class="mut">Available</span><span class="wh">6,545.46</span></div>
+        <div class="est"><span class="mut">Unrealized</span><span class="up">+32.78</span></div>
+        <div class="est"><span class="mut">Fees paid</span><span class="dn">-3.23</span></div>
+        <div class="est" style="border-top:1px solid #1b1e23;margin-top:4px;padding-top:4px"><span class="am">TOTAL P&amp;L</span><span class="up">+29.56 &nbsp;+0.30%</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CENTER -->
+  <div class="col" style="flex:1">
+    <div class="pn" style="flex:1">
+      <div class="ph"><span class="n">3</span>BTC-USD · Chart<span class="r">CANDLES · 15M · SIM</span></div>
+      <div class="hdr">
+        <div class="stat"><span class="am cond" style="font-size:18px;font-weight:600;letter-spacing:.04em">BTC-USD</span><span class="mut" style="font-size:10px">BITCOIN / US DOLLAR · CRYPTO</span></div>
+        <div class="stat"><span class="wh" style="font:600 24px 'IBM Plex Mono',monospace;line-height:28px">90,005.00</span></div>
+        <div class="stat"><i>CHG</i><span class="up">+1,284.30 +1.45%</span></div>
+        <div class="stat"><i>BID</i><span class="wh">90,000.00</span></div>
+        <div class="stat"><i>ASK</i><span class="wh">90,010.00</span></div>
+        <div class="stat"><i>24H HIGH</i><span class="wh">90,640.20</span></div>
+        <div class="stat"><i>24H LOW</i><span class="wh">88,410.00</span></div>
+      </div>
+      <div class="tb" role="toolbar" aria-label="Chart controls">
+        <button>1m</button><button>5m</button><button class="on">15m</button><button>1H</button><button>4H</button><button>1D</button>
+        <span class="sep"></span>
+        <button class="on">Candles</button><button>Line</button><button>Area</button>
+        <span class="sep"></span>
+        <button>VOL</button><button>EMA 20</button><button>VWAP</button>
+        <span class="mut" style="margin-left:auto;font-size:10px">LIGHTWEIGHT-CHARTS · SIM CANDLES</span>
+      </div>
+      <div class="chart">
+        <div class="plot">
+          <sc-for list="{{grid}}" as="g" hint-placeholder-count="6"><div class="gl" style="{{g.line}}"></div></sc-for>
+          <sc-for list="{{candles}}" as="c" hint-placeholder-count="96">
+            <div style="{{c.wick}}"></div><div style="{{c.body}}"></div>
+          </sc-for>
+          <div style="{{lastLine}}"></div>
+        </div>
+        <div class="vol"><sc-for list="{{candles}}" as="c" hint-placeholder-count="96"><div style="{{c.vol}}"></div></sc-for></div>
+        <sc-for list="{{grid}}" as="g" hint-placeholder-count="6"><div class="ax" style="{{g.lab}}">{{g.txt}}</div></sc-for>
+        <div style="{{lastTag}}">90,005.00</div>
+        <sc-for list="{{ticks}}" as="k" hint-placeholder-count="6"><div class="tk" style="{{k.pos}}">{{k.t}}</div></sc-for>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="col" style="width:340px;flex:none">
+    <div class="pn" style="flex:none">
+      <div class="ph"><span class="n">4</span>Order Ticket<span class="r">QBX-1 · SIM</span></div>
+      <div class="tkt">
+        <div class="seg"><button class="buy">BUY</button><button>SELL</button></div>
+        <div class="seg"><button class="on">MARKET</button><button>LIMIT</button></div>
+        <div style="display:flex;gap:8px">
+          <label class="fld"><i>QUANTITY (BTC)</i><input value="0.001000"></label>
+          <label class="fld"><i>LIMIT PRICE</i><input value="—" disabled></label>
+        </div>
+        <div style="border-top:1px solid #1b1e23;padding-top:6px">
+          <div class="est"><span class="mut">Ref. ask</span><span class="wh">90,010.00</span></div>
+          <div class="est"><span class="mut">Est. fill (QBX-1)</span><span class="wh">90,055.01</span></div>
+          <div class="est"><span class="mut">Est. cost</span><span class="wh">90.05501000</span></div>
+          <div class="est"><span class="mut">Fee</span><span class="wh">0.09005501</span></div>
+          <div class="est"><span class="am">Est. total</span><span class="am">90.14506501</span></div>
+        </div>
+        <button class="go-btn">BUY 0.001 BTC-USD</button>
+        <div class="mut" style="font-size:10px;text-align:center;letter-spacing:.04em">IDEMPOTENT · LEDGER-BACKED · NO PARTIAL FILLS</div>
+      </div>
+    </div>
+    <div class="pn" style="flex:1">
+      <div class="ph"><span class="n">5</span>Depth<span class="r">INDICATIVE</span></div>
+      <div class="th" style="grid-template-columns:1fr 1fr 1fr"><span>Price</span><span class="r">Size</span><span class="r">Cum</span></div>
+      <sc-for list="{{asks}}" as="a" hint-placeholder-count="6"><div class="dpr"><i class="bar" style="{{a.bar}}"></i><span class="dn">{{a.p}}</span><span class="r">{{a.q}}</span><span class="r mut">{{a.cum}}</span></div></sc-for>
+      <div style="height:20px;display:flex;align-items:center;justify-content:space-between;padding:0 8px;background:#0d0f12;border-top:1px solid #1b1e23;border-bottom:1px solid #1b1e23"><span class="am">SPREAD 10.00</span><span class="mut">0.011%</span></div>
+      <sc-for list="{{bids}}" as="b" hint-placeholder-count="6"><div class="dpr"><i class="bar" style="{{b.bar}}"></i><span class="up">{{b.p}}</span><span class="r">{{b.q}}</span><span class="r mut">{{b.cum}}</span></div></sc-for>
+    </div>
+  </div>
+
+</div>
+
+<!-- BLOTTER -->
+<div class="bl" style="height:236px;flex:none">
+  <div class="col" style="flex:1">
+    <div class="pn" style="flex:none">
+      <div class="ph"><span class="n">6</span>Positions<span class="r">3 OPEN</span></div>
+      <div class="th p1"><span>Sym</span><span class="r">Qty</span><span class="r">Avg cost</span><span class="r">Last</span><span class="r">Mkt value</span><span class="r">Unreal. P&amp;L</span><span class="r">%</span><span></span></div>
+      <sc-for list="{{pos}}" as="p" hint-placeholder-count="3">
+        <div class="tr p1"><span class="am">{{p.s}}</span><span class="r">{{p.q}}</span><span class="r">{{p.a}}</span><span class="r wh">{{p.l}}</span><span class="r">{{p.v}}</span><span class="r {{p.c}}">{{p.pl}}</span><span class="r {{p.c}}">{{p.pc}}</span><span></span></div>
+      </sc-for>
+      <div class="tr p1" style="border-bottom:0"><span class="mut">TOTAL</span><span></span><span></span><span></span><span class="r wh">3,259.12</span><span class="r up">+32.78</span><span class="r up">+1.02%</span><span></span></div>
+    </div>
+    <div class="pn" style="flex:1">
+      <div class="ph"><span class="n">7</span>Open Orders<span class="r">1 RESTING · RESERVED 224.97</span></div>
+      <div class="th o1"><span>Order</span><span>Side</span><span>Type</span><span class="r">Qty</span><span class="r">Limit</span><span class="r">Reserved</span><span class="r">Status</span></div>
+      <div class="tr o1"><span class="mut">ord_7F3A9C</span><span class="up">BUY</span><span>LIMIT</span><span class="r">0.0025</span><span class="r wh">89,900.00</span><span class="r am">224.97475</span><span class="r am">RESTING</span></div>
+    </div>
+  </div>
+  <div class="pn" style="width:430px;flex:none">
+    <div class="ph"><span class="n">8</span>Recent Fills<span class="r">LEDGER-POSTED</span></div>
+    <div class="th f1"><span>Time</span><span>Side</span><span>Sym</span><span class="r">Qty</span><span class="r">Fill</span><span class="r">Fee</span></div>
+    <sc-for list="{{fills}}" as="f" hint-placeholder-count="3">
+      <div class="tr f1"><span class="mut">{{f.t}}</span><span class="up">BUY</span><span class="am">{{f.s}}</span><span class="r">{{f.q}}</span><span class="r wh">{{f.p}}</span><span class="r mut">{{f.fee}}</span></div>
+    </sc-for>
+  </div>
+  <div class="pn" style="width:300px;flex:none">
+    <div class="ph"><span class="n">9</span>Time &amp; Sales<span class="r">BTC-USD</span></div>
+    <div class="th t1"><span>Time</span><span class="r">Price</span><span class="r">Size</span></div>
+    <sc-for list="{{tns}}" as="x" hint-placeholder-count="8">
+      <div class="tr t1" style="height:17px"><span class="mut">{{x.t}}</span><span class="r {{x.c}}">{{x.p}}</span><span class="r">{{x.q}}</span></div>
+    </sc-for>
+  </div>
+</div>
+
+<div class="stat-b">
+  <span><i class="dot"></i>CONNECTED · SIM FEED</span>
+  <span>LEDGER BALANCED · RECONCILED 11:15:02</span>
+  <span>API p50 33 ms</span>
+  <span class="sp"></span>
+  <span>ALT+1..9 FOCUS PANEL</span>
+  <span>CTRL+K COMMAND</span>
+  <span>? SHORTCUTS</span>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const fmt = (n, d = 2) => n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+    let s = 11;
+    const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+    const N = 96, step = 7.4, bw = 5, plotH = 340, volH = 50;
+    const raw = []; let p = 1;
+    for (let i = 0; i < N; i++) {
+      const o = p; const ch = (rnd() - 0.46) * 0.011; const c = o * (1 + ch);
+      const h = Math.max(o, c) * (1 + rnd() * 0.0035); const l = Math.min(o, c) * (1 - rnd() * 0.0035);
+      raw.push({ o, h, l, c, v: 0.25 + rnd() + Math.abs(ch) * 70 }); p = c;
+    }
+    const k = 90005 / raw[N - 1].c;
+    const cs = raw.map((r) => ({ o: r.o * k, h: r.h * k, l: r.l * k, c: r.c * k, v: r.v }));
+    const max = Math.max(...cs.map((c) => c.h)) * 1.002, min = Math.min(...cs.map((c) => c.l)) * 0.998;
+    const y = (v) => (max - v) / (max - min) * plotH;
+    const vmax = Math.max(...cs.map((c) => c.v));
+    const candles = cs.map((c, i) => {
+      const up = c.c >= c.o, col = up ? '#19d27c' : '#ff5a5a';
+      const left = (i * step).toFixed(1);
+      const top = y(Math.max(c.o, c.c)), bh = Math.max(1, Math.abs(y(c.o) - y(c.c)));
+      return {
+        wick: `position:absolute;left:${(i * step + 2).toFixed(1)}px;top:${y(c.h).toFixed(1)}px;width:1px;height:${(y(c.l) - y(c.h)).toFixed(1)}px;background:${col}`,
+        body: `position:absolute;left:${left}px;top:${top.toFixed(1)}px;width:${bw}px;height:${bh.toFixed(1)}px;background:${col}`,
+        vol: `position:absolute;left:${left}px;bottom:0;width:${bw}px;height:${(c.v / vmax * volH).toFixed(1)}px;background:${col};opacity:.5`
+      };
+    });
+    const grid = [];
+    for (let i = 0; i <= 5; i++) {
+      const val = max - i * (max - min) / 5, top = i * plotH / 5;
+      grid.push({ line: `top:${top.toFixed(1)}px`, lab: `top:${(8 + top - 6).toFixed(1)}px`, txt: fmt(val) });
+    }
+    const ly = y(90005);
+    const lastLine = `position:absolute;left:0;width:714px;height:0;border-top:1px dashed #ffb000;top:${ly.toFixed(1)}px`;
+    const lastTag = `position:absolute;left:726px;top:${(8 + ly - 8).toFixed(1)}px;background:#ffb000;color:#000;font:600 10px 'IBM Plex Mono',monospace;line-height:16px;padding:0 4px`;
+    const labs = ['08:30', '10:30', '12:30', '14:30', '16:30', '18:30'];
+    const ticks = labs.map((t, i) => ({ t, pos: `left:${(8 + i * 140).toFixed(0)}px` }));
+
+    const wl = [
+      ['BTC-USD', 90005.00, 1284.30, 1.45], ['ETH-USD', 3148.20, 71.30, 2.32], ['SOL-USD', 182.44, -1.54, -0.84], ['XRP-USD', 2.1840, 0.0310, 1.44],
+      ['AAPL', 231.18, 1.62, 0.71], ['MSFT', 462.75, -2.10, -0.45], ['NVDA', 171.85, 3.92, 2.33], ['TSLA', 318.40, -6.20, -1.91],
+      ['AMZN', 214.66, 1.05, 0.49], ['GOOGL', 183.20, 0.88, 0.48], ['META', 598.30, 7.45, 1.26], ['JPM', 247.90, -0.70, -0.28],
+      ['SPY', 612.40, 2.35, 0.39], ['QQQ', 538.10, 3.60, 0.67], ['COIN', 301.55, 9.80, 3.36], ['DOGE-USD', 0.3912, -0.0040, -1.01]
+    ];
+    const sg = (n) => (n >= 0 ? '+' : '-');
+    const dp = (v) => (v < 10 ? 4 : 2);
+    const watch = wl.map((w, i) => ({
+      cls: i === 0 ? 'sel' : '', sc: i === 0 ? 'am' : 'wh', s: w[0], p: fmt(w[1], dp(w[1])),
+      d: sg(w[2]) + fmt(Math.abs(w[2]), dp(w[1])), pc: sg(w[3]) + fmt(Math.abs(w[3])) + '%', c: w[3] >= 0 ? 'up' : 'dn'
+    }));
+    const tape = wl.slice(0, 12).map((w) => ({ s: w[0], p: fmt(w[1], dp(w[1])), d: sg(w[3]) + fmt(Math.abs(w[3])) + '%', c: w[3] >= 0 ? 'up' : 'dn' }));
+
+    const mkLadder = (start, dir) => {
+      const rows = []; let cum = 0;
+      for (let i = 0; i < 6; i++) {
+        const q = 0.18 + rnd() * 1.6; cum += q;
+        rows.push({ price: start + dir * i * 5, q, cum });
+      }
+      const tot = cum;
+      return rows.map((r) => ({ p: fmt(r.price), q: fmt(r.q, 4), cum: fmt(r.cum, 4), bar: `width:${(r.cum / tot * 100).toFixed(0)}%;background:${dir > 0 ? '#ff5a5a' : '#19d27c'}` }));
+    };
+    const asks = mkLadder(90010, 1).reverse();
+    const bids = mkLadder(90000, -1);
+
+    const pos = [
+      { s: 'BTC-USD', q: '0.0025', a: '90,055.01', l: '90,005.00', v: '225.01', pl: '-0.13', pc: '-0.06%', c: 'dn' },
+      { s: 'ETH-USD', q: '0.8000', a: '3,120.00', l: '3,148.20', v: '2,518.56', pl: '+22.56', pc: '+0.90%', c: 'up' },
+      { s: 'NVDA', q: '3.0000', a: '168.40', l: '171.85', v: '515.55', pl: '+10.35', pc: '+2.05%', c: 'up' }
+    ];
+    const fills = [
+      { t: '09:42:11', s: 'ETH-USD', q: '0.8000', p: '3,120.00', fee: '2.49600000' },
+      { t: '09:58:03', s: 'NVDA', q: '3.0000', p: '168.40', fee: '0.50520000' },
+      { t: '10:20:47', s: 'BTC-USD', q: '0.0025', p: '90,055.01', fee: '0.22513752' }
+    ];
+    const tns = [];
+    let tp = 90005;
+    for (let i = 0; i < 11; i++) {
+      const d = Math.round((rnd() - 0.5) * 12) * 0.5; tp += d;
+      tns.push({ t: `11:16:${String(8 - Math.floor(i * 0.7)).padStart(2, '0')}`, p: fmt(tp), q: fmt(0.002 + rnd() * 0.3, 4), c: d >= 0 ? 'up' : 'dn' });
+    }
+    return { candles, grid, lastLine, lastTag, ticks, watch, tape, asks, bids, pos, fills, tns };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VANTAGE Portfolio</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#000}
+*{box-sizing:border-box}
+.root{width:1440px;height:900px;background:#000;color:#d8dde3;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:12px;line-height:16px;display:flex;flex-direction:column;overflow:hidden;font-variant-numeric:tabular-nums}
+.top{height:32px;flex:none;display:flex;align-items:center;gap:14px;padding:0 10px;background:#0b0c0e;border-bottom:1px solid #23272d}
+.logo{display:flex;align-items:center;gap:8px;color:#ffb000;font:600 15px 'IBM Plex Sans Condensed',sans-serif;letter-spacing:.22em}
+.mark{width:14px;height:14px;background:#ffb000;clip-path:polygon(0 0,100% 0,50% 100%)}
+.cmd{display:flex;align-items:center;gap:8px;height:22px;border:1px solid #ffb000;padding:0 8px;background:#000;width:320px}
+.cmd input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#ffb000;font:500 12px 'IBM Plex Mono',monospace}
+.go{background:#00d26a;color:#000;font-weight:600;font-size:10px;padding:0 5px;line-height:14px}
+.chip{border:1px solid #3a3f47;color:#aab2bd;font-size:10px;padding:0 6px;line-height:16px;letter-spacing:.08em}
+.chip.sim{border-color:#ffb000;color:#ffb000}
+.sp{flex:1}
+.mut{color:#8d95a0}
+.fk{height:26px;flex:none;display:flex;background:#050607;border-bottom:1px solid #23272d}
+.fk button{all:unset;cursor:pointer;display:flex;align-items:center;gap:6px;padding:0 12px;color:#ffb000;font:500 11px 'IBM Plex Sans Condensed',sans-serif;letter-spacing:.08em;border-right:1px solid #1b1e23}
+.fk button b{background:#ff7a00;color:#000;font:600 10px 'IBM Plex Mono',monospace;padding:0 4px;line-height:14px}
+.fk button.on{background:#1a1300;box-shadow:inset 0 -2px 0 #ffb000}
+.tape{height:22px;flex:none;display:flex;align-items:center;gap:22px;padding:0 10px;border-bottom:1px solid #23272d;overflow:hidden;white-space:nowrap}
+.tape span{display:inline-flex;gap:6px}
+.stack{flex:1;min-height:0;display:flex;flex-direction:column;gap:2px;background:#16181c;padding:2px 0 0}
+.row{display:flex;gap:2px;min-height:0}
+.pn{background:#040506;display:flex;flex-direction:column;min-height:0;min-width:0}
+.ph{height:22px;flex:none;display:flex;align-items:center;gap:8px;padding:0 8px;background:#0d0f12;border-bottom:1px solid #23272d;color:#ffb000;font:600 11px 'IBM Plex Sans Condensed',sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.ph .n{background:#ffb000;color:#000;padding:0 4px;line-height:14px}
+.ph .r{margin-left:auto;color:#8d95a0;font-weight:500;letter-spacing:.04em}
+.th{display:grid;height:18px;align-items:center;padding:0 8px;color:#8d95a0;font-size:10px;letter-spacing:.06em;border-bottom:1px solid #1b1e23;text-transform:uppercase}
+.tr{display:grid;height:22px;align-items:center;padding:0 8px;border-bottom:1px solid #101215}
+.r{text-align:right}
+.up{color:#19d27c}.dn{color:#ff5a5a}.am{color:#ffb000}.wh{color:#f3f5f7}
+.est{display:flex;justify-content:space-between;line-height:20px;border-bottom:1px solid #101215}
+.big{font:600 30px 'IBM Plex Mono',monospace;line-height:32px;color:#f3f5f7}
+.tb{height:26px;flex:none;display:flex;align-items:center;gap:2px;padding:0 8px;border-bottom:1px solid #1b1e23}
+.tb button{all:unset;cursor:pointer;padding:0 8px;line-height:20px;color:#aab2bd;font:500 11px 'IBM Plex Mono',monospace}
+.tb button.on{background:#ffb000;color:#000;font-weight:600}
+.eq{position:relative;flex:1;min-height:0;overflow:hidden}
+.stat-b{height:22px;flex:none;display:flex;align-items:center;gap:18px;padding:0 10px;background:#0b0c0e;border-top:1px solid #23272d;font-size:10px;color:#8d95a0;letter-spacing:.06em}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#19d27c;margin-right:6px}
+.al{grid-template-columns:90px 1fr 80px 70px}
+.lt{grid-template-columns:96px 84px 92px 82px 108px 120px 110px 100px 1fr}
+.pc{grid-template-columns:84px 1fr 80px}
+</style>
+</helmet>
+<div class="root">
+
+<div class="top">
+  <div class="logo"><span class="mark"></span>VANTAGE</div>
+  <div class="cmd"><span class="mut" aria-hidden="true">&gt;</span><input aria-label="Command line" value="PORTFOLIO"><span class="go">GO</span></div>
+  <div class="sp"></div>
+  <span class="chip sim">SIM FEED</span>
+  <span class="mut">02 DEC 2026 &nbsp;11:16:08 IST</span>
+  <span class="chip">AB · ACCT 0001</span>
+</div>
+
+<div class="fk" role="toolbar" aria-label="Function keys">
+  <button><b>F1</b>HELP</button><button><b>F2</b>MARKETS</button><button><b>F3</b>CHART</button><button><b>F4</b>ORDERS</button>
+  <button class="on"><b>F5</b>PORTFOLIO</button><button><b>F6</b>LEDGER</button><button><b>F7</b>ALERTS</button><button><b>F8</b>NEWS</button><button><b>F9</b>SETTINGS</button>
+</div>
+
+<div class="tape" aria-label="Account strip">
+  <span><span class="am">EQUITY</span><span class="wh">10,029.56</span></span>
+  <span><span class="am">CASH</span><span class="wh">6,770.44</span></span>
+  <span><span class="am">UNREAL</span><span class="up">+32.78</span></span>
+  <span><span class="am">FEES</span><span class="dn">-3.23</span></span>
+  <span><span class="am">TOTAL P&amp;L</span><span class="up">+29.56 +0.30%</span></span>
+</div>
+
+<div class="stack">
+
+  <div class="row" style="height:344px;flex:none">
+    <div class="pn" style="flex:1">
+      <div class="ph"><span class="n">1</span>Equity Curve<span class="r">USD · SIM · SINCE 02 SEP</span></div>
+      <div class="tb"><button>1W</button><button>1M</button><button class="on">3M</button><button>ALL</button><span class="mut" style="margin-left:auto;font-size:10px">START 10,000.00 &nbsp;·&nbsp; NOW 10,029.56</span></div>
+      <div style="display:flex;align-items:flex-end;gap:28px;padding:10px 14px 0">
+        <div><div class="mut" style="font-size:10px;letter-spacing:.08em">EQUITY</div><div class="big">10,029.56</div></div>
+        <div><div class="mut" style="font-size:10px;letter-spacing:.08em">TOTAL P&amp;L</div><div class="up" style="font:600 18px 'IBM Plex Mono',monospace">+29.56 &nbsp;+0.30%</div></div>
+      </div>
+      <div class="eq">
+        <div style="position:absolute;left:14px;bottom:18px;width:776px;height:130px">
+          <sc-for list="{{bars}}" as="b" hint-placeholder-count="120"><div style="{{b}}"></div></sc-for>
+        </div>
+        <div style="position:absolute;left:14px;bottom:2px;width:776px;display:flex;justify-content:space-between;color:#6f7782;font-size:10px"><span>SEP</span><span>OCT</span><span>NOV</span><span>DEC</span></div>
+      </div>
+    </div>
+
+    <div class="pn" style="width:340px;flex:none">
+      <div class="ph"><span class="n">2</span>Allocation<span class="r">% OF EQUITY</span></div>
+      <div style="display:flex;height:14px;margin:12px 12px 10px;gap:1px">
+        <div style="width:67.5%;background:#3a4452"></div><div style="width:2.2%;background:#ffb000"></div><div style="width:25.1%;background:#19d27c"></div><div style="width:5.1%;background:#3aa0ff"></div>
+      </div>
+      <div class="th al"><span>Asset</span><span></span><span class="r">Value</span><span class="r">Wt</span></div>
+      <sc-for list="{{alloc}}" as="a" hint-placeholder-count="4">
+        <div class="tr al"><span class="{{a.c}}">{{a.s}}</span><span style="height:6px;{{a.bar}}"></span><span class="r wh">{{a.v}}</span><span class="r">{{a.w}}</span></div>
+      </sc-for>
+      <div class="tr al" style="border-bottom:0;margin-top:4px"><span class="mut">TOTAL</span><span></span><span class="r wh">10,029.56</span><span class="r">100%</span></div>
+    </div>
+
+    <div class="pn" style="width:300px;flex:none">
+      <div class="ph"><span class="n">3</span>Performance<span class="r">LIFETIME</span></div>
+      <div style="padding:6px 12px">
+        <div class="est"><span class="mut">Total return</span><span class="up">+0.30%</span></div>
+        <div class="est"><span class="mut">Realized P&amp;L</span><span class="wh">0.00</span></div>
+        <div class="est"><span class="mut">Unrealized P&amp;L</span><span class="up">+32.78</span></div>
+        <div class="est"><span class="mut">Fees paid</span><span class="dn">-3.23</span></div>
+        <div class="est"><span class="mut">Fills</span><span class="wh">3</span></div>
+        <div class="est"><span class="mut">Best position</span><span class="up">NVDA +2.05%</span></div>
+        <div class="est"><span class="mut">Worst position</span><span class="dn">BTC-USD -0.06%</span></div>
+        <div class="est"><span class="mut">Cash weight</span><span class="wh">67.5%</span></div>
+        <div class="est"><span class="mut">Reserved</span><span class="am">224.97</span></div>
+        <div class="est" style="border-bottom:0"><span class="mut">Start balance</span><span class="wh">10,000.00</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row" style="flex:1">
+    <div class="pn" style="flex:1">
+      <div class="ph"><span class="n">4</span>Open Lots<span class="r">COST_REMAINING PER LOT · FIFO</span></div>
+      <div class="th lt"><span>Lot</span><span>Sym</span><span>Opened</span><span class="r">Qty</span><span class="r">Unit cost</span><span class="r">Cost remaining</span><span class="r">Mkt value</span><span class="r">Unreal. P&amp;L</span><span class="r">%</span></div>
+      <sc-for list="{{lots}}" as="l" hint-placeholder-count="3">
+        <div class="tr lt"><span class="mut">{{l.id}}</span><span class="am">{{l.s}}</span><span class="mut">{{l.t}}</span><span class="r">{{l.q}}</span><span class="r">{{l.u}}</span><span class="r">{{l.cr}}</span><span class="r wh">{{l.v}}</span><span class="r {{l.c}}">{{l.pl}}</span><span class="r {{l.c}}">{{l.pc}}</span></div>
+      </sc-for>
+      <div class="tr lt" style="border-bottom:0"><span class="mut">TOTAL</span><span></span><span></span><span></span><span></span><span class="r">3,226.33752500</span><span class="r wh">3,259.12</span><span class="r up">+32.78</span><span class="r up">+1.02%</span></div>
+      <div style="margin:auto 12px 10px;border:1px solid #23272d;padding:8px 10px;color:#8d95a0;font-size:11px;line-height:16px">Every number on this screen is computed from the append-only ledger. Cost is carried per lot, rounded 8 dp HALF_EVEN, and reconciled on every fill.</div>
+    </div>
+    <div class="pn" style="width:440px;flex:none">
+      <div class="ph"><span class="n">5</span>P&amp;L Contribution<span class="r">USD</span></div>
+      <sc-for list="{{contrib}}" as="c" hint-placeholder-count="4">
+        <div class="tr pc" style="height:34px"><span class="{{c.sc}}">{{c.s}}</span><span style="position:relative;height:14px"><i style="{{c.bar}}"></i></span><span class="r {{c.c}}">{{c.v}}</span></div>
+      </sc-for>
+      <div class="tr pc" style="height:34px;border-bottom:0;margin-top:6px"><span class="am">NET</span><span></span><span class="r up">+29.56</span></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="stat-b">
+  <span><i class="dot"></i>CONNECTED · SIM FEED</span>
+  <span>LEDGER BALANCED · RECONCILED 11:15:02</span>
+  <span class="sp"></span>
+  <span>CTRL+K COMMAND</span><span>? SHORTCUTS</span>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    let s = 5;
+    const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+    const N = 120, w = 6.4;
+    const vals = []; let v = 10000;
+    for (let i = 0; i < N; i++) { v += (rnd() - 0.46) * 9 + (i > 70 ? 0.28 : 0.02); vals.push(v); }
+    const k = 10029.56 - vals[N - 1]; const eq = vals.map((x) => x + k);
+    const mn = Math.min(...eq) - 4, mx = Math.max(...eq) + 4;
+    const bars = eq.map((x, i) => `position:absolute;bottom:0;left:${(i * w).toFixed(1)}px;width:5px;height:${(((x - mn) / (mx - mn)) * 128 + 2).toFixed(1)}px;background:rgba(255,176,0,.22);border-top:2px solid #ffb000`);
+    const alloc = [
+      { s: 'USD cash', c: 'wh', v: '6,770.44', w: '67.5%', bar: 'background:#3a4452;width:67%' },
+      { s: 'ETH-USD', c: 'wh', v: '2,518.56', w: '25.1%', bar: 'background:#19d27c;width:25%' },
+      { s: 'NVDA', c: 'wh', v: '515.55', w: '5.1%', bar: 'background:#3aa0ff;width:5%' },
+      { s: 'BTC-USD', c: 'wh', v: '225.01', w: '2.2%', bar: 'background:#ffb000;width:2%' }
+    ];
+    const lots = [
+      { id: 'lot_01A7', s: 'ETH-USD', t: '09:42:11', q: '0.8000', u: '3,120.00', cr: '2,496.00000000', v: '2,518.56', pl: '+22.56', pc: '+0.90%', c: 'up' },
+      { id: 'lot_01A8', s: 'NVDA', t: '09:58:03', q: '3.0000', u: '168.40', cr: '505.20000000', v: '515.55', pl: '+10.35', pc: '+2.05%', c: 'up' },
+      { id: 'lot_01A9', s: 'BTC-USD', t: '10:20:47', q: '0.0025', u: '90,055.01', cr: '225.13752500', v: '225.01', pl: '-0.13', pc: '-0.06%', c: 'dn' }
+    ];
+    const scale = 6;
+    const mk = (val) => val >= 0 ? `position:absolute;left:50%;top:0;height:14px;width:${(val * scale).toFixed(1)}px;background:#19d27c` : `position:absolute;right:50%;top:0;height:14px;width:${(-val * scale).toFixed(1)}px;background:#ff5a5a`;
+    const contrib = [
+      { s: 'ETH-USD', sc: 'wh', v: '+22.56', c: 'up', bar: mk(22.56) },
+      { s: 'NVDA', sc: 'wh', v: '+10.35', c: 'up', bar: mk(10.35) },
+      { s: 'BTC-USD', sc: 'wh', v: '-0.13', c: 'dn', bar: mk(-0.13) },
+      { s: 'FEES', sc: 'mut', v: '-3.23', c: 'dn', bar: mk(-3.23) }
+    ];
+    return { bars, alloc, lots, contrib };
+  }
+}
+</script>
+</body>
+</html>

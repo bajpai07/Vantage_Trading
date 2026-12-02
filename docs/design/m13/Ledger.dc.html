@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VANTAGE Ledger</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#000}
+*{box-sizing:border-box}
+.root{width:1440px;height:900px;background:#000;color:#d8dde3;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:12px;line-height:16px;display:flex;flex-direction:column;overflow:hidden;font-variant-numeric:tabular-nums}
+.top{height:32px;flex:none;display:flex;align-items:center;gap:14px;padding:0 10px;background:#0b0c0e;border-bottom:1px solid #23272d}
+.logo{display:flex;align-items:center;gap:8px;color:#ffb000;font:600 15px 'IBM Plex Sans Condensed',sans-serif;letter-spacing:.22em}
+.mark{width:14px;height:14px;background:#ffb000;clip-path:polygon(0 0,100% 0,50% 100%)}
+.cmd{display:flex;align-items:center;gap:8px;height:22px;border:1px solid #ffb000;padding:0 8px;background:#000;width:320px}
+.cmd input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#ffb000;font:500 12px 'IBM Plex Mono',monospace}
+.go{background:#00d26a;color:#000;font-weight:600;font-size:10px;padding:0 5px;line-height:14px}
+.chip{border:1px solid #3a3f47;color:#aab2bd;font-size:10px;padding:0 6px;line-height:16px;letter-spacing:.08em}
+.chip.sim{border-color:#ffb000;color:#ffb000}
+.sp{flex:1}
+.mut{color:#8d95a0}
+.fk{height:26px;flex:none;display:flex;background:#050607;border-bottom:1px solid #23272d}
+.fk button{all:unset;cursor:pointer;display:flex;align-items:center;gap:6px;padding:0 12px;color:#ffb000;font:500 11px 'IBM Plex Sans Condensed',sans-serif;letter-spacing:.08em;border-right:1px solid #1b1e23}
+.fk button b{background:#ff7a00;color:#000;font:600 10px 'IBM Plex Mono',monospace;padding:0 4px;line-height:14px}
+.fk button.on{background:#1a1300;box-shadow:inset 0 -2px 0 #ffb000}
+.main{flex:1;min-height:0;display:flex;gap:2px;background:#16181c;padding:2px 0 0}
+.pn{background:#040506;display:flex;flex-direction:column;min-height:0;min-width:0}
+.ph{height:22px;flex:none;display:flex;align-items:center;gap:8px;padding:0 8px;background:#0d0f12;border-bottom:1px solid #23272d;color:#ffb000;font:600 11px 'IBM Plex Sans Condensed',sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.ph .n{background:#ffb000;color:#000;padding:0 4px;line-height:14px}
+.ph .r{margin-left:auto;color:#8d95a0;font-weight:500;letter-spacing:.04em}
+.th{display:grid;height:18px;align-items:center;padding:0 8px;color:#8d95a0;font-size:10px;letter-spacing:.06em;border-bottom:1px solid #1b1e23;text-transform:uppercase}
+.tr{display:grid;height:21px;align-items:center;padding:0 8px;border-bottom:1px solid #101215}
+.tr.head{background:#0b0d10;height:23px;border-top:1px solid #23272d}
+.r{text-align:right}
+.up{color:#19d27c}.dn{color:#ff5a5a}.am{color:#ffb000}.wh{color:#f3f5f7}
+.jr{grid-template-columns:98px 78px 1fr 150px 150px}
+.est{display:flex;justify-content:space-between;line-height:20px;border-bottom:1px solid #101215}
+.tb{height:26px;flex:none;display:flex;align-items:center;gap:2px;padding:0 8px;border-bottom:1px solid #1b1e23}
+.tb button{all:unset;cursor:pointer;padding:0 8px;line-height:20px;color:#aab2bd;font:500 11px 'IBM Plex Mono',monospace}
+.tb button.on{background:#ffb000;color:#000;font-weight:600}
+.tb .sep{width:1px;height:14px;background:#2a2e35;margin:0 6px}
+.inv{grid-template-columns:34px 1fr 52px}
+.pass{color:#000;background:#19d27c;font-weight:600;font-size:10px;text-align:center;line-height:14px}
+.stat-b{height:22px;flex:none;display:flex;align-items:center;gap:18px;padding:0 10px;background:#0b0c0e;border-top:1px solid #23272d;font-size:10px;color:#8d95a0;letter-spacing:.06em}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#19d27c;margin-right:6px}
+</style>
+</helmet>
+<div class="root">
+
+<div class="top">
+  <div class="logo"><span class="mark"></span>VANTAGE</div>
+  <div class="cmd"><span class="mut" aria-hidden="true">&gt;</span><input aria-label="Command line" value="LEDGER"><span class="go">GO</span></div>
+  <div class="sp"></div>
+  <span class="chip sim">SIM FEED</span>
+  <span class="mut">02 DEC 2026 &nbsp;11:16:08 IST</span>
+  <span class="chip">AB · ACCT 0001</span>
+</div>
+
+<div class="fk" role="toolbar" aria-label="Function keys">
+  <button><b>F1</b>HELP</button><button><b>F2</b>MARKETS</button><button><b>F3</b>CHART</button><button><b>F4</b>ORDERS</button>
+  <button><b>F5</b>PORTFOLIO</button><button class="on"><b>F6</b>LEDGER</button><button><b>F7</b>ALERTS</button><button><b>F8</b>NEWS</button><button><b>F9</b>SETTINGS</button>
+</div>
+
+<div class="main">
+
+  <div class="pn" style="flex:1">
+    <div class="ph"><span class="n">1</span>Journal<span class="r">APPEND-ONLY · DOUBLE-ENTRY</span></div>
+    <div class="tb"><button class="on">ALL</button><button>FILLS</button><button>FEES</button><button>RESERVATIONS</button><button>GRANTS</button><span class="sep"></span><span class="mut" style="font-size:10px">5 ENTRIES · 13 LINES · ALL BALANCED</span></div>
+    <div class="th jr"><span>Entry</span><span>Time</span><span>Account / memo</span><span class="r">Debit</span><span class="r">Credit</span></div>
+    <sc-for list="{{journal}}" as="j" hint-placeholder-count="19">
+      <div class="{{j.cls}} jr tr"><span class="{{j.ec}}">{{j.id}}</span><span class="mut">{{j.t}}</span><span class="{{j.mc}}">{{j.acct}}</span><span class="r wh">{{j.dr}}</span><span class="r wh">{{j.cr}}</span></div>
+    </sc-for>
+  </div>
+
+  <div style="width:420px;flex:none;display:flex;flex-direction:column;gap:2px;min-height:0">
+    <div class="pn" style="flex:none">
+      <div class="ph"><span class="n">2</span>Reconciliation<span class="r">LAST RUN 11:15:02</span></div>
+      <div style="display:flex;align-items:center;gap:12px;padding:10px 12px;border-bottom:1px solid #1b1e23">
+        <span class="pass" style="font-size:13px;line-height:26px;padding:0 12px">BALANCED</span>
+        <span class="mut" style="font-size:11px">Debits equal credits for every entry, and cash plus lots reproduce the account balance.</span>
+      </div>
+      <div class="th inv"><span>ID</span><span>Check</span><span class="r">Status</span></div>
+      <sc-for list="{{inv}}" as="i" hint-placeholder-count="8">
+        <div class="tr inv"><span class="am">{{i.id}}</span><span>{{i.t}}</span><span class="pass">PASS</span></div>
+      </sc-for>
+    </div>
+    <div class="pn" style="flex:1">
+      <div class="ph"><span class="n">3</span>Balances<span class="r">FROM LEDGER · USD</span></div>
+      <div style="padding:6px 12px">
+        <div class="est"><span class="mut">cash:USD</span><span class="wh">6,770.43613748</span></div>
+        <div class="est"><span class="mut">positions:ETH-USD</span><span class="wh">2,496.00000000</span></div>
+        <div class="est"><span class="mut">positions:NVDA</span><span class="wh">505.20000000</span></div>
+        <div class="est"><span class="mut">positions:BTC-USD</span><span class="wh">225.13752500</span></div>
+        <div class="est"><span class="mut">expense:fees</span><span class="wh">3.22633752</span></div>
+        <div class="est" style="border-bottom:0"><span class="am">equity:sim-grant</span><span class="am">10,000.00000000</span></div>
+      </div>
+      <div style="margin:auto 12px 10px;border:1px solid #23272d;padding:8px 10px;color:#8d95a0;font-size:11px;line-height:16px">Rows are never updated or deleted. A correction is a new entry that reverses the old one.</div>
+    </div>
+  </div>
+
+</div>
+
+<div class="stat-b">
+  <span><i class="dot"></i>CONNECTED · SIM FEED</span>
+  <span>LEDGER BALANCED · RECONCILED 11:15:02</span>
+  <span class="sp"></span>
+  <span>CTRL+K COMMAND</span><span>? SHORTCUTS</span>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const E = (id, t, memo, lines) => {
+      const out = [{ cls: 'head', id, t, acct: memo, dr: '', cr: '', ec: 'am', mc: 'wh' }];
+      lines.forEach((l) => out.push({ cls: '', id: '', t: '', acct: '   ' + l[0], dr: l[1], cr: l[2], ec: 'mut', mc: 'mut' }));
+      return out;
+    };
+    const journal = [].concat(
+      E('ent_0001', '08:00:00', 'GRANT · simulated starting balance', [['cash:USD', '10,000.00000000', ''], ['equity:sim-grant', '', '10,000.00000000']]),
+      E('ent_0002', '09:42:11', 'FILL BUY ETH-USD 0.8000 @ 3,120.00', [['positions:ETH-USD', '2,496.00000000', ''], ['expense:fees', '2.49600000', ''], ['cash:USD', '', '2,498.49600000']]),
+      E('ent_0003', '09:58:03', 'FILL BUY NVDA 3.0000 @ 168.40', [['positions:NVDA', '505.20000000', ''], ['expense:fees', '0.50520000', ''], ['cash:USD', '', '505.70520000']]),
+      E('ent_0004', '10:20:47', 'FILL BUY BTC-USD 0.0025 @ 90,055.01', [['positions:BTC-USD', '225.13752500', ''], ['expense:fees', '0.22513752', ''], ['cash:USD', '', '225.36266252']]),
+      E('ent_0005', '10:31:09', 'RESERVE ord_7F3A9C · limit BUY 0.0025 @ 89,900.00', [['cash:reserved', '224.97475000', ''], ['cash:USD', '', '224.97475000']])
+    );
+    const inv = [
+      { id: 'I1', t: 'Every entry balances' },
+      { id: 'I2', t: 'Ledger rows are append-only' },
+      { id: 'I3', t: 'Cash equals sum of cash lines' },
+      { id: 'I4', t: 'Position qty equals sum of lots' },
+      { id: 'I5', t: 'Reservations match open orders' },
+      { id: 'I6', t: 'No negative cash or quantity' },
+      { id: 'I7', t: 'Idempotency keys are unique' },
+      { id: 'I10', t: 'Fills match order intent' }
+    ];
+    return { journal, inv };
+  }
+}
+</script>
+</body>
+</html>
