@@ -229,8 +229,9 @@ Inter (@fontsource-variable/inter) and JetBrains Mono (@fontsource-variable/jetb
 
 - Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter) Inter-Italic[opsz,wght].ttf: Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)
 - Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono) JetBrainsMono-Italic[wght].ttf: Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
+- IBM Plex Mono and IBM Plex Sans Condensed: Copyright © 2017 IBM Corp. with Reserved Font Name "Plex"
 
-These fonts are licensed under the SIL Open Font License, Version 1.1 (https://openfontlicense.org/ (SIL Open Font License, Version 1.1, 26 February 2007)). They are self-hosted through the @fontsource-variable packages.
+These fonts are licensed under the SIL Open Font License, Version 1.1 (https://openfontlicense.org/ (SIL Open Font License, Version 1.1, 26 February 2007)). All are self-hosted: Inter and JetBrains Mono through the @fontsource-variable packages, IBM Plex through next/font (downloaded when the app is built).
 
 ## Browser data (CC BY 4.0)
 
@@ -240,7 +241,7 @@ Browser support data in caniuse-lite is from caniuse.com and is licensed under t
 
 Next.js lists an optional image-optimisation binary (@img/sharp-*, with libvips, Apache-2.0 AND LGPL-3.0-or-later). VANTAGE never uses next/image and the binary is not part of the container images (see docs/DOCKER.md); it is an optional development-time binary only.
 
-## Production dependencies (143 package versions; name, version, SPDX licence)
+## Production dependencies (166 package versions; name, version, SPDX licence)
 
 | Package | Version | Licence |
 | --- | --- | --- |
@@ -263,16 +264,22 @@ Next.js lists an optional image-optimisation binary (@img/sharp-*, with libvips,
 | @tokenizer/inflate | 0.6.0 | MIT |
 | @tokenizer/token | 0.3.0 | MIT |
 | @types/node | 22.19.0 | MIT |
+| @types/pg | 8.23.1 | MIT |
 | accepts | 2.0.0 | MIT |
+| ansi-regex | 6.6.0 | MIT |
+| ansi-styles | 6.2.3 | MIT |
 | append-field | 1.0.0 | MIT |
+| balanced-match | 4.0.4 | MIT |
 | baseline-browser-mapping | 2.11.37 | Apache-2.0 |
 | body-parser | 2.4.0 | MIT |
+| brace-expansion | 5.0.12 | MIT |
 | busboy | 1.6.0 | MIT |
 | bytes | 3.1.2 | MIT |
 | call-bind-apply-helpers | 1.0.2 | MIT |
 | call-bound | 1.0.4 | MIT |
 | caniuse-lite | 1.0.30001826 | CC-BY-4.0 |
 | client-only | 0.0.1 | MIT |
+| cliui | 9.0.1 | ISC |
 | content-disposition | 2.0.1 | MIT |
 | content-type | 2.1.0 | MIT |
 | cookie | 0.7.2 | MIT |
@@ -284,10 +291,12 @@ Next.js lists an optional image-optimisation binary (@img/sharp-*, with libvips,
 | detect-libc | 2.1.2 | Apache-2.0 |
 | dunder-proto | 1.0.1 | MIT |
 | ee-first | 1.1.1 | MIT |
+| emoji-regex | 10.6.0 | MIT |
 | encodeurl | 2.0.1 | MIT |
 | es-define-property | 1.0.1 | MIT |
 | es-errors | 1.3.0 | MIT |
 | es-object-atoms | 1.1.2 | MIT |
+| escalade | 3.2.0 | MIT |
 | escape-html | 1.0.3 | MIT |
 | etag | 1.8.1 | MIT |
 | express | 5.3.0 | MIT |
@@ -298,8 +307,11 @@ Next.js lists an optional image-optimisation binary (@img/sharp-*, with libvips,
 | forwarded | 0.2.0 | MIT |
 | fresh | 2.0.0 | MIT |
 | function-bind | 1.1.2 | MIT |
+| get-caller-file | 2.0.5 | ISC |
+| get-east-asian-width | 1.7.0 | MIT |
 | get-intrinsic | 1.3.0 | MIT |
 | get-proto | 1.0.1 | MIT |
+| glob | 13.0.7 | BlueOak-1.0.0 |
 | gopd | 1.2.0 | MIT |
 | has-symbols | 1.1.0 | MIT |
 | hasown | 2.0.4 | MIT |
@@ -310,8 +322,10 @@ Next.js lists an optional image-optimisation binary (@img/sharp-*, with libvips,
 | ipaddr.js | 1.9.1 | MIT |
 | is-promise | 4.0.0 | MIT |
 | iterare | 1.2.1 | ISC |
+| jiti | 2.7.0 | MIT |
 | lightweight-charts | 5.2.1 | Apache-2.0 |
 | load-esm | 1.0.3 | MIT |
+| lru-cache | 11.5.3 | BlueOak-1.0.0 |
 | math-intrinsics | 1.1.0 | MIT |
 | media-typer | 0.3.0 | MIT |
 | media-typer | 1.1.1 | MIT |
@@ -320,16 +334,20 @@ Next.js lists an optional image-optimisation binary (@img/sharp-*, with libvips,
 | mime-db | 1.54.0 | MIT |
 | mime-types | 2.1.35 | MIT |
 | mime-types | 3.0.2 | MIT |
+| minimatch | 10.2.6 | BlueOak-1.0.0 |
+| minipass | 7.1.3 | BlueOak-1.0.0 |
 | ms | 2.1.3 | MIT |
 | multer | 2.5.0 | MIT |
 | nanoid | 3.3.20 | MIT |
 | negotiator | 1.1.0 | MIT |
 | next | 16.4.5 | MIT |
+| node-pg-migrate | 9.0.0 | MIT |
 | object-assign | 4.1.1 | MIT |
 | object-inspect | 1.13.4 | MIT |
 | on-finished | 2.4.2 | MIT |
 | once | 1.4.0 | ISC |
 | parseurl | 1.3.3 | MIT |
+| path-scurry | 2.0.2 | BlueOak-1.0.0 |
 | path-to-regexp | 8.4.2 | MIT |
 | pg | 8.23.1 | MIT |
 | pg-cloudflare | 1.4.1 | MIT |
@@ -371,6 +389,8 @@ Next.js lists an optional image-optimisation binary (@img/sharp-*, with libvips,
 | split2 | 4.2.0 | ISC |
 | statuses | 2.0.2 | MIT |
 | streamsearch | 1.1.0 | MIT |
+| string-width | 7.2.0 | MIT |
+| strip-ansi | 7.2.0 | MIT |
 | strtok3 | 10.7.0 | MIT |
 | styled-jsx | 5.1.6 | MIT |
 | toidentifier | 1.0.1 | MIT |
@@ -384,6 +404,10 @@ Next.js lists an optional image-optimisation binary (@img/sharp-*, with libvips,
 | unpipe | 1.0.0 | MIT |
 | uuid | 14.0.3 | MIT |
 | vary | 1.1.2 | MIT |
+| wrap-ansi | 9.0.2 | MIT |
 | wrappy | 1.0.2 | ISC |
 | xtend | 4.0.2 | MIT |
+| y18n | 5.0.8 | ISC |
+| yargs | 18.0.0 | MIT |
+| yargs-parser | 22.0.0 | ISC |
 | zod | 4.6.7 | MIT |

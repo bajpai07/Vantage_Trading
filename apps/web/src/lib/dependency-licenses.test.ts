@@ -37,5 +37,6 @@ describe('production dependency licences', () => {
   it('the font notices are the verbatim copyright lines', () => {
     expect(FONT_NOTICES.join('\n')).toContain('The Inter Project Authors');
     expect(FONT_NOTICES.join('\n')).toContain('The JetBrains Mono Project Authors');
+    expect(FONT_NOTICES.join('\n')).toContain('IBM Corp. with Reserved Font Name "Plex"');
   });
 });

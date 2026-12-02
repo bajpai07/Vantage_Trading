@@ -28,6 +28,17 @@ export function Footer({
           This is a demo: prices are simulated and nothing here is real.
         </span>
       ) : null}{' '}
+      {children === undefined ? null : (
+        <>
+          <Link
+            href="/activity"
+            data-testid="activity-link"
+            className="underline underline-offset-2"
+          >
+            Activity
+          </Link>{' '}
+        </>
+      )}
       <Link href="/about" data-testid="about-link" className="underline underline-offset-2">
         About
       </Link>{' '}

@@ -4,13 +4,11 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
-/** The function-key bar (desktop and tablet). Only keys with something behind them are listed (D-125). */
+/** The function-key bar (desktop and tablet). Only keys with something behind them are listed (D-127). */
 export const FKEYS = [
   { key: 'F3', href: '/instruments/AAPL', label: 'Chart', match: '/instruments' },
   { key: 'F4', href: '/orders', label: 'Orders', match: '/orders' },
   { key: 'F5', href: '/portfolio', label: 'Portfolio', match: '/portfolio' },
-  { key: 'F7', href: '/activity', label: 'Activity', match: '/activity' },
-  { key: 'F8', href: '/about', label: 'About', match: '/about' },
 ] as const;
 
 const MORE = [

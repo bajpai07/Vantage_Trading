@@ -52,6 +52,9 @@ const inter = firstLine(find('@fontsource-variable+inter@', '@fontsource-variabl
 const mono = firstLine(
   find('@fontsource-variable+jetbrains-mono@', '@fontsource-variable/jetbrains-mono/LICENSE'),
 );
+// IBM Plex comes through next/font (downloaded at build time, served by us), so it has no package to read it from (D-125).
+const plex =
+  'IBM Plex Mono and IBM Plex Sans Condensed: Copyright © 2017 IBM Corp. with Reserved Font Name "Plex"';
 const OFL_URL =
   'https://openfontlicense.org/ (SIL Open Font License, Version 1.1, 26 February 2007)';
 const CCBY =
@@ -71,8 +74,9 @@ ${marker}
 
 - ${inter}
 - ${mono}
+- ${plex}
 
-These fonts are licensed under the SIL Open Font License, Version 1.1 (${OFL_URL}). They are self-hosted through the @fontsource-variable packages.
+These fonts are licensed under the SIL Open Font License, Version 1.1 (${OFL_URL}). All are self-hosted: Inter and JetBrains Mono through the @fontsource-variable packages, IBM Plex through next/font (downloaded when the app is built).
 
 ## Browser data (CC BY 4.0)
 
@@ -96,7 +100,7 @@ export interface DependencyLicense {
   readonly version: string;
   readonly license: string;
 }
-export const FONT_NOTICES: readonly string[] = ${JSON.stringify([inter, mono])};
+export const FONT_NOTICES: readonly string[] = ${JSON.stringify([inter, mono, plex])};
 export const OFL_REFERENCE = ${JSON.stringify(OFL_URL)};
 export const CCBY_NOTICE = ${JSON.stringify(CCBY)};
 export const SHARP_NOTICE = ${JSON.stringify(SHARP)};

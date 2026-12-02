@@ -707,9 +707,16 @@ test.describe('401 mid-order', () => {
     const { email, password } = await register(page);
     await page.goto('/instruments/AAPL');
     await review(page, '1');
+    // the page's polls would get 401 too and could redirect before the click: hold them unanswered, so that the
+    // confirm POST is the only request that can notice the missing session
+    const polls = /\/api\/v1\//;
+    await page.route(polls, (route) =>
+      route.request().method() === 'GET' ? undefined : route.fallback(),
+    );
     await context.clearCookies(); // the session is gone
     await page.getByTestId('confirm-button').click();
     await page.waitForURL(/\/login\?.*next=%2Finstruments%2FAAPL/);
+    await page.unroute(polls);
     await page.getByLabel('Email').fill(email);
     await page.getByLabel('Password').fill(password);
     await page.getByRole('button', { name: 'Sign in' }).click();
