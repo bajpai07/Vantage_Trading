@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { Footer } from '../../components/footer';
 import { PublicHeader } from '../../components/public-header';
 import {
   CCBY_NOTICE,
@@ -137,6 +138,7 @@ export default function ThirdPartyNoticesPage() {
           </details>
         </section>
       </main>
+      <Footer />
     </>
   );
 }

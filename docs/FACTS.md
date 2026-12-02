@@ -242,6 +242,7 @@ Every decision in [specs/DECISIONS.md](specs/DECISIONS.md), one line each. Gener
 | D-122       | Numbers are set in Inter with tabular figures                                                               | APPROVED by founder (M12, with the mocks) |
 | D-123       | Candles are the default chart; Line/Area is the switch                                                      | APPROVED by founder (M12b)                |
 | D-124       | No simulated-data bar while every price is simulated; a warmer portfolio                                    | APPROVED by founder (2026-11-29, in chat) |
+| D-125       | Terminal Pro replaces the M12 look                                                                          | APPROVED by founder (M13)                 |
 
 <!-- decisions:end -->
 

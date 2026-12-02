@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from 'next';
 import { headers } from 'next/headers';
 import './globals.css';
+import { plexCondensed, plexMono } from './fonts';
 import { FeedBanner } from '../components/feed-banner';
-import { Footer } from '../components/footer';
 import { getFeedInfo } from '../lib/feed';
 import theme from '../styles/theme-color.json';
 
@@ -64,14 +64,13 @@ export const dynamic = 'force-dynamic';
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const feed = await getFeedInfo();
   return (
-    <html lang="en">
+    <html lang="en" className={`${plexMono.variable} ${plexCondensed.variable}`}>
       <body>
         <a href="#main" className="skip-link">
           Skip to content
         </a>
         <FeedBanner feed={feed} />
         {children}
-        <Footer feed={feed} />
       </body>
     </html>
   );

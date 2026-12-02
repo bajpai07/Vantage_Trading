@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { Footer } from '../../components/footer';
 import { PublicHeader } from '../../components/public-header';
 
 export const metadata: Metadata = { title: 'About VANTAGE' };
@@ -103,6 +104,7 @@ export default function AboutPage() {
           <Link href="/third-party-notices">Third-party notices</Link>
         </p>
       </main>
+      <Footer />
     </>
   );
 }

@@ -255,7 +255,7 @@ test.describe('D-119: head tags, icon and share image', () => {
       '<meta property="og:image"',
       'og-image.png',
       '<meta name="twitter:card" content="summary_large_image"',
-      '<meta name="theme-color" content="#06080c"',
+      '<meta name="theme-color" content="#000000"',
       'rel="icon"',
     ]) {
       expect(html, needle).toContain(needle);

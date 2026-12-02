@@ -1,17 +1,26 @@
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 import type { FeedInfoResponse } from '@vantage/contracts';
 
 /**
  * Shown on every page: this is a simulator, not a brokerage (PRD, ARCHITECTURE section 8). In demo mode (D-77, from the
  * API) it also says that the prices are simulated and the money is virtual.
  */
-export function Footer({ feed }: { feed?: FeedInfoResponse | null }) {
+export function Footer({
+  feed,
+  children,
+}: {
+  feed?: FeedInfoResponse | null;
+  /** Status items shown before the notices (the signed-in shell's status bar). */
+  children?: ReactNode;
+}) {
   const demo = feed?.demoMode === true;
   return (
     <footer
       data-testid="virtual-money-notice"
-      className="mt-auto border-t border-line bg-bg-1 px-4 pb-[calc(4rem+env(safe-area-inset-bottom))] pt-2 text-[11px] leading-4 text-text-3 max-md:text-center md:px-5 md:pb-2"
+      className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-0.5 border-t border-line bg-bar px-2.5 pb-[calc(4rem+env(safe-area-inset-bottom))] pt-1 text-[10px] leading-4 tracking-[0.04em] text-text-2 max-md:justify-center max-md:text-center md:min-h-[var(--status-h)] md:py-[3px]"
     >
+      {children}
       Virtual money — not real trading. VANTAGE is a simulator, not a brokerage.
       {demo ? (
         <span data-testid="demo-footer">

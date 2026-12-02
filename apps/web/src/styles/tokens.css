@@ -1,18 +1,19 @@
-/* VANTAGE design tokens (M12, from the approved mocks; D-120). The ONLY place raw colour values live: components use the
-   variables (a test and a lint rule reject raw hex or rgb() anywhere else). Pure dark: there is no light theme. */
+/* VANTAGE design tokens (M13 Terminal Pro, D-125; the mocks are in docs/design/m13). The ONLY place raw colour values
+   live: components use the variables (a test and a lint rule reject raw hex or rgb() anywhere else). Dark only.
+   One departure from the mocks: faint text is #7d8591, not #6f7782, which is below 4.5:1 on the panel colours. */
 :root {
   color-scheme: dark;
 
   /* surfaces */
-  --bg-0: #06080c;
-  --bg-1: #0b0f16;
-  --bg-2: #10151e;
-  --bg-3: #161c27;
-  --bg-4: #1d2533;
-  --line: rgba(255, 255, 255, 0.06);
-  --line-soft: rgba(255, 255, 255, 0.04);
-  --line-strong: rgba(255, 255, 255, 0.12);
-  --highlight: rgba(255, 255, 255, 0.04);
+  --bg-0: #000000;
+  --bg-1: #040506;
+  --bg-2: #0d0f12;
+  --bg-3: #1a1300;
+  --bg-4: #23272d;
+  --line: #23272d;
+  --line-soft: #101215;
+  --line-strong: #2a2e35;
+  --highlight: rgba(255, 255, 255, 0);
   --sheen: rgba(255, 255, 255, 0.28);
   --star-hi: rgba(255, 255, 255, 0.55);
   --star-lo: rgba(255, 255, 255, 0.35);
@@ -22,39 +23,39 @@
   --glass-lo: rgba(11, 15, 22, 0.8);
 
   /* text: nothing dimmer than --text-3 (AA) */
-  --text-0: #e8ecf4;
-  --text-1: #c5ccd8;
-  --text-2: #9aa4b5;
-  --text-3: #7c879a;
+  --text-0: #f3f5f7;
+  --text-1: #d8dde3;
+  --text-2: #8d95a0;
+  --text-3: #7d8591;
   --white: #ffffff;
-  --ink: #0b0f16;
+  --ink: #000000;
 
   /* accent (ultramarine) */
-  --accent: #5b7cff;
-  --accent-hi: #9db0ff;
-  --accent-text: #c9d3ff;
-  --accent-bg: rgba(91, 124, 255, 0.14);
-  --accent-line: rgba(91, 124, 255, 0.38);
-  --accent-glow: rgba(91, 124, 255, 0.1);
-  --accent-glow-strong: rgba(91, 124, 255, 0.34);
-  --accent-shadow: rgba(91, 124, 255, 0.3);
-  --btn-hi: #7a93ff;
-  --btn-lo: #4a68f0;
-  --mark-hi: #7b93ff;
-  --mark-lo: #3f5be0;
+  --accent: #ffb000;
+  --accent-hi: #ffb000;
+  --accent-text: #ffb000;
+  --accent-bg: #1a1300;
+  --accent-line: #ffb000;
+  --accent-glow: rgba(255, 176, 0, 0);
+  --accent-glow-strong: rgba(255, 176, 0, 0.14);
+  --accent-shadow: rgba(255, 176, 0, 0);
+  --btn-hi: #ffb000;
+  --btn-lo: #ffb000;
+  --mark-hi: #ffb000;
+  --mark-lo: #ffb000;
 
   /* gain and loss: --up and --down are the TEXT colours, --gain and --loss the solid fills */
-  --gain: #22c58b;
-  --up: #3dd9a0;
-  --up-bg: rgba(34, 197, 139, 0.12);
-  --up-line: rgba(34, 197, 139, 0.35);
-  --gain-glow: rgba(34, 197, 139, 0.2);
-  --loss: #f0586b;
-  --down: #ff7a8b;
-  --down-text: #ff9aa7;
-  --down-bg: rgba(240, 88, 107, 0.12);
-  --down-line: rgba(240, 88, 107, 0.4);
-  --warn: #f5b93b;
+  --gain: #19d27c;
+  --up: #19d27c;
+  --up-bg: rgba(25, 210, 124, 0.14);
+  --up-line: rgba(25, 210, 124, 0.45);
+  --gain-glow: rgba(25, 210, 124, 0.1);
+  --loss: #ff5a5a;
+  --down: #ff5a5a;
+  --down-text: #ff7b7b;
+  --down-bg: rgba(255, 90, 90, 0.14);
+  --down-line: rgba(255, 90, 90, 0.45);
+  --warn: #ff7a00;
   --warn-bg: rgba(245, 185, 59, 0.14);
   --violet: #b49bff;
   --violet-bg: rgba(155, 123, 255, 0.16);
@@ -63,35 +64,35 @@
   --tint-gain: rgba(34, 197, 139, 0.24);
   --tint-violet: rgba(155, 123, 255, 0.26);
   --tint-gold: rgba(245, 185, 59, 0.2);
-  --stale: #e8884a;
-  --info: #4bb5e8;
+  --stale: #ff7a00;
+  --info: #3aa0ff;
 
   /* buy and sell buttons: a lit gradient with dark ink */
-  --buy-hi: #2bd49a;
-  --buy-lo: #1aae7a;
-  --buy-ink: #04130d;
-  --sell-hi: #ff8a99;
-  --sell-lo: #f0586b;
-  --sell-ink: #1f0509;
+  --buy-hi: #19d27c;
+  --buy-lo: #19d27c;
+  --buy-ink: #000000;
+  --sell-hi: #ff5a5a;
+  --sell-lo: #ff5a5a;
+  --sell-ink: #000000;
   /* the phone action bar (light text on a deep fill) */
-  --buy: #136b4c;
-  --sell: #a03547;
+  --buy: #0b5d38;
+  --sell: #8f2a2a;
 
   /* the persistent simulated-data bar */
-  --sim-bg: #1c1608;
-  --sim-fg: #f7c65c;
+  --sim-bg: #1a1300;
+  --sim-fg: #ffb000;
 
   /* chart (read by the chart wrapper through getComputedStyle, so no colour is written in code) */
-  --chart-grid: rgba(255, 255, 255, 0.05);
-  --chart-cross: rgba(255, 255, 255, 0.22);
-  --chart-up-top: rgba(34, 197, 139, 0.28);
-  --chart-down-top: rgba(240, 88, 107, 0.24);
-  --chart-accent-top: rgba(91, 124, 255, 0.3);
+  --chart-grid: #14171b;
+  --chart-cross: #3a3f47;
+  --chart-up-top: rgba(25, 210, 124, 0.2);
+  --chart-down-top: rgba(255, 90, 90, 0.18);
+  --chart-accent-top: rgba(255, 176, 0, 0.32);
   --chart-clear: rgba(0, 0, 0, 0);
-  --up-bar: rgba(34, 197, 139, 0.35);
-  --down-bar: rgba(240, 88, 107, 0.35);
-  --depth-ask: rgba(240, 88, 107, 0.1);
-  --depth-bid: rgba(34, 197, 139, 0.1);
+  --up-bar: rgba(25, 210, 124, 0.5);
+  --down-bar: rgba(255, 90, 90, 0.5);
+  --depth-ask: rgba(255, 90, 90, 0.22);
+  --depth-bid: rgba(25, 210, 124, 0.22);
 
   /* generated avatar badges (original gradients, no third-party marks) */
   --av-amber-a: #f7b84b;
@@ -111,21 +112,28 @@
   --av-teal-a: #3cc4d4;
   --av-teal-b: #167884;
 
-  /* typography: both self-hosted (M11 T3). Numbers are set in Inter with tabular figures, as in the mocks. */
-  --font-ui:
-    'Inter Variable', 'Inter Fallback', Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* terminal chrome (D-125) */
+  --panel-head: #0d0f12;
+  --bar: #0b0c0e;
+  --gap: #16181c;
+  --fkey: #ff7a00;
+  --row-h: 20px;
+  --fkeybar-h: 26px;
+  --status-h: 22px;
+
+  /* typography (D-125): IBM Plex, self-hosted by next/font; the variables come from the <html> element */
+  --font-ui: var(--font-plex-mono), ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --font-cond: var(--font-plex-cond), 'Arial Narrow', sans-serif;
   --font-num: var(--font-ui);
-  --font-code:
-    'JetBrains Mono Variable', 'JetBrains Mono Fallback', 'JetBrains Mono', ui-monospace,
-    'Cascadia Mono', Consolas, monospace;
+  --font-code: var(--font-ui);
 
   /* shape and elevation */
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
-  --radius-xl: 8px;
-  --radius-2xl: 12px;
-  --shadow-card: inset 0 1px 0 var(--highlight);
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --radius-2xl: 0px;
+  --shadow-card: none;
   --shadow-overlay: 0 24px 60px rgba(0, 0, 0, 0.55);
   --shadow-sheet: 0 -20px 60px rgba(0, 0, 0, 0.6);
 
@@ -135,5 +143,5 @@
   --slow: 220ms;
 
   /* layout */
-  --topbar-h: 52px;
+  --topbar-h: 32px;
 }

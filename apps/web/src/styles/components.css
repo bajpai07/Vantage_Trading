@@ -1,6 +1,71 @@
 /* M12 primitives (S1). One definition for every card, button, pill, control, table, tab, avatar, skeleton and tooltip;
    components compose these classes. Colours are tokens only. In @layer components so a utility class can still override. */
 @layer components {
+  /* ---- terminal primitives (D-125): a numbered panel and a dense table ---- */
+  .cond {
+    font-family: var(--font-cond);
+  }
+  .pn {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    background: var(--bg-1);
+  }
+  .ph {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    min-height: 22px;
+    padding: 0 8px;
+    background: var(--panel-head);
+    border-bottom: 1px solid var(--line);
+    color: var(--accent);
+    font-family: var(--font-cond);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .ph-n {
+    padding: 0 4px;
+    background: var(--accent);
+    color: var(--ink);
+    line-height: 14px;
+  }
+  .ph-meta {
+    margin-left: auto;
+    color: var(--text-2);
+    font-weight: 500;
+    letter-spacing: 0.04em;
+  }
+  .th {
+    display: grid;
+    align-items: center;
+    gap: 8px;
+    height: 18px;
+    padding: 0 8px;
+    border-bottom: 1px solid var(--line);
+    color: var(--text-2);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .tr {
+    display: grid;
+    align-items: center;
+    gap: 8px;
+    min-height: var(--row-h);
+    padding: 0 8px;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .tr[aria-selected='true'],
+  .tr[aria-current] {
+    background: var(--bg-3);
+    box-shadow: inset 2px 0 0 var(--accent);
+  }
+
   .card {
     background: var(--bg-1);
     border: 1px solid var(--line);
@@ -72,7 +137,7 @@
   .sim-badge {
     display: inline-flex;
     align-items: center;
-    border-radius: 999px;
+    border-radius: 0;
     border: 1px solid var(--accent-line);
     background: var(--accent-bg);
     color: var(--accent-text);
@@ -95,9 +160,12 @@
     padding: 0 18px;
     border: 1px solid transparent;
     border-radius: var(--radius-lg);
-    font-size: 14px;
-    line-height: 18px;
+    font-family: var(--font-cond);
+    font-size: 12px;
+    line-height: 16px;
     font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
     text-align: center;
     cursor: pointer;
     text-decoration: none;
@@ -127,7 +195,7 @@
     content: '';
     width: 14px;
     height: 14px;
-    border-radius: 999px;
+    border-radius: 0;
     border: 2px solid currentColor;
     border-right-color: transparent;
   }
@@ -150,7 +218,7 @@
   .btn-primary,
   .btn-primary:hover {
     background: var(--btn-lo);
-    color: var(--white);
+    color: var(--ink);
   }
   .btn-buy,
   .btn-buy:hover {
@@ -234,7 +302,7 @@
     min-height: 34px;
     padding: 0 10px;
     border: 0;
-    border-radius: 8px;
+    border-radius: 0;
     background: transparent;
     color: var(--text-2);
     font-size: 13px;
@@ -400,7 +468,7 @@
     justify-content: center;
     width: 34px;
     height: 34px;
-    border-radius: 999px;
+    border-radius: 0;
     color: var(--white);
     font-size: 11px;
     font-weight: 700;
@@ -572,7 +640,7 @@
   /* soft radial lights; no filter: blur, which costs too much to paint */
   .aurora {
     position: absolute;
-    border-radius: 999px;
+    border-radius: 0;
   }
   .aurora-a {
     left: -120px;
@@ -638,7 +706,7 @@
   .stats-strip {
     position: relative;
     border: 1px solid var(--line);
-    border-radius: 20px;
+    border-radius: 0;
     background: linear-gradient(180deg, var(--glass-hi), var(--glass-lo));
   }
   .stat-cell + .stat-cell {
@@ -688,7 +756,7 @@
   .feature-card {
     background: linear-gradient(180deg, var(--bg-2), var(--bg-1));
     border: 1px solid var(--line);
-    border-radius: 18px;
+    border-radius: 0;
     box-shadow: inset 0 1px 0 var(--highlight);
     transition: border-color var(--slow) var(--ease);
   }
@@ -701,14 +769,14 @@
     justify-content: center;
     width: 52px;
     height: 52px;
-    border-radius: 14px;
+    border-radius: 0;
     border: 1px solid var(--accent-line);
     background: linear-gradient(135deg, var(--accent-line), var(--up-bg));
     color: var(--accent-text);
   }
   .cta-band {
     overflow: hidden;
-    border-radius: 24px;
+    border-radius: 0;
     border: 1px solid var(--accent-line);
     background:
       radial-gradient(600px 300px at 20% 0%, var(--accent-glow-strong), transparent 70%),

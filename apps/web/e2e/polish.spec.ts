@@ -108,10 +108,10 @@ test('items 7 and 9: at 1024 px no watchlist symbol is cut off and the header ke
     .locator('header')
     .first()
     .evaluate((e) => e.getBoundingClientRect().height);
-  expect(headerHeight).toBeLessThan(72);
+  expect(headerHeight).toBeLessThan(48); // one row (M13: the top bar is 32 px)
   // control: the checks are measuring something (the rail has symbols, the header has height)
   expect(await page.getByTestId('watch-row').count()).toBeGreaterThan(3);
-  expect(headerHeight).toBeGreaterThan(40);
+  expect(headerHeight).toBeGreaterThanOrEqual(32);
 });
 
 test('T3 (b): robots.txt is public, valid and disallows everything by default (D-119)', async ({
@@ -196,10 +196,10 @@ test('T3 (c): the web fonts have metric-matched fallback faces, and the phone lo
       .filter((r) => r instanceof CSSFontFaceRule)
       .map((r) => (r as CSSFontFaceRule).style.getPropertyValue('font-family').replaceAll('"', '')),
   );
-  expect(faces).toContain('Inter Fallback');
-  expect(faces).toContain('JetBrains Mono Fallback');
+  expect(faces).toContain('IBM Plex Mono Fallback');
+  expect(faces).toContain('IBM Plex Sans Condensed Fallback');
   const stack = await page.evaluate(() => getComputedStyle(document.body).fontFamily);
-  expect(stack).toContain('Inter Fallback');
+  expect(stack).toContain('IBM Plex Mono Fallback');
   const cls = await page.evaluate(() => (window as unknown as { __cls: number }).__cls);
   expect(cls).toBeLessThan(0.1);
   // control: the observer does record a real shift

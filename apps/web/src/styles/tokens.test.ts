@@ -28,36 +28,30 @@ function contrast(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-// M12 (D-120): the palette is the founder's approved M12 mocks (it replaces the M9a Terminal.dc.html palette). The
-// contrast and raw-colour rules of DESIGN_SYSTEM still apply and are tested below.
-describe('tokens match the M12 mocks and keep the DESIGN_SYSTEM rules', () => {
+// M13 (D-125): the Terminal Pro mocks (docs/design/m13). Faint text is lighter than the mock's #6f7782, which fails 4.5:1.
+describe('tokens match the Terminal Pro mocks and keep the contrast rules', () => {
   it.each([
-    ['bg-0', '#06080c'],
-    ['bg-1', '#0b0f16'],
-    ['bg-2', '#10151e'],
-    ['bg-3', '#161c27'],
-    ['bg-4', '#1d2533'],
-    ['text-0', '#e8ecf4'],
-    ['text-1', '#c5ccd8'],
-    ['text-2', '#9aa4b5'],
-    ['text-3', '#7c879a'],
-    ['accent', '#5b7cff'],
-    ['accent-hi', '#9db0ff'],
-    ['accent-text', '#c9d3ff'],
-    ['btn-hi', '#7a93ff'],
-    ['btn-lo', '#4a68f0'],
-    ['gain', '#22c58b'],
-    ['up', '#3dd9a0'],
-    ['loss', '#f0586b'],
-    ['down', '#ff7a8b'],
-    ['down-text', '#ff9aa7'],
-    ['warn', '#f5b93b'],
-    ['stale', '#e8884a'],
-    ['info', '#4bb5e8'],
-    ['sim-bg', '#1c1608'],
-    ['sim-fg', '#f7c65c'],
-    ['buy', '#136b4c'],
-    ['sell', '#a03547'],
+    ['bg-0', '#000000'],
+    ['bg-1', '#040506'],
+    ['bg-2', '#0d0f12'],
+    ['bg-3', '#1a1300'],
+    ['bg-4', '#23272d'],
+    ['line', '#23272d'],
+    ['line-soft', '#101215'],
+    ['gap', '#16181c'],
+    ['text-0', '#f3f5f7'],
+    ['text-1', '#d8dde3'],
+    ['text-2', '#8d95a0'],
+    ['text-3', '#7d8591'],
+    ['accent', '#ffb000'],
+    ['fkey', '#ff7a00'],
+    ['up', '#19d27c'],
+    ['down', '#ff5a5a'],
+    ['info', '#3aa0ff'],
+    ['gain', '#19d27c'],
+    ['loss', '#ff5a5a'],
+    ['buy', '#0b5d38'],
+    ['sell', '#8f2a2a'],
   ])('--%s is %s', (name, hex) => {
     expect(token(name).toLowerCase()).toBe(hex);
   });
@@ -95,13 +89,17 @@ describe('contrast (text at least 4.5:1, UI components at least 3:1)', () => {
   });
 
   it.each([
-    ['white', 'btn-lo'],
+    ['ink', 'btn-lo'],
+    ['ink', 'accent'],
+    ['ink', 'fkey'],
     ['buy-ink', 'buy-hi'],
     ['buy-ink', 'buy-lo'],
     ['sell-ink', 'sell-hi'],
     ['sell-ink', 'sell-lo'],
     ['sim-fg', 'sim-bg'],
     ['ink', 'white'],
+    ['accent', 'bar'],
+    ['text-2', 'bar'],
     ['accent-hi', 'bg-0'],
   ])('button and bar text --%s on --%s is at least 4.5:1', (t, s) => {
     expect(contrast(token(t), token(s))).toBeGreaterThanOrEqual(4.5);

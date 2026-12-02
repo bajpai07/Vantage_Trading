@@ -132,10 +132,16 @@ test.describe('6. accessibility', () => {
     const box = await nav.boundingBox();
     expect(box).not.toBeNull();
     expect((box?.y ?? 0) + (box?.height ?? 0)).toBeGreaterThan(800); // at the bottom of the 812 px screen
-    for (const name of ['Portfolio', 'Orders', 'Activity']) {
-      const link = await page.getByRole('link', { name, exact: true }).boundingBox();
-      expect(link?.height ?? 0).toBeGreaterThanOrEqual(44);
+    // M13: the phone tabs are Chart, Trade, Positions, Orders and More (Activity sits under More)
+    for (const name of ['Chart', 'Trade', 'Positions', 'Orders']) {
+      const link = await nav.getByRole('link', { name, exact: true }).boundingBox();
+      expect(link?.height ?? 0, name).toBeGreaterThanOrEqual(44);
     }
+    const more = nav.getByRole('button', { name: 'More', exact: true });
+    expect((await more.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
+    await more.click();
+    const activity = await nav.getByRole('link', { name: 'Activity', exact: true }).boundingBox();
+    expect(activity?.height ?? 0).toBeGreaterThanOrEqual(44);
     await page.goto('/portfolio');
     expect(await serious(page), '375 px portfolio').toEqual([]);
     await page.screenshot({

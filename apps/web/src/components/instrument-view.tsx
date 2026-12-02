@@ -23,11 +23,12 @@ import {
   stepInterval,
 } from '../lib/shortcuts';
 import { useDepthPoll } from '../lib/use-depth-poll';
-import { useIsPhone } from '../lib/use-is-phone';
+import { PHONE_QUERY, useIsPhone } from '../lib/use-is-phone';
 import { useWatchlist } from '../lib/use-watchlist';
 import { useQuotePoll } from '../lib/use-quote-poll';
 import type { OrderKind } from '../lib/ticket';
 import { Avatar } from './avatar';
+import { TRADE_EVENT } from './app-nav';
 import { BottomPanel } from './bottom-panel';
 import { ChartPanel } from './chart-panel';
 import { DepthBook } from './depth-book';
@@ -269,6 +270,21 @@ export function InstrumentView(props: {
     setReopen((n) => n + 1); // an uncertain order that was dismissed shows "Retry safely" again
     setSheetOpen(true);
   };
+
+  // the phone's "Trade" tab (and a link that arrived with #trade) opens the ticket sheet
+  useEffect(() => {
+    const open = (): void => {
+      if (!window.matchMedia(PHONE_QUERY).matches) return;
+      const from = document.querySelector<HTMLElement>('[data-testid="tab-trade"]');
+      if (from !== null) openSheet('BUY', from);
+    };
+    window.addEventListener(TRADE_EVENT, open);
+    if (window.location.hash === '#trade') {
+      window.history.replaceState(null, '', window.location.pathname);
+      open();
+    }
+    return () => window.removeEventListener(TRADE_EVENT, open);
+  }, []);
 
   // the saved on/off choice of the shortcuts (this browser only)
   useEffect(() => {

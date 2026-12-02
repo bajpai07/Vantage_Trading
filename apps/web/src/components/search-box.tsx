@@ -8,7 +8,6 @@ import { clientGet } from '../lib/client-api';
 import { describeFailure } from '../lib/errors';
 import { ASSET_CLASS_LABELS, statusView } from '../lib/market';
 import { ChangeCell } from './change-cell';
-import { SearchIcon } from './icons';
 
 const DEBOUNCE_MS = 250;
 
@@ -138,7 +137,12 @@ export function SearchBox() {
       <label htmlFor={`${uid}-input`} className="sr-only">
         Search stocks, ETFs and crypto
       </label>
-      <SearchIcon className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-3" />
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-text-2"
+      >
+        &gt;
+      </span>
       <input
         ref={inputRef}
         id={`${uid}-input`}
@@ -163,15 +167,24 @@ export function SearchBox() {
           if (!e.currentTarget.parentElement?.contains(e.relatedTarget)) setOpen(false);
         }}
         onKeyDown={onKeyDown}
-        className="block h-11 w-full rounded-md border border-line bg-bg-1 pl-9 pr-10 text-[16px] text-text-0 placeholder:text-text-3 hover:border-line-strong md:h-[38px] md:text-[13px]"
+        className="block h-11 w-full border border-accent bg-bg-0 pl-6 pr-11 text-[16px] font-medium text-accent placeholder:text-text-3 md:h-6 md:text-[12px]"
         data-testid="search-input"
       />
-      <kbd
-        aria-hidden="true"
-        className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 rounded-sm border border-line-strong bg-bg-2 px-1.5 font-sans text-[11px] leading-4 text-text-2 max-md:hidden"
+      <button
+        type="button"
+        tabIndex={-1}
+        aria-label="Go"
+        data-testid="command-go"
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={() => {
+          const item = items[active];
+          if (item === undefined) inputRef.current?.focus();
+          else go(item);
+        }}
+        className="absolute right-1.5 top-1/2 -translate-y-1/2 bg-gain px-[5px] text-[10px] font-semibold leading-[14px] text-ink max-md:px-2 max-md:py-1"
       >
-        /
-      </kbd>
+        GO
+      </button>
       <div aria-live="polite" className="sr-only" data-testid="search-status">
         {state.kind === 'loading' ? 'Searching' : null}
         {state.kind === 'empty' ? 'No results' : null}

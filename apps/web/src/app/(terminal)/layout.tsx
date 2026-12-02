@@ -2,6 +2,7 @@ import { PortfolioResponse } from '@vantage/contracts';
 import { BfcacheGuard } from '../../components/bfcache-guard';
 import { TerminalChrome } from '../../components/terminal-chrome';
 import { getWebConfig } from '../../lib/config';
+import { getFeedInfo } from '../../lib/feed';
 import { requireSession, serverGet } from '../../lib/server-api';
 
 /**
@@ -18,14 +19,11 @@ export default async function TerminalLayout({ children }: { children: React.Rea
         initialPortfolio={portfolio.ok ? portfolio.data : null}
         pollMs={getWebConfig().portfolioPollMs}
         displayName={me.displayName}
+        feed={await getFeedInfo()}
+        demoAccount={me.email.endsWith('@demo.invalid')}
       >
         {children}
       </TerminalChrome>
-      {me.email.endsWith('@demo.invalid') ? (
-        <p data-testid="demo-notice" className="px-4 pb-2 text-[11px] text-text-3 md:px-5">
-          You are using a temporary demo account. It cannot be recovered after you sign out.
-        </p>
-      ) : null}
     </>
   );
 }

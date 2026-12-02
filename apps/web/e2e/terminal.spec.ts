@@ -121,7 +121,10 @@ test.describe('2. the mock: header, copy and honesty', () => {
     );
     await expect(page.getByTestId('header-equity')).toHaveText('$10,000.00');
     await expect(page.getByTestId('buying-power')).toHaveText('$10,000.00'); // M9b: the free cash, a server string, next to "You hold"
-    await expect(page.getByRole('link', { name: 'Trade' })).toHaveAttribute('aria-current', 'page');
+    await expect(page.getByRole('link', { name: 'Chart', exact: true })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
     await expect(page.getByTestId('quote-last')).toHaveText('90,000.00');
     await expect(page.getByTestId('quote-bid')).toHaveText('89,990.00');
     await expect(page.getByTestId('quote-ask')).toHaveText('90,010.00');
