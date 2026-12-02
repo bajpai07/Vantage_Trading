@@ -16,6 +16,7 @@ import {
   depthBucket,
   samePrice,
   spreadAndMid,
+  percentOf,
 } from '@vantage/engine';
 import type { Depth, DepthAssetClass } from '@vantage/engine';
 import { parse } from '@vantage/money';
@@ -95,7 +96,14 @@ export class DepthService {
       note: DEPTH_NOTE,
     };
     const none = (quoteAt: string | null): Resolved => ({
-      body: DepthResponse.parse({ ...base, quoteAt, spread: null, mid: null, levels: null }),
+      body: DepthResponse.parse({
+        ...base,
+        quoteAt,
+        spread: null,
+        mid: null,
+        spreadPct: null,
+        levels: null,
+      }),
       ladder: null,
     });
     // D-100: never a book from a stale, closed or missing quote
@@ -148,6 +156,7 @@ export class DepthService {
         quoteAt,
         spread: book.spread,
         mid: book.mid,
+        spreadPct: percentOf(book.spread, book.mid),
         levels: {
           bids: book.depth.bids.map((l) => ({ ...l })),
           asks: book.depth.asks.map((l) => ({ ...l })),

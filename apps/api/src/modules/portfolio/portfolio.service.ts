@@ -2,7 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import type pg from 'pg';
 import { HISTORY_MAX_ROWS, PortfolioHistoryResponse, PortfolioResponse } from '@vantage/contracts';
 import type { PortfolioHistoryQuery, PortfolioPosition } from '@vantage/contracts';
-import { roundDisplay, summarisePortfolio, valuePosition } from '@vantage/engine';
+import { roundDisplay, summarisePortfolio, valuePosition, percentOf } from '@vantage/engine';
 import type { PositionValuation } from '@vantage/engine';
 import { parse, sub } from '@vantage/money';
 import { AppError } from '../../common/errors.js';
@@ -164,6 +164,8 @@ export class PortfolioService {
           markBasis: v.markBasis,
           marketValue: display(v.marketValue),
           unrealisedPnl: display(v.unrealisedPnl),
+          unrealisedPct: percentOf(v.unrealisedPnl, v.costBasis),
+          weightPct: s.incomplete ? null : percentOf(v.marketValue, s.equity),
           quote: { freshness: v.freshness, asOf: v.quoteAsOf.toISOString(), source: v.source },
           exact: {
             costBasis: canonical(v.costBasis),
@@ -185,6 +187,8 @@ export class PortfolioService {
         markBasis: null,
         marketValue: null,
         unrealisedPnl: null,
+        unrealisedPct: null,
+        weightPct: null,
         quote: { freshness: v.freshness, asOf: null, source: null },
         exact: { costBasis: canonical(v.costBasis), marketValue: null, unrealisedPnl: null },
       };
@@ -210,6 +214,12 @@ export class PortfolioService {
       currency: 'USD',
       ...rounded,
       initialCapital: display(data.initialCapital),
+      // D-128: percentages from the unrounded figures; none when a position has no price (the parts would not add up)
+      unrealisedPct: s.incomplete ? null : percentOf(s.unrealisedPnl, s.costBasis),
+      totalReturnPct: percentOf(s.totalReturn, data.initialCapital),
+      cashPct: s.incomplete ? null : percentOf(s.cash, s.equity),
+      reservedPct: s.incomplete ? null : percentOf(s.reserved, s.equity),
+      positionsPct: s.incomplete ? null : percentOf(s.positionsValue, s.equity),
       totalReturn: s.totalReturn === null ? null : display(s.totalReturn),
       incomplete: s.incomplete,
       unvaluedCount: s.unvaluedCount,

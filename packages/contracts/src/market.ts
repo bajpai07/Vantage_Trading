@@ -356,6 +356,12 @@ export const DepthResponse = z.strictObject({
   /** Exact decimal strings computed by the server from the quote: ask - bid, and (bid + ask) / 2. Null without levels. */
   spread: MoneyString.nullable(),
   mid: MoneyString.nullable(),
+  /** D-128: the spread over the mid, in percent, 2 dp HALF_EVEN. Null without levels. */
+  spreadPct: z
+    .string()
+    .regex(/^[0-9]+\.[0-9]{2}$/)
+    .nullable()
+    .optional(),
   /** Best bid first and best ask first. Null for STALE, CLOSED and UNAVAILABLE quotes. */
   levels: z
     .strictObject({

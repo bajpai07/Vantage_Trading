@@ -90,6 +90,8 @@ describe('1. golden valuation vectors through HTTP (orders placed through the M4
         markBasis: 'BID',
         marketValue: '1950.00',
         unrealisedPnl: '49.60',
+        unrealisedPct: '2.61', // 49.60 / 1900.40 (D-128)
+        weightPct: '19.40', // 1950.00 / 10049.60
         quote: { freshness: 'DELAYED', asOf: quoteTs(), source: 'FIXTURE' },
         exact: { costBasis: '1900.40', marketValue: '1950.00', unrealisedPnl: '49.60' },
       },
@@ -105,6 +107,11 @@ describe('1. golden valuation vectors through HTTP (orders placed through the M4
       totalReturn: '49.60',
       incomplete: false,
       asOf: quoteTs(),
+      unrealisedPct: '2.61',
+      totalReturnPct: '0.50', // 49.60 / 10000
+      cashPct: '80.60',
+      reservedPct: '0.00',
+      positionsPct: '19.40',
     });
     expect(p.exact).toMatchObject({ equity: '10049.60', totalReturn: '49.60', cash: '8099.60' });
     for (const k of ['cash', 'positionsValue', 'equity', 'unrealisedPnl', 'totalReturn']) {

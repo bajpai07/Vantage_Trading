@@ -385,3 +385,37 @@ describe('4. the equity identity holds exactly for a mixed stock and crypto acco
     }
   });
 });
+
+// D-128: the preview's total is the cash the real order then moves, through the same posting recipe.
+describe('D-128: the preview total equals what the executed order takes', () => {
+  it('golden: BUY 0.001 BTC-USD at ask 90,010.00: fill 90,055.01, fee 0.09005501, total 90.14506501', async () => {
+    const u = await newUser(h, db, 'total');
+    const preview = await previewAs(u, btcOrder('BUY', '0.001'));
+    expect(preview.status).toBe(200);
+    expect(preview.body).toMatchObject({
+      estimatedPrice: '90055.01',
+      estimatedNotional: '90.05501',
+      estimatedFee: '0.09005501',
+      estimatedTotal: '90.14506501',
+    });
+    const before = (await portfolio(u)).exact.cash as string;
+    const placed = await placeOrder(h, u, newKey(), btcOrder('BUY', '0.001'));
+    expect(placed.body.status).toBe('FILLED');
+    expect(placed.body.execution).toMatchObject({ price: '90055.01', fee: '0.09005501' });
+    const after = (await portfolio(u)).exact.cash as string;
+    expect(parse(before).sub(parse(after)).toString()).toBe(
+      parse(preview.body.estimatedTotal as string).toString(),
+    );
+    await clean(u);
+
+    // and a sale: the total is the proceeds the account then receives
+    const sellPreview = await previewAs(u, btcOrder('SELL', '0.001'));
+    expect(sellPreview.body.estimatedTotal).toBe(sellPreview.body.estimatedProceeds);
+    await placeOrder(h, u, newKey(), btcOrder('SELL', '0.001'));
+    const end = (await portfolio(u)).exact.cash as string;
+    expect(parse(end).sub(parse(after)).toString()).toBe(
+      parse(sellPreview.body.estimatedTotal as string).toString(),
+    );
+    await clean(u);
+  });
+});

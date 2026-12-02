@@ -7,6 +7,7 @@ import {
   expiresAt as computeExpiry,
   limitMaxQty,
   reserveForLimitBuy,
+  fillCashTotal,
 } from '@vantage/engine';
 import {
   MAX_ORDER_QTY,
@@ -603,6 +604,15 @@ export class OrdersService {
       estimatedFee: money(out.estimate?.fee),
       estimatedCashAfter: money(out.estimate?.cashAfter),
       estimatedProceeds: money(out.estimate?.proceeds),
+      estimatedTotal:
+        !out.wouldFill || out.estimate === undefined || out.estimate === null
+          ? null
+          : fillCashTotal({
+              side: body.side,
+              qty: body.qty,
+              price: out.estimate.price,
+              fee: out.estimate.fee,
+            }),
       slippageBps:
         out.estimate === undefined || out.estimate === null
           ? null
@@ -701,6 +711,10 @@ export class OrdersService {
       estimatedFee: money(fill?.fee),
       estimatedCashAfter: money(cashAfter),
       estimatedProceeds: money(proceeds),
+      estimatedTotal:
+        fill === null
+          ? null
+          : fillCashTotal({ side: body.side, qty: body.qty, price: fill.price, fee: fill.fee }),
       slippageBps: fill === null ? null : parse(fill.slippageBps).toString(),
       maxQty: earlyReject
         ? null

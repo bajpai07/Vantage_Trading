@@ -286,6 +286,11 @@ export const OrderPreviewResponse = z.strictObject({
   estimatedCashAfter: MoneyString.nullable(),
   /** SELL only: notional minus fee. */
   estimatedProceeds: MoneyString.nullable(),
+  /**
+   * D-128: the cash the order would move if it filled now (a BUY's cost with its fee; a SELL's proceeds), read from the
+   * same posting recipe the real order uses. Null when it would not fill.
+   */
+  estimatedTotal: MoneyString.nullable().optional(),
   slippageBps: z
     .string()
     .regex(/^[0-9]+(\.[0-9]+)?$/)

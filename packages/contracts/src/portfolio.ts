@@ -8,6 +8,15 @@ import { OrderSide } from './orders.js';
 
 const decimalString = z.string().regex(/^[0-9]+(\.[0-9]+)?$/, 'must be a decimal string');
 const nullableMoney = MoneyString.nullable();
+/**
+ * D-128: a percentage computed by the server from exact decimals, 2 decimal places, HALF_EVEN, for display only. Null
+ * when there is no honest answer (nothing to divide by, or a valuation that leaves positions out).
+ */
+const percent = z
+  .string()
+  .regex(/^-?[0-9]+\.[0-9]{2}$/, 'must be a 2 dp percentage')
+  .nullable()
+  .optional();
 
 export const MarkBasis = z.enum(['BID', 'LAST']);
 export const ValuationState = z.enum(['VALUED', 'UNAVAILABLE']);
@@ -31,6 +40,10 @@ export const PortfolioPosition = z.strictObject({
   markBasis: MarkBasis.nullable(),
   marketValue: nullableMoney,
   unrealisedPnl: nullableMoney,
+  /** Unrealised P&L over the cost basis of the position. */
+  unrealisedPct: percent,
+  /** Market value over equity. */
+  weightPct: percent,
   /** Freshness of the quote behind the mark, from the shared market-model function. Never REAL_TIME unless it is. */
   quote: z.strictObject({
     freshness: FreshnessState,
@@ -65,6 +78,12 @@ export const PortfolioResponse = z.strictObject({
   currency: z.literal('USD'),
   ...totalsFields,
   initialCapital: MoneyString,
+  /** Unrealised P&L over cost basis; total return over initial capital; and each part of equity over equity. */
+  unrealisedPct: percent,
+  totalReturnPct: percent,
+  cashPct: percent,
+  reservedPct: percent,
+  positionsPct: percent,
   /** equity - initialCapital, ONLY when every position is valued; otherwise null. */
   totalReturn: nullableMoney,
   /** True when at least one position is UNAVAILABLE: it is excluded from positionsValue, unrealisedPnl and equity. */
