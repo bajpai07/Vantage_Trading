@@ -26,6 +26,7 @@ import {
   ticketReducer,
 } from '../lib/ticket';
 import type { OrderKind, Side, Tif } from '../lib/ticket';
+import { MarketEstimate } from './market-estimate';
 import { Alert, inputClass, secondaryButtonClass } from './ui';
 
 const PREVIEW_DEBOUNCE_MS = 300;
@@ -382,7 +383,7 @@ export function OrderTicket(props: {
     <section
       aria-labelledby="ticket-title"
       data-testid="order-ticket"
-      className="card p-4 max-md:border-0 max-md:bg-transparent max-md:p-0 max-md:shadow-none"
+      className="px-2.5 py-1.5 max-md:p-0"
     >
       <h2 id="ticket-title" className="sr-only">
         Order ticket
@@ -391,7 +392,7 @@ export function OrderTicket(props: {
         onSubmit={openReview}
         noValidate
         aria-label={t.kind === 'LIMIT' ? 'Limit order' : 'Market order'}
-        className="flex flex-col gap-3.5"
+        className="flex flex-col gap-1.5"
       >
         <fieldset>
           <legend className="sr-only">Side</legend>
@@ -587,12 +588,12 @@ export function OrderTicket(props: {
         ) : null}
 
         <div
-          className={`well px-3.5 py-3 text-[13px] transition-opacity ${updating ? 'opacity-60' : ''}`}
+          className={`border-t border-line-soft pt-1.5 text-[12px] transition-opacity ${updating ? 'opacity-60' : ''}`}
           data-testid="ticket-estimate"
           aria-busy={t.preview.status === 'loading'}
         >
           <p
-            className="mb-2.5 text-[11px] leading-4 text-text-3"
+            className="mb-1 text-[10px] leading-[14px] text-text-2"
             data-testid="estimate-label"
             title={est?.disclaimer}
           >
@@ -636,37 +637,7 @@ export function OrderTicket(props: {
               )}
             </dl>
           ) : (
-            <dl className={ROWS}>
-              <dt className="text-text-2">Estimated price</dt>
-              <dd className="text-right text-text-0" data-testid="estimate-price">
-                {est.estimatedPrice === null ? DASH : formatPrice(est.estimatedPrice)}
-              </dd>
-              <dt className="text-text-2">Fee</dt>
-              <dd className="text-right text-text-0" data-testid="estimate-fee">
-                {formatMoney(est.estimatedFee)}
-              </dd>
-              <dt className="border-t border-line pt-2 font-semibold text-text-0">
-                {t.side === 'BUY' ? 'Estimated cost' : 'Estimated value'}
-              </dt>
-              <dd
-                className="border-t border-line pt-2 text-right font-semibold text-text-0"
-                data-testid="estimate-notional"
-              >
-                {formatMoney(est.estimatedNotional)}
-              </dd>
-              {t.side === 'SELL' ? (
-                <>
-                  <dt className="text-text-2">Estimated proceeds</dt>
-                  <dd className="text-right text-text-0" data-testid="estimate-proceeds">
-                    {formatMoney(est.estimatedProceeds)}
-                  </dd>
-                </>
-              ) : null}
-              <dt className="text-text-2">Cash after</dt>
-              <dd className="text-right text-text-2" data-testid="estimate-cash-after">
-                {formatMoney(est.estimatedCashAfter)}
-              </dd>
-            </dl>
+            <MarketEstimate est={est} side={t.side} />
           )}
         </div>
 
@@ -695,7 +666,9 @@ export function OrderTicket(props: {
             {t.side === 'BUY' ? 'Buy' : 'Sell'} {symbol}
             {t.kind === 'LIMIT' ? ' (limit)' : ''}
           </button>
-          <p className="mt-2 text-center text-[11px] leading-4 text-text-3">
+          <p className="mt-1 text-center text-[10px] leading-[14px] text-text-2">
+            IDEMPOTENT · LEDGER-BACKED · NO PARTIAL FILLS
+            <br />
             You confirm on the next step. The server decides the fill price. Virtual money,
             simulated order.
           </p>

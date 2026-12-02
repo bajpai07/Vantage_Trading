@@ -26,10 +26,18 @@ import { useDepthPoll } from '../lib/use-depth-poll';
 import { PHONE_QUERY, useIsPhone } from '../lib/use-is-phone';
 import { useWatchlist } from '../lib/use-watchlist';
 import { useQuotePoll } from '../lib/use-quote-poll';
+import { useDayRange } from '../lib/use-day-range';
+import { useWatchlistQuotes } from '../lib/use-watchlist-quotes';
+import { AccountFigures } from './term/account-panel';
+import { FillsTable } from './term/fills-panel';
+import { PaneTabs } from './term/pane-tabs';
+import { Panel } from './term/panel';
+import type { Pane } from './term/panel';
+import { TickerTape } from './term/ticker-tape';
+import { QuoteTicks } from './term/ticks-panel';
 import type { OrderKind } from '../lib/ticket';
-import { Avatar } from './avatar';
 import { TRADE_EVENT } from './app-nav';
-import { BottomPanel } from './bottom-panel';
+import { OrdersBody, PositionsBody, PositionsTitle } from './bottom-panel';
 import { ChartPanel } from './chart-panel';
 import { DepthBook } from './depth-book';
 import { OrderTicket } from './order-ticket';
@@ -39,7 +47,7 @@ import { ShortcutsHelp } from './shortcuts-help';
 import { QuotePanel } from './quote-panel';
 import { usePortfolio } from './terminal-chrome';
 import { WatchlistRail, WatchStar } from './watchlist-rail';
-import { Alert, EmptyState } from './ui';
+import { Alert } from './ui';
 
 /** The status badge of an instrument: a word and a glyph, never colour alone. */
 export function StatusBadge({ status }: { status: InstrumentItem['status'] }) {
@@ -64,10 +72,17 @@ function PositionPanel({
   buyingPower: string | null;
 }) {
   return (
-    <section aria-labelledby="position-title" data-testid="position-panel" className="card p-4">
-      <h2 id="position-title" className="lbl mb-3">
-        Your position
-      </h2>
+    <section
+      aria-labelledby="position-title"
+      data-testid="position-panel"
+      className="border-t border-line px-2.5 py-1.5"
+    >
+      <h3
+        id="position-title"
+        className="mb-0.5 text-[10px] uppercase tracking-[0.08em] text-text-2"
+      >
+        Your position in {symbol}
+      </h3>
       {position === undefined ? (
         <p className="text-[13px] text-text-2" data-testid="position-error">
           Your position is not available right now.
@@ -77,7 +92,7 @@ function PositionPanel({
           You do not hold {symbol}.
         </p>
       ) : (
-        <dl className="num grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-[13px]">
+        <dl className="num grid grid-cols-[auto_1fr] gap-x-4">
           <dt className="text-text-2">Shares</dt>
           <dd className="text-right text-text-0" data-testid="position-qty">
             {formatQty(position.qty)}
@@ -96,7 +111,7 @@ function PositionPanel({
           </dd>
         </dl>
       )}
-      <dl className="num mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 border-t border-line pt-3 text-[13px]">
+      <dl className="num grid grid-cols-[auto_1fr] gap-x-4">
         <dt className="text-text-2">Buying power</dt>
         <dd className="text-right text-text-0" data-testid="buying-power">
           {buyingPower === null ? DASH : '$' + formatMoney(buyingPower)}
@@ -114,29 +129,34 @@ function RecentOrders({
   orders: readonly OrderResponse[] | null;
 }) {
   return (
-    <section aria-labelledby="recent-title" data-testid="recent-orders" className="card p-4">
-      <div className="mb-3 flex items-baseline justify-between gap-3">
-        <h2 id="recent-title" className="lbl">
+    <section
+      aria-labelledby="recent-title"
+      data-testid="recent-orders"
+      className="mt-2 border-t border-line pt-1"
+    >
+      <div className="flex items-baseline justify-between gap-3">
+        <h3 id="recent-title" className="text-[10px] uppercase tracking-[0.08em] text-text-2">
           Recent orders in {symbol}
-        </h2>
-        <Link href="/orders" className="text-[12px]">
+        </h3>
+        <Link href="/orders" className="inline-flex min-h-6 items-center text-[11px]">
           All orders
         </Link>
       </div>
       {orders === null ? (
         <p className="text-[13px] text-text-2">Your recent orders are not available right now.</p>
       ) : orders.length === 0 ? (
-        <EmptyState title={`No ${symbol} orders yet`}>
-          Orders you place in this instrument appear here.
-        </EmptyState>
+        <p className="py-1 text-text-2">
+          <span className="text-text-0">No {symbol} orders yet.</span> Orders you place in this
+          instrument appear here.
+        </p>
       ) : (
-        <ul className="well divide-y divide-line">
+        <ul className="divide-y divide-line-soft">
           {orders.map((o) => (
             <li
               key={o.id}
               data-testid="recent-order"
               data-status={o.status}
-              className="px-3 py-2 text-[12px]"
+              className="py-1 text-[11px]"
             >
               <span className="num text-text-2">{formatUtcShort(o.createdAt)}</span>{' '}
               <span className={`font-medium ${o.side === 'BUY' ? 'text-up' : 'text-down'}`}>
@@ -208,6 +228,10 @@ export function InstrumentView(props: {
     isPhone === true ? phoneLevels : undefined,
   );
   const watchlist = useWatchlist();
+  const quotes = useWatchlistQuotes(watchlist.state.symbols, props.quotePollMs, watchlist.loaded);
+  const dayRange = useDayRange(instrument.symbol, instrument.assetClass === 'CRYPTO');
+  // at 1100 px and below one panel shows at a time
+  const [pane, setPane] = useState<Pane>('chart');
   const portfolio = usePortfolio();
   const [ticketKind, setTicketKind] = useState<OrderKind>('MARKET');
   const [interval, setInterval] = useState<CandleInterval>('15m');
@@ -250,6 +274,7 @@ export function InstrumentView(props: {
       canPick={isPhone === true || ticketKind === 'LIMIT'}
       onPick={(price) => {
         setPick((p) => ({ price, seq: (p?.seq ?? 0) + 1 }));
+        if (isPhone !== true) setPane('ticket'); // where the picked price goes (one panel at a time)
         if (isPhone === true) {
           setKindCmd((c) => ({ kind: 'LIMIT', seq: (c?.seq ?? 0) + 1 }));
           opener.current =
@@ -323,60 +348,83 @@ export function InstrumentView(props: {
   useEffect(() => {
     document.title = `${instrument.symbol}${last === undefined ? '' : ` ${formatPrice(last)}`} · VANTAGE`;
   }, [instrument.symbol, last]);
+  const starred = watchlist.state.symbols.includes(instrument.symbol);
   return (
-    <div data-testid="instrument-page" data-symbol={instrument.symbol}>
+    <div data-testid="instrument-page" data-symbol={instrument.symbol} className="term">
+      <TickerTape symbols={watchlist.state.symbols} quotes={quotes.quotes} />
+      <PaneTabs active={pane} onPick={setPane} />
       {sv.explanation === null ? null : (
-        <div className="px-3 pt-3 md:px-4 lg:px-5" data-testid="status-explanation">
+        <div className="px-2 py-1" data-testid="status-explanation">
           <Alert kind="info">{sv.explanation}</Alert>
         </div>
       )}
-      {/* >= 1280: rail | chart over tables | ticket, book, position. 1024-1279: narrow rail, ticket and book under the chart. */}
-      <div className="grid grid-cols-1 gap-1.5 p-1.5 lg:grid-cols-[152px_minmax(0,1fr)] xl:grid-cols-[268px_minmax(0,1fr)_344px] xl:grid-rows-[auto_1fr]">
-        <aside
-          aria-label="Watchlist"
-          data-testid="terminal-rail"
-          className="card order-4 overflow-y-auto max-md:hidden lg:order-none lg:row-span-3 lg:max-h-[calc(100dvh-var(--banner-h)-var(--topbar-h)-0.75rem)] lg:min-h-[620px] lg:self-start xl:h-[calc(100dvh-var(--banner-h)-var(--topbar-h)-0.75rem)] xl:sticky xl:top-[calc(var(--banner-h)+var(--topbar-h)+0.375rem)] xl:row-span-2"
-        >
-          {isPhone === true ? null : (
-            <WatchlistRail
-              current={instrument.symbol}
-              currentName={instrument.name}
-              pollMs={props.quotePollMs}
-              watchlist={watchlist}
+      <div className="term-grid">
+        <aside aria-label="Watchlist and account" data-testid="terminal-rail" className="term-col">
+          <Panel
+            n={1}
+            title="Watchlist"
+            meta={`${String(watchlist.state.symbols.length)} · SIM`}
+            pane="watch"
+            active={pane}
+            className="flex-1"
+          >
+            {isPhone === true ? null : (
+              <WatchlistRail
+                current={instrument.symbol}
+                currentName={instrument.name}
+                quotes={quotes}
+                watchlist={watchlist}
+              />
+            )}
+          </Panel>
+          <Panel
+            n={2}
+            title="Account"
+            meta="USD"
+            pane="account"
+            active={pane}
+            className="flex-none"
+          >
+            <AccountFigures p={portfolio.data} failed={portfolio.failed} />
+            <PositionPanel
+              symbol={instrument.symbol}
+              position={props.position}
+              buyingPower={portfolio.data === null ? null : portfolio.data.cash}
             />
-          )}
+          </Panel>
         </aside>
-        <section
-          aria-label="Chart"
-          data-testid="terminal-center"
-          className="card order-1 flex min-w-0 flex-col gap-2 p-4 md:px-5 lg:order-none lg:col-start-2 xl:row-start-1"
-        >
-          <QuotePanel
-            instrument={instrument}
-            quote={poll.quote}
-            market={props.market}
-            refreshFailed={poll.refreshFailed}
-            identity={
-              <div className="flex min-w-0 items-start gap-3.5">
-                <Avatar symbol={instrument.symbol} size="lg" />
+        <div data-testid="terminal-center" className="term-col">
+          <Panel
+            n={3}
+            title={`${instrument.symbol} · Chart`}
+            meta={`${interval} · SIM`}
+            pane="chart"
+            active={pane}
+            className="flex-1"
+          >
+            <QuotePanel
+              instrument={instrument}
+              quote={poll.quote}
+              market={props.market}
+              refreshFailed={poll.refreshFailed}
+              dayRange={dayRange}
+              identity={
                 <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                    <h1 className="flex flex-wrap items-baseline gap-x-2.5 text-[17px] font-semibold leading-6 text-text-0">
-                      <span className="num" data-testid="instrument-symbol">
-                        {instrument.symbol}
-                      </span>
+                  <div className="flex flex-wrap items-center gap-x-2">
+                    <h1 className="flex flex-wrap items-baseline gap-x-2">
                       <span
-                        className="text-[13px] font-normal text-text-3"
-                        data-testid="instrument-name"
+                        className="cond text-[18px] font-semibold leading-6 tracking-[0.04em] text-accent"
+                        data-testid="instrument-symbol"
                       >
-                        {instrument.name}
+                        {instrument.symbol}
                       </span>
                     </h1>
                     <WatchStar
                       symbol={instrument.symbol}
-                      on={watchlist.state.symbols.includes(instrument.symbol)}
+                      on={starred}
                       disabled={watchlist.full}
                       onToggle={() => watchlist.toggle(instrument.symbol)}
+                      className="!size-6"
                     />
                     <button
                       type="button"
@@ -384,7 +432,7 @@ export function InstrumentView(props: {
                       onClick={() => setHelpOpen(true)}
                       aria-label="Keyboard shortcuts"
                       title="Keyboard shortcuts"
-                      className="inline-flex size-7 items-center justify-center rounded-md border border-line text-[12px] text-text-2 hover:bg-bg-3 hover:text-text-0 max-md:hidden"
+                      className="inline-flex size-6 items-center justify-center border border-line text-[11px] text-text-2 hover:bg-bg-3 hover:text-text-0 max-md:hidden"
                     >
                       ?
                     </button>
@@ -397,70 +445,93 @@ export function InstrumentView(props: {
                       Watchlist
                     </button>
                   </div>
-                  <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-text-3">
-                    <span className="chip">
-                      {ASSET_CLASS_LABELS[instrument.assetClass]} · {instrument.source}
+                  <p className="flex flex-wrap items-center gap-x-1.5 text-[10px] uppercase text-text-2">
+                    <span data-testid="instrument-name">{instrument.name}</span>
+                    <span>
+                      · {ASSET_CLASS_LABELS[instrument.assetClass]} · {instrument.source}
                     </span>
                     <span>
-                      {instrument.assetClass === 'CRYPTO' ? '' : `${instrument.exchange} · `}
+                      {instrument.assetClass === 'CRYPTO' ? '' : `· ${instrument.exchange} `}·{' '}
                       {instrument.currency}
                     </span>
                     <StatusBadge status={instrument.status} />
                   </p>
                 </div>
-              </div>
-            }
-          />
-          <ChartPanel
-            instrument={instrument}
-            quote={poll.quote}
-            interval={interval}
-            onIntervalChange={setInterval}
-          />
-        </section>
-        <aside
-          aria-label="Order ticket and book"
-          data-testid="terminal-right"
-          className="order-2 grid min-w-0 content-start gap-3 md:gap-1.5 lg:order-none lg:col-start-2 lg:grid-cols-2 xl:col-start-3 xl:row-span-2 xl:row-start-1 xl:grid-cols-1"
-        >
-          <TicketSheet open={sheetOpen} locked={locked} onClose={closeSheet}>
-            <OrderTicket
+              }
+            />
+            <ChartPanel
               instrument={instrument}
               quote={poll.quote}
-              refreshFailed={poll.refreshFailed}
-              refreshQuote={poll.refreshNow}
-              position={props.position}
-              onKindChange={setTicketKind}
-              pricePick={pick}
-              sideCommand={sideCmd}
-              kindCommand={kindCmd}
-              onPhaseChange={setTicketPhase}
-              keepAttemptOnDismiss={isPhone === true}
-              reopenSignal={reopen}
-              onSettled={() => {
-                depth.refreshNow();
-                portfolio.refreshNow();
-                setOrdersRefresh((n) => n + 1);
-              }}
+              interval={interval}
+              onIntervalChange={setInterval}
             />
-          </TicketSheet>
-          <div className="space-y-3 md:space-y-1.5">
-            {isPhone === true ? null : bookNode}
-            <PositionPanel
-              symbol={instrument.symbol}
-              position={props.position}
-              buyingPower={portfolio.data === null ? null : portfolio.data.cash}
-            />
-          </div>
+          </Panel>
+        </div>
+        <aside aria-label="Order ticket and book" data-testid="terminal-right" className="term-col">
+          <Panel
+            n={4}
+            title="Order ticket"
+            meta="QBX-1 · SIM"
+            pane="ticket"
+            active={pane}
+            className="term-ticket"
+          >
+            <TicketSheet open={sheetOpen} locked={locked} onClose={closeSheet}>
+              <OrderTicket
+                instrument={instrument}
+                quote={poll.quote}
+                refreshFailed={poll.refreshFailed}
+                refreshQuote={poll.refreshNow}
+                position={props.position}
+                onKindChange={setTicketKind}
+                pricePick={pick}
+                sideCommand={sideCmd}
+                kindCommand={kindCmd}
+                onPhaseChange={setTicketPhase}
+                keepAttemptOnDismiss={isPhone === true}
+                reopenSignal={reopen}
+                onSettled={() => {
+                  depth.refreshNow();
+                  portfolio.refreshNow();
+                  setOrdersRefresh((n) => n + 1);
+                }}
+              />
+            </TicketSheet>
+          </Panel>
+          <Panel
+            n={5}
+            title="Depth"
+            meta="INDICATIVE"
+            pane="depth"
+            active={pane}
+            className="term-depth"
+          >
+            {bookNode}
+          </Panel>
         </aside>
-        <div className="order-3 flex min-w-0 flex-col gap-3 self-start md:gap-1.5 lg:order-none lg:col-start-2 xl:row-start-2">
-          <BottomPanel
-            current={instrument.symbol}
-            ordersPollMs={props.ordersPollMs}
-            refreshSignal={ordersRefresh}
-            bookPanel={isPhone === true ? bookNode : undefined}
-          />
-          <RecentOrders symbol={instrument.symbol} orders={props.orders} />
+        <div data-testid="terminal-bottom" className="term-blot">
+          <div className="term-col">
+            <Panel
+              n={6}
+              title={<PositionsTitle />}
+              pane="positions"
+              active={pane}
+              className="flex-1"
+            >
+              <PositionsBody current={instrument.symbol} />
+            </Panel>
+            <Panel n={7} title="Orders" pane="orders" active={pane} className="flex-1">
+              <OrdersBody ordersPollMs={props.ordersPollMs} refreshSignal={ordersRefresh}>
+                <RecentOrders symbol={instrument.symbol} orders={props.orders} />
+              </OrdersBody>
+            </Panel>
+          </div>
+          <Panel n={8} title="Recent fills" meta="LEDGER-POSTED" pane="fills" active={pane}>
+            <FillsTable pollMs={props.ordersPollMs} refreshSignal={ordersRefresh} />
+          </Panel>
+          <Panel n={9} title="Quote ticks" meta={instrument.symbol} pane="ticks" active={pane}>
+            <QuoteTicks quote={poll.quote} />
+          </Panel>
         </div>
       </div>
       <PhoneActionBar onBuy={(el) => openSheet('BUY', el)} onSell={(el) => openSheet('SELL', el)} />
@@ -474,7 +545,7 @@ export function InstrumentView(props: {
           <WatchlistRail
             current={instrument.symbol}
             currentName={instrument.name}
-            pollMs={props.quotePollMs}
+            quotes={quotes}
             watchlist={watchlist}
             full
             onSelect={() => setWatchOpen(false)}

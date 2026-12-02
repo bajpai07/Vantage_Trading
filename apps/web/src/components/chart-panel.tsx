@@ -26,13 +26,7 @@ const FIRST_LIMIT = 200;
 const A11Y_ROWS = 8;
 
 function ChartSkeleton() {
-  return (
-    <div
-      data-testid="chart-skeleton"
-      aria-hidden="true"
-      className="skeleton h-[clamp(220px,38dvh,320px)] md:h-[clamp(360px,calc(100dvh-480px),540px)]"
-    />
-  );
+  return <div data-testid="chart-skeleton" aria-hidden="true" className="skeleton term-canvas" />;
 }
 
 // the library is a separate chunk, fetched only when this page asks for it
@@ -104,7 +98,9 @@ function Legend({ candle, forming }: { candle: CandleItem | undefined; forming: 
 // memory only (not stored), so moving to another symbol keeps it and a reload starts with candles again. Only a click in
 // the browser changes it, so the server always renders the default.
 let sessionKind: ChartKind = 'candles';
-const KIND_LABELS = { candles: 'Candles', area: 'Line' } as const;
+const KIND_LABELS = { candles: 'Candles', line: 'Line', area: 'Area' } as const;
+// the studies stay on or off for the visit, like the style
+let sessionStudies = { volume: true, ema: false };
 
 /**
  * The chart panel. `interval` is owned by the terminal (the `[` and `]` shortcuts move it too). Without a live quote the chart is
@@ -128,6 +124,11 @@ export function ChartPanel(props: {
   const setKind = (k: ChartKind): void => {
     sessionKind = k;
     setKindState(k);
+  };
+  const [studies, setStudiesState] = useState(() => sessionStudies);
+  const toggleStudy = (k: 'volume' | 'ema'): void => {
+    sessionStudies = { ...sessionStudies, [k]: !sessionStudies[k] };
+    setStudiesState(sessionStudies);
   };
   const [pinned, setPinned] = useState<number | null>(null); // a tapped candle (touch screens have no hover)
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
@@ -213,7 +214,7 @@ export function ChartPanel(props: {
   const at = hover ?? pinned;
   const shown = at !== null && series !== null ? (series.byTime.get(at) ?? lastCandle) : lastCandle;
   const lastPrice = lastCandle?.c ?? quote.last;
-  const summary = `${kind === 'area' ? 'Area chart of closing prices' : 'Candlestick chart'} of ${symbol}, ${interval} candles, simulated data${
+  const summary = `${kind === 'area' ? 'Area chart of closing prices' : kind === 'line' ? 'Line chart of closing prices' : 'Candlestick chart'} of ${symbol}, ${interval} candles, simulated data${
     lastPrice === undefined ? '' : `, last price ${formatPrice(lastPrice)}`
   }`;
 
@@ -250,13 +251,17 @@ export function ChartPanel(props: {
   }, [interval]);
 
   return (
-    <div data-testid="chart-panel" data-interval={interval}>
-      <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+    <div
+      data-testid="chart-panel"
+      data-interval={interval}
+      className="flex min-h-0 flex-1 flex-col"
+    >
+      <div className="term-toolbar">
         <div
           role="tablist"
           aria-label="Candle interval"
           data-testid="interval-tabs"
-          className="flex max-w-full snap-x gap-0.5 overflow-x-auto"
+          className="flex max-w-full overflow-x-auto"
         >
           {CANDLE_INTERVALS.map((iv, i) => {
             const selected = iv === interval;
@@ -275,30 +280,52 @@ export function ChartPanel(props: {
                 tabIndex={selected ? 0 : -1}
                 onClick={() => props.onIntervalChange(iv)}
                 onKeyDown={(e) => onTabKey(e, i)}
-                className={`shrink-0 snap-start rounded-md px-2.5 py-1.5 text-[12px] font-semibold transition-colors max-md:min-h-11 max-md:min-w-12 ${
-                  selected ? 'bg-bg-3 text-text-0' : 'text-text-2 hover:bg-bg-2 hover:text-text-0'
-                }`}
+                className="term-tool"
               >
                 {iv}
               </button>
             );
           })}
         </div>
-        <div role="group" aria-label="Chart style" className="seg ml-auto" data-testid="chart-kind">
-          {(['candles', 'area'] as const).map((k) => (
+        <span aria-hidden="true" className="term-sep" />
+        <div role="group" aria-label="Chart style" className="flex" data-testid="chart-kind">
+          {(['candles', 'line', 'area'] as const).map((k) => (
             <button
               key={k}
               type="button"
               data-testid={`chart-kind-${k}`}
               aria-pressed={kind === k}
-              data-on={kind === k}
               onClick={() => setKind(k)}
-              className="seg-item !min-h-7 !text-[11px] max-md:!min-h-11 max-md:!min-w-16"
+              className="term-tool"
             >
               {KIND_LABELS[k]}
             </button>
           ))}
         </div>
+        <span aria-hidden="true" className="term-sep" />
+        <div role="group" aria-label="Chart studies" className="flex">
+          <button
+            type="button"
+            data-testid="chart-vol"
+            aria-pressed={studies.volume}
+            onClick={() => toggleStudy('volume')}
+            className="term-tool"
+          >
+            VOL
+          </button>
+          <button
+            type="button"
+            data-testid="chart-ema"
+            aria-pressed={studies.ema}
+            onClick={() => toggleStudy('ema')}
+            className="term-tool"
+          >
+            EMA 20
+          </button>
+        </div>
+        <span className="ml-auto whitespace-nowrap text-[10px] text-text-2 max-[1359px]:hidden">
+          SIM CANDLES
+        </span>
       </div>
 
       <div
@@ -306,34 +333,34 @@ export function ChartPanel(props: {
         role="tabpanel"
         aria-labelledby={`${uid}-tab-${interval}`}
         tabIndex={-1}
-        className="min-h-[clamp(220px,38dvh,320px)] md:min-h-[clamp(360px,calc(100dvh-480px),540px)]"
+        className="term-plot px-1"
       >
         {!drawable ? (
           <div
             role="status"
             data-testid="chart-unavailable"
-            className="min-h-[clamp(220px,38dvh,320px)] md:min-h-[clamp(360px,calc(100dvh-480px),540px)] flex items-center justify-center px-6 text-center text-[13px] text-text-1"
+            className="term-canvas flex items-center justify-center px-6 text-center text-[13px] text-text-1"
           >
             {quote.freshness === 'STALE'
               ? 'Chart unavailable: quote is stale.'
               : 'Chart unavailable: no quote right now.'}
           </div>
         ) : data.kind === 'loading' ? (
-          <div className="pt-[26px]">
+          <div className="pt-6">
             <ChartSkeleton />
           </div>
         ) : data.kind === 'unavailable' ? (
           <div
             role="status"
             data-testid="chart-no-candles"
-            className="min-h-[clamp(220px,38dvh,320px)] md:min-h-[clamp(360px,calc(100dvh-480px),540px)] flex items-center justify-center px-6 text-center text-[13px] text-text-1"
+            className="term-canvas flex items-center justify-center px-6 text-center text-[13px] text-text-1"
           >
             No candles are available for this instrument.
           </div>
         ) : data.kind === 'error' ? (
           <div
             data-testid="chart-error"
-            className="min-h-[clamp(220px,38dvh,320px)] md:min-h-[clamp(360px,calc(100dvh-480px),540px)] flex flex-col items-center justify-center gap-3 px-6"
+            className="term-canvas flex flex-col items-center justify-center gap-3 px-6"
           >
             <Alert kind="info">The chart could not be loaded.</Alert>
             <button
@@ -357,7 +384,7 @@ export function ChartPanel(props: {
                 updating.
               </p>
             ) : null}
-            <div className="min-h-6 py-1">
+            <div className="min-h-6 px-1 py-1">
               <Legend candle={shown} forming={shown !== undefined && shown.closed === false} />
             </div>
             {series === null ? null : (
@@ -365,7 +392,8 @@ export function ChartPanel(props: {
                 series={series}
                 dataKey={`${symbol}|${interval}`}
                 tickSize={instrument.tickSize}
-                showVolume
+                showVolume={studies.volume}
+                showEma={studies.ema}
                 kind={kind}
                 tone={quote.change?.startsWith('-') === true ? 'down' : 'up'}
                 onHover={setHover}
@@ -408,7 +436,10 @@ export function ChartPanel(props: {
           </div>
         )}
       </div>
-      <p className="mt-1.5 text-[11px] leading-4 text-text-3" data-testid="chart-footer">
+      <p
+        className="border-t border-line px-2 py-1 text-[10px] leading-4 text-text-2"
+        data-testid="chart-footer"
+      >
         Candles are simulated and deterministic. The forming candle updates live; closed candles
         never change.{' '}
         <span data-testid="chart-axis-note">

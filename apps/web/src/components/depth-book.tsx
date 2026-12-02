@@ -4,6 +4,7 @@
 // synthetic, and fills use the simulated execution model, not this book. Every number is a string from the API; this component
 // does no arithmetic (the spread, mid, depth-bar percentages and the order placement are computed by the server).
 import { DEPTH_NOTE } from '@vantage/contracts';
+import { useEffect, useRef } from 'react';
 import type { DepthResponse, MyDepthOrder } from '@vantage/contracts';
 import { bookRows, outsideBook, unavailableMessage } from '../lib/depth';
 import type { BookRow } from '../lib/depth';
@@ -11,7 +12,7 @@ import { formatMoney, formatPrice, formatQty } from '../lib/money';
 import type { DepthState } from '../lib/use-depth-poll';
 import { Alert } from './ui';
 
-const CELL = 'px-4 py-0';
+const CELL = 'px-2 py-0';
 
 function Row({
   row,
@@ -109,9 +110,17 @@ function Book({
   const asks = bookRows(levels.asks, 'SELL', mine).reverse();
   const bids = bookRows(levels.bids, 'BUY', mine);
   const hintId = 'depth-pick-hint';
+  // the panel is shorter than the ladder: open it with the spread in the middle (once; the user's scrolling then wins)
+  const spreadRow = useRef<HTMLTableRowElement | null>(null);
+  useEffect(() => {
+    const row = spreadRow.current;
+    const box = row?.closest<HTMLElement>('.pn-body');
+    if (row === null || box === null || box === undefined) return;
+    box.scrollTop = row.offsetTop - box.clientHeight / 2;
+  }, []);
   return (
     <>
-      <table className="w-full text-[12px]" data-testid="depth-table">
+      <table className="relative w-full text-[12px]" data-testid="depth-table">
         <caption className="sr-only">Simulated order book for {symbol}</caption>
         <thead>
           <tr className="text-[11px] text-text-3">
@@ -137,15 +146,22 @@ function Book({
               hintId={hintId}
             />
           ))}
-          <tr className="border-y border-line bg-bg-2" data-testid="depth-spread-row">
-            <td colSpan={3} className="px-4 py-1.5">
+          <tr
+            ref={spreadRow}
+            className="border-y border-line bg-panel-head"
+            data-testid="depth-spread-row"
+          >
+            <td colSpan={3} className="px-2 py-0.5">
               <span className="flex items-baseline justify-between gap-3">
-                <span className="num text-[15px] font-semibold text-text-0" data-testid="depth-mid">
+                <span className="num font-semibold text-accent" data-testid="depth-mid">
                   {formatMoney(depth.mid)}
                 </span>
                 <span className="num text-[11px] text-text-3">
                   mid · informational · Spread{' '}
                   <span data-testid="depth-spread">{formatMoney(depth.spread)}</span>
+                  {depth.spreadPct === null || depth.spreadPct === undefined ? null : (
+                    <span data-testid="depth-spread-pct"> ({depth.spreadPct}%)</span>
+                  )}
                 </span>
               </span>
             </td>
@@ -162,7 +178,7 @@ function Book({
           ))}
         </tbody>
       </table>
-      <p id={hintId} data-testid="depth-pick-hint" className="mt-2 px-4 text-[11px] text-text-3">
+      <p id={hintId} data-testid="depth-pick-hint" className="px-2 py-1 text-[10px] text-text-2">
         {canPick
           ? 'Select a price to copy it into the limit price.'
           : 'Switch the order ticket to Limit to copy a price from the book.'}
@@ -192,11 +208,11 @@ export function DepthBook({
   onShowMore?: (() => void) | undefined;
 }) {
   return (
-    <section aria-labelledby="depth-title" data-testid="depth-panel" className="card py-3.5">
-      <h2 id="depth-title" className="lbl mb-1 px-4">
-        Order book · SIM
-      </h2>
-      <p data-testid="depth-honesty" className="mb-2 px-4 text-[11px] leading-4 text-text-3">
+    <div data-testid="depth-panel" className="flex min-h-0 flex-1 flex-col">
+      <p
+        data-testid="depth-honesty"
+        className="flex-none px-2 py-0.5 text-[10px] leading-[13px] text-text-2"
+      >
         {DEPTH_NOTE}
       </p>
       {state.kind === 'loading' ? (
@@ -216,7 +232,13 @@ export function DepthBook({
           {unavailableMessage(state.depth.freshness)}
         </p>
       ) : (
-        <div data-testid="depth-ready" className="overflow-x-hidden">
+        <div
+          data-testid="depth-ready"
+          className="pn-body overflow-x-hidden"
+          role="region"
+          aria-label="Order book levels"
+          tabIndex={0}
+        >
           <Book
             depth={state.depth}
             mine={state.mine === null ? [] : state.mine.orders}
@@ -236,6 +258,6 @@ export function DepthBook({
           )}
         </div>
       )}
-    </section>
+    </div>
   );
 }

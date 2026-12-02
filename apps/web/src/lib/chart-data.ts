@@ -87,6 +87,26 @@ export function toPlotSeries(items: readonly CandleItem[]): PlotSeries {
   return { candles, volume, byTime };
 }
 
+/**
+ * Exponential moving average of the closes, for the line drawn over the chart (pixels only, never text). Seeded with the
+ * simple average of the first `period` closes, then weighted 2 / (period + 1); no point before there is a full period.
+ */
+export function toEma(
+  candles: readonly PlotCandle[],
+  period: number,
+): Array<{ time: number; value: number }> {
+  if (candles.length < period) return [];
+  const k = 2 / (period + 1);
+  let value = candles.slice(0, period).reduce((sum, c) => sum + c.close, 0) / period;
+  const out: Array<{ time: number; value: number }> = [];
+  for (let i = period - 1; i < candles.length; i += 1) {
+    const c = candles[i] as PlotCandle;
+    if (i >= period) value = (c.close - value) * k + value;
+    out.push({ time: c.time, value });
+  }
+  return out;
+}
+
 /** The chart's price format for an instrument: axis precision and the smallest price move, both from the tick size string. */
 export function plotPriceFormat(tickSize: string): {
   type: 'price';

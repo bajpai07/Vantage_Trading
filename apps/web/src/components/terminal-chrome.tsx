@@ -7,7 +7,6 @@ import { createContext, useContext } from 'react';
 import type { ReactNode } from 'react';
 import type { FeedInfoResponse, PortfolioResponse } from '@vantage/contracts';
 import { allSimulated } from '../lib/feed-claims';
-import { formatMoney } from '../lib/money';
 import { usePortfolioPoll } from '../lib/use-portfolio-poll';
 import type { PortfolioPoll } from '../lib/use-portfolio-poll';
 import { AppNav } from './app-nav';
@@ -24,23 +23,6 @@ export function usePortfolio(): PortfolioPoll {
   const p = useContext(PortfolioContext);
   if (p === null) throw new Error('usePortfolio is used outside the terminal chrome');
   return p;
-}
-
-function HeaderEquity() {
-  const p = usePortfolio();
-  return (
-    <span className="flex items-baseline gap-1.5 whitespace-nowrap">
-      <span className="text-[10px] tracking-[0.08em] text-text-2">EQUITY</span>
-      <b data-testid="header-equity" className="num text-[13px] font-semibold text-text-0">
-        {p.data === null ? '—' : `$${formatMoney(p.data.equity)}`}
-      </b>
-      {p.failed ? (
-        <span className="text-[10px] text-stale" data-testid="header-equity-stale">
-          (not refreshed)
-        </span>
-      ) : null}
-    </span>
-  );
 }
 
 /** The terminal screens add the account poll to the shell; the other screens use the shell alone. */
@@ -60,7 +42,6 @@ export function TerminalChrome(props: {
         feed={props.feed}
         demoAccount={props.demoAccount}
         connected={!poll.failed}
-        topExtra={<HeaderEquity />}
       >
         {props.children}
       </Shell>
@@ -74,7 +55,6 @@ export function Shell(props: {
   demoAccount: boolean;
   /** false when the last refresh failed (only a screen that polls can say). */
   connected?: boolean;
-  topExtra?: ReactNode;
   children: ReactNode;
 }) {
   const sim = allSimulated(props.feed);
@@ -94,7 +74,6 @@ export function Shell(props: {
             TYPE A SYMBOL OR PART OF A NAME
           </span>
           <div className="ml-auto flex items-center gap-3">
-            {props.topExtra}
             <span className="sim-badge" data-testid="sim-badge">
               {sim ? 'SIM FEED' : 'SIMULATED TRADING'}
             </span>

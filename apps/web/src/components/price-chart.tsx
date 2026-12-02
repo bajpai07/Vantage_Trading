@@ -14,12 +14,13 @@ import {
   ColorType,
   CrosshairMode,
   HistogramSeries,
+  LineSeries,
   LineStyle,
   createChart,
 } from 'lightweight-charts';
 import type { IChartApi, ISeriesApi, MouseEventParams, UTCTimestamp } from 'lightweight-charts';
 import { useEffect, useRef } from 'react';
-import { axisLabel, decimalsOf, plotNumber } from '../lib/chart-data';
+import { axisLabel, decimalsOf, plotNumber, toEma } from '../lib/chart-data';
 import type { PlotSeries } from '../lib/chart-data';
 import { formatUtcShort } from '../lib/format';
 import { formatPrice } from '../lib/money';
@@ -34,7 +35,9 @@ const VOLUME_MARGINS = {
   volume: { top: 6 / 7, bottom: 0 },
 } as const;
 
-export type ChartKind = 'area' | 'candles';
+export type ChartKind = 'area' | 'candles' | 'line';
+
+const EMA_PERIOD = 20;
 
 /** Pixels per candle on a phone, so each body stays readable at 390 px (the older ones are a swipe away). */
 const PHONE_BAR_SPACING = 7;
@@ -45,8 +48,10 @@ export interface PriceChartProps {
   readonly dataKey: string;
   /** The instrument's tick size string (axis precision and minimum move). */
   readonly tickSize: string;
-  /** Plot the volume strip (false when the answer carries no volume). */
+  /** The volume strip under the price. */
   readonly showVolume: boolean;
+  /** The 20 period exponential moving average of the closes. */
+  readonly showEma: boolean;
   /** Candlesticks (the default, D-123) or a line of closing prices with its area: the same candles either way. */
   readonly kind: ChartKind;
   /** The colour of the area: the direction of the day change the server reports. */
@@ -61,7 +66,9 @@ interface Handles {
   chart: IChartApi;
   candles: ISeriesApi<'Candlestick'>;
   area: ISeriesApi<'Area'>;
-  volume: ISeriesApi<'Histogram'> | null;
+  line: ISeriesApi<'Line'>;
+  ema: ISeriesApi<'Line'>;
+  volume: ISeriesApi<'Histogram'>;
 }
 
 export default function PriceChart(props: PriceChartProps) {
@@ -139,27 +146,37 @@ export default function PriceChart(props: PriceChartProps) {
       borderVisible: true,
       borderUpColor: cssVar('--gain'),
       borderDownColor: cssVar('--loss'),
-      lastValueVisible: false,
+      priceLineColor: cssVar('--accent'),
       priceFormat,
     });
     const area = chart.addSeries(AreaSeries, {
       lineWidth: 2,
-      lastValueVisible: false,
       crosshairMarkerRadius: 5,
+      priceLineColor: cssVar('--accent'),
       priceFormat,
     });
-    const volume = props.showVolume
-      ? chart.addSeries(HistogramSeries, {
-          priceFormat: { type: 'volume' },
-          priceScaleId: 'volume',
-          lastValueVisible: false,
-          priceLineVisible: false,
-        })
-      : null;
-    if (volume !== null) {
-      chart.priceScale('right').applyOptions({ scaleMargins: VOLUME_MARGINS.price });
-      chart.priceScale('volume').applyOptions({ scaleMargins: VOLUME_MARGINS.volume });
-    }
+    const line = chart.addSeries(LineSeries, {
+      lineWidth: 2,
+      crosshairMarkerRadius: 5,
+      priceLineColor: cssVar('--accent'),
+      priceFormat,
+    });
+    const ema = chart.addSeries(LineSeries, {
+      color: cssVar('--info'),
+      lineWidth: 1,
+      lastValueVisible: false,
+      priceLineVisible: false,
+      crosshairMarkerVisible: false,
+      priceFormat,
+    });
+    const volume = chart.addSeries(HistogramSeries, {
+      priceFormat: { type: 'volume' },
+      priceScaleId: 'volume',
+      lastValueVisible: false,
+      priceLineVisible: false,
+    });
+    chart.priceScale('right').applyOptions({ scaleMargins: VOLUME_MARGINS.price });
+    chart.priceScale('volume').applyOptions({ scaleMargins: VOLUME_MARGINS.volume });
     // the tooltip: the exact server strings of the candle under the pointer, placed through the CSSOM (CSP, D-109)
     const place = (p: MouseEventParams): void => {
       const box = tip.current;
@@ -187,7 +204,7 @@ export default function PriceChart(props: PriceChartProps) {
     };
     chart.subscribeCrosshairMove(move);
     chart.subscribeClick(click);
-    handles.current = { chart, candles, area, volume };
+    handles.current = { chart, candles, area, line, ema, volume };
     return () => {
       chart.unsubscribeCrosshairMove(move);
       chart.unsubscribeClick(click);
@@ -195,7 +212,7 @@ export default function PriceChart(props: PriceChartProps) {
       handles.current = null;
       shown.current = null;
     };
-    // once per mount: the tick size and the volume option are fixed for the life of a page (the page is keyed by symbol)
+    // once per mount: the tick size is fixed for the life of a page (the page is keyed by symbol)
   }, []);
 
   useEffect(() => {
@@ -208,12 +225,14 @@ export default function PriceChart(props: PriceChartProps) {
       topColor: cssVar(down ? '--chart-down-top' : '--chart-up-top'),
       bottomColor: cssVar('--chart-clear'),
     });
-    // the dashed last-price line keeps the M12 look in both styles: the colour of the day change
-    h.candles.applyOptions({
-      visible: props.kind === 'candles',
-      priceLineColor: cssVar(down ? '--loss' : '--gain'),
+    h.line.applyOptions({
+      visible: props.kind === 'line',
+      color: cssVar(down ? '--loss' : '--gain'),
     });
-  }, [props.kind, props.tone]);
+    h.candles.applyOptions({ visible: props.kind === 'candles' });
+    h.volume.applyOptions({ visible: props.showVolume });
+    h.ema.applyOptions({ visible: props.showEma });
+  }, [props.kind, props.tone, props.showVolume, props.showEma]);
 
   // data: replace on a new key or when the number of candles changed (a new forming candle), otherwise move the latest candle
   useEffect(() => {
@@ -224,7 +243,9 @@ export default function PriceChart(props: PriceChartProps) {
     if (last === undefined) {
       h.candles.setData([]);
       h.area.setData([]);
-      h.volume?.setData([]);
+      h.line.setData([]);
+      h.ema.setData([]);
+      h.volume.setData([]);
       shown.current = { key: props.dataKey, count: 0 };
       return;
     }
@@ -232,7 +253,11 @@ export default function PriceChart(props: PriceChartProps) {
     if (prev === null || prev.key !== props.dataKey || prev.count !== candles.length) {
       h.candles.setData(candles.map((c) => ({ ...c, time: c.time as UTCTimestamp })));
       h.area.setData(candles.map((c) => ({ time: c.time as UTCTimestamp, value: c.close })));
-      h.volume?.setData(
+      h.line.setData(candles.map((c) => ({ time: c.time as UTCTimestamp, value: c.close })));
+      h.ema.setData(
+        toEma(candles, EMA_PERIOD).map((e) => ({ ...e, time: e.time as UTCTimestamp })),
+      );
+      h.volume.setData(
         volume.map((v) => ({
           time: v.time as UTCTimestamp,
           value: v.value,
@@ -249,9 +274,12 @@ export default function PriceChart(props: PriceChartProps) {
     } else {
       h.candles.update({ ...last, time: last.time as UTCTimestamp });
       h.area.update({ time: last.time as UTCTimestamp, value: last.close });
+      h.line.update({ time: last.time as UTCTimestamp, value: last.close });
+      const average = toEma(candles, EMA_PERIOD).at(-1);
+      if (average !== undefined) h.ema.update({ ...average, time: average.time as UTCTimestamp });
       const lv = volume[volume.length - 1];
       if (lv !== undefined)
-        h.volume?.update({
+        h.volume.update({
           time: lv.time as UTCTimestamp,
           value: lv.value,
           color: cssVar(lv.up ? '--up-bar' : '--down-bar'),
@@ -262,11 +290,7 @@ export default function PriceChart(props: PriceChartProps) {
 
   return (
     <div className="relative">
-      <div
-        ref={host}
-        data-testid="price-chart-canvas"
-        className="h-[clamp(220px,38dvh,320px)] md:h-[clamp(360px,calc(100dvh-480px),540px)]"
-      />
+      <div ref={host} data-testid="price-chart-canvas" className="term-canvas" />
       <div ref={tip} hidden data-testid="chart-tooltip" aria-hidden="true" className="chart-tip">
         <div ref={tipPrice} className="num font-semibold text-text-0" />
         <div ref={tipTime} className="num mt-0.5 text-text-3" />

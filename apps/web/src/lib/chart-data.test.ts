@@ -12,6 +12,7 @@ import {
   plotNumber,
   plotPriceFormat,
   plotTime,
+  toEma,
   toPlotSeries,
 } from './chart-data';
 import { KEEP_MAX, mergeCandles } from './candles-merge';
@@ -126,4 +127,19 @@ describe('lint: the number module is importable by the chart components only (ES
       expect(found.filter((m) => m.ruleId === 'no-restricted-imports')).toEqual([]);
     },
   );
+});
+
+describe('toEma', () => {
+  const closes = (values: number[]) =>
+    values.map((close, time) => ({ time, open: close, high: close, low: close, close }));
+  it('is seeded with the simple average and then weighted 2 / (period + 1)', () => {
+    expect(toEma(closes([1, 2, 3, 4, 5]), 3)).toEqual([
+      { time: 2, value: 2 },
+      { time: 3, value: 3 },
+      { time: 4, value: 4 },
+    ]);
+  });
+  it('has no point before a full period', () => {
+    expect(toEma(closes([1, 2]), 3)).toEqual([]);
+  });
 });

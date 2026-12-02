@@ -18,6 +18,13 @@ export function formatUtcShort(iso: string | null | undefined): string {
   return m === null ? DASH : `${m[1] ?? ''} ${(m[2] ?? '').slice(0, 5)} UTC`;
 }
 
+/** "2026-11-10T14:45:07.000Z" -> "14:45:07" (UTC; the column header says so). */
+export function formatUtcTime(iso: string | null | undefined): string {
+  if (iso === null || iso === undefined) return DASH;
+  const m = ISO.exec(iso);
+  return m === null ? DASH : (m[2] ?? '').slice(0, 8);
+}
+
 /** A short, readable form of an id for display: the last 8 characters. */
 export function shortId(id: string): string {
   return id.slice(-8);

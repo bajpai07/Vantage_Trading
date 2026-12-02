@@ -815,3 +815,235 @@
     background: var(--bg-0);
   }
 }
+
+/* ---- the terminal screen (M13 S1/S2): a fixed grid of numbered panels above 1100 px, one panel at a time below ---- */
+@layer components {
+  .term {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .term-tape {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 22px;
+    height: 22px;
+    padding: 0 10px;
+    overflow: hidden;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+    font-size: 11px;
+  }
+  .term-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    padding-top: 2px;
+    background: var(--gap);
+  }
+  .term-col {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    min-height: 0;
+  }
+  .term-blot {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+    min-width: 0;
+    min-height: 0;
+  }
+  .pn-body {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+  }
+  .grid-table {
+    width: 100%;
+    border-collapse: collapse;
+    white-space: nowrap;
+  }
+  .grid-table th,
+  .grid-table td {
+    height: var(--row-h);
+    padding: 0 8px;
+    border-bottom: 1px solid var(--line-soft);
+    text-align: left;
+    font-weight: 400;
+  }
+  .grid-table thead th {
+    position: sticky;
+    top: 0;
+    height: 18px;
+    background: var(--bg-1);
+    color: var(--text-2);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .grid-table .r {
+    text-align: right;
+  }
+  .grid-table tr[aria-current] {
+    background: var(--bg-3);
+  }
+  .term-stat {
+    display: flex;
+    flex-direction: column;
+    white-space: nowrap;
+  }
+  .term-stat > i {
+    color: var(--text-2);
+    font-size: 10px;
+    font-style: normal;
+    letter-spacing: 0.08em;
+  }
+  .term-toolbar {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px;
+    padding: 0 8px;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .term-tool {
+    flex: none;
+    min-width: 28px;
+    min-height: 24px;
+    padding: 0 8px;
+    color: var(--text-1);
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .term-tool:hover {
+    background: var(--bg-2);
+    color: var(--text-0);
+  }
+  .term-tool[aria-selected='true'],
+  .term-tool[aria-pressed='true'] {
+    background: var(--accent);
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .term-sep {
+    width: 1px;
+    height: 14px;
+    margin: 0 4px;
+    background: var(--line-strong);
+  }
+  .term-canvas {
+    height: clamp(260px, 46dvh, 420px);
+  }
+  .term-tabs {
+    display: flex;
+    flex: none;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--line);
+    background: var(--bar);
+  }
+  .term-tabs > button {
+    flex: 1 0 auto;
+    min-height: 44px;
+    padding: 0 10px;
+    color: var(--text-2);
+    font-family: var(--font-cond);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .term-tabs > button[aria-pressed='true'] {
+    background: var(--bg-3);
+    color: var(--accent);
+    box-shadow: inset 0 -2px 0 var(--accent);
+  }
+}
+
+/* Unlayered: these must win over the utility classes of the components they arrange. */
+@media (min-width: 1101px) {
+  .term-tabs {
+    display: none;
+  }
+  .term-grid {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr) 300px;
+    grid-template-rows: minmax(0, 1fr) 236px;
+    height: calc(
+      100dvh - var(--banner-h) - var(--topbar-h) - var(--fkeybar-h) - var(--status-h) - 26px
+    );
+    min-height: 720px;
+  }
+  .term-blot {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr) 340px 220px;
+  }
+  .term-canvas {
+    height: clamp(220px, calc(100dvh - var(--banner-h) - 540px), 720px);
+  }
+  .term-ticket {
+    flex: 0 1 auto;
+    max-height: 66%;
+    overflow-y: auto;
+  }
+  .term-depth {
+    flex: 1 0 180px;
+  }
+}
+@media (min-width: 1360px) {
+  .term-grid {
+    grid-template-columns: 300px minmax(0, 1fr) 340px;
+  }
+  .term-blot {
+    grid-template-columns: minmax(0, 1fr) 430px 300px;
+  }
+}
+@media (max-width: 1100px) {
+  .term-grid {
+    padding-top: 0;
+    background: transparent;
+  }
+  .term-grid [data-pane][data-active='false'] {
+    display: none;
+  }
+  .term-depth,
+  .term-grid [data-pane][data-active='true'] {
+    min-height: 420px;
+  }
+}
+@media (max-width: 767px) {
+  /* a phone: the ticket is the bottom sheet, so its panel is only the sheet's holder */
+  .term-grid [data-pane='ticket'] {
+    display: contents;
+  }
+  .term-grid [data-pane='ticket'] > .ph {
+    display: none;
+  }
+}
+@media (min-width: 768px) {
+  .term-ticket .seg-item,
+  .term-ticket .tab {
+    min-height: 24px;
+    font-size: 11px;
+  }
+  .term-ticket .seg {
+    padding: 1px;
+  }
+  .term-ticket input:not([type='radio']),
+  .term-ticket select {
+    min-height: 26px;
+    height: 26px;
+    font-size: 12px !important;
+  }
+  .term-ticket .btn-lg {
+    min-height: 34px;
+    font-size: 13px;
+  }
+}

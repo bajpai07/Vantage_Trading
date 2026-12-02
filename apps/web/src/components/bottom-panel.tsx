@@ -1,32 +1,34 @@
 'use client';
 
-// The terminal's bottom panel (M9a T4): Positions | Open orders | History, full width under the three columns. It reuses the
-// existing data and components: positions come from the terminal's ONE portfolio poll, the orders tabs are the existing
-// OrdersList (open orders with Cancel, history), so the idempotent cancel flow is exactly the one tested since M8b-1. Tab
-// counts are server data. Selecting a position row switches the terminal to that instrument.
+// The terminal's positions and orders (M9a T4, M13 panels 6 and 7). Positions come from the terminal's ONE portfolio
+// poll with the server's totals and percentages (D-128); the orders tabs are the existing OrdersList (open orders with
+// Cancel, history), so the idempotent cancel flow is exactly the one tested since M8b-1.
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
 import { useIsPhone } from '../lib/use-is-phone';
 import { ListOrdersResponse } from '@vantage/contracts';
-import type { PortfolioPosition } from '@vantage/contracts';
+import type { PortfolioPosition, PortfolioResponse } from '@vantage/contracts';
 import { clientGet } from '../lib/client-api';
-import { DASH, formatMoney, formatPrice, formatQty, isZeroDecimal } from '../lib/money';
-import { Avatar } from './avatar';
+import {
+  DASH,
+  formatMoney,
+  formatPrice,
+  formatQty,
+  formatSigned,
+  isZeroDecimal,
+} from '../lib/money';
 import { OrdersList } from './orders-list';
 import { PnlCell } from './money';
 import { usePortfolio } from './terminal-chrome';
-import { Alert, EmptyState, secondaryButtonClass } from './ui';
-
-type Tab = 'book' | 'positions' | 'open' | 'history';
-const DESKTOP_TABS: readonly Tab[] = ['positions', 'open', 'history'];
-const PHONE_TABS: readonly Tab[] = ['book', 'positions', 'open', 'history'];
+import { Alert, secondaryButtonClass } from './ui';
 
 function PositionsTable({
   positions,
   current,
   onOpen,
+  totals,
 }: {
+  totals: PortfolioResponse;
   positions: readonly PortfolioPosition[];
   current: string;
   onOpen: (symbol: string) => void;
@@ -34,9 +36,10 @@ function PositionsTable({
   const isPhone = useIsPhone() === true;
   if (positions.length === 0)
     return (
-      <EmptyState title="No open positions">
-        Positions you hold appear here with their market value and unrealised P&amp;L.
-      </EmptyState>
+      <p className="px-2 py-2 text-text-2">
+        <span className="text-text-0">No open positions.</span> Positions you hold appear here with
+        their market value and unrealised P&amp;L.
+      </p>
     );
   if (isPhone) {
     return (
@@ -101,64 +104,93 @@ function PositionsTable({
     );
   }
   return (
-    <div className="overflow-x-auto" role="region" aria-label="Positions table" tabIndex={0}>
-      <table className="table table-tight min-w-[560px]" data-testid="bottom-positions-table">
-        <caption className="sr-only">Your open positions. Select a symbol to open it.</caption>
-        <thead>
-          <tr>
-            <th scope="col">Symbol</th>
-            <th scope="col">Qty</th>
-            <th scope="col">Avg cost</th>
-            <th scope="col">Mark (bid)</th>
-            <th scope="col">Value</th>
-            <th scope="col">Unrealised P&amp;L</th>
-          </tr>
-        </thead>
-        <tbody>
-          {positions.map((p) => (
-            <tr
-              key={p.symbol}
-              data-testid="bottom-position-row"
-              data-symbol={p.symbol}
-              aria-current={p.symbol === current ? 'true' : undefined}
-              className={p.symbol === current ? 'bg-bg-2' : ''}
-            >
-              <th scope="row" className="whitespace-nowrap font-semibold text-text-0">
-                <span className="mr-2 align-middle">
-                  <Avatar symbol={p.symbol} size="sm" />
+    <table className="grid-table" data-testid="bottom-positions-table">
+      <caption className="sr-only">Your open positions. Select a symbol to open it.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Sym</th>
+          <th scope="col" className="r">
+            Qty
+          </th>
+          <th scope="col" className="r">
+            Avg cost
+          </th>
+          <th scope="col" className="r">
+            Mark (bid)
+          </th>
+          <th scope="col" className="r">
+            Mkt value
+          </th>
+          <th scope="col" className="r">
+            Unreal. P&amp;L
+          </th>
+          <th scope="col" className="r">
+            %
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {positions.map((p) => (
+          <tr
+            key={p.symbol}
+            data-testid="bottom-position-row"
+            data-symbol={p.symbol}
+            aria-current={p.symbol === current ? 'true' : undefined}
+          >
+            <th scope="row">
+              <button
+                type="button"
+                data-testid="bottom-position-open"
+                aria-label={`Open ${p.symbol}`}
+                onClick={() => onOpen(p.symbol)}
+                className="min-h-6 text-left text-accent underline-offset-2 hover:underline"
+              >
+                {p.symbol}
+              </button>
+              {p.valuation === 'UNAVAILABLE' ? (
+                <span className="ml-2 text-[10px] text-stale">no usable price</span>
+              ) : null}
+            </th>
+            <td className="r">
+              {formatQty(p.qty)}
+              {isZeroDecimal(p.qtyReserved) ? null : (
+                <span className="block text-[10px] text-text-2">
+                  {formatQty(p.qtyReserved)} reserved
                 </span>
-                <button
-                  type="button"
-                  data-testid="bottom-position-open"
-                  aria-label={`Open ${p.symbol}`}
-                  onClick={() => onOpen(p.symbol)}
-                  className="rounded-sm text-left font-semibold text-text-0 underline-offset-2 hover:underline"
-                >
-                  {p.symbol}
-                </button>
-                {p.valuation === 'UNAVAILABLE' ? (
-                  <span className="ml-2 text-[11px] font-normal text-stale">no usable price</span>
-                ) : null}
-              </th>
-              <td className="num">
-                {formatQty(p.qty)}
-                {isZeroDecimal(p.qtyReserved) ? null : (
-                  <span className="block text-[11px] text-text-2">
-                    {formatQty(p.qtyReserved)} reserved
-                  </span>
-                )}
-              </td>
-              <td className="num">{formatPrice(p.avgCost)}</td>
-              <td className="num">{p.mark === null ? DASH : formatPrice(p.mark)}</td>
-              <td className="num">{p.marketValue === null ? DASH : formatMoney(p.marketValue)}</td>
-              <td>
-                <PnlCell value={p.unrealisedPnl} pill />
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+              )}
+            </td>
+            <td className="r">{formatPrice(p.avgCost)}</td>
+            <td className="r text-text-0">{p.mark === null ? DASH : formatPrice(p.mark)}</td>
+            <td className="r">{p.marketValue === null ? DASH : formatMoney(p.marketValue)}</td>
+            <td className="r">
+              <PnlCell value={p.unrealisedPnl} />
+            </td>
+            <td className="r">
+              {p.unrealisedPct === null || p.unrealisedPct === undefined
+                ? DASH
+                : `${formatSigned(p.unrealisedPct)}%`}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+      <tfoot>
+        <tr data-testid="positions-total">
+          <th scope="row">Total</th>
+          <td />
+          <td />
+          <td />
+          <td className="r text-text-0">{formatMoney(totals.positionsValue)}</td>
+          <td className="r">
+            <PnlCell value={totals.unrealisedPnl} />
+          </td>
+          <td className="r">
+            {totals.unrealisedPct === null || totals.unrealisedPct === undefined
+              ? DASH
+              : `${formatSigned(totals.unrealisedPct)}%`}
+          </td>
+        </tr>
+      </tfoot>
+    </table>
   );
 }
 
@@ -219,71 +251,85 @@ function OrdersTabs({
   );
 }
 
-export function BottomPanel({
-  current,
+/** Panel 6: the positions of the account with their totals. */
+export function PositionsBody({ current }: { current: string }) {
+  const router = useRouter();
+  const portfolio = usePortfolio();
+  return (
+    <div
+      className="pn-body"
+      role="region"
+      aria-label="Positions table"
+      tabIndex={0}
+      data-testid="bottom-panel-positions"
+    >
+      {portfolio.data === null ? (
+        <p className="px-2 py-2 text-text-2" data-testid="bottom-positions-unavailable">
+          Your positions are not available right now.
+        </p>
+      ) : (
+        <PositionsTable
+          positions={portfolio.data.positions}
+          totals={portfolio.data}
+          current={current}
+          onOpen={(s) => router.push(`/instruments/${encodeURIComponent(s)}`)}
+        />
+      )}
+      {portfolio.failed ? (
+        <p className="px-2 py-1 text-[11px] text-stale" data-testid="bottom-positions-stale">
+          Could not refresh your positions; showing the last values.
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+/** The title of panel 6 with the number of open positions. */
+export function PositionsTitle() {
+  const portfolio = usePortfolio();
+  return (
+    <span data-testid="bottom-tab-positions">
+      {portfolio.data === null
+        ? 'Positions'
+        : `Positions (${String(portfolio.data.positions.length)})`}
+    </span>
+  );
+}
+
+const ORDER_TABS = ['open', 'history'] as const;
+type OrderTab = (typeof ORDER_TABS)[number];
+
+/** Panel 7: open orders or history (one poller serves both), then whatever the page adds below. */
+export function OrdersBody({
   ordersPollMs,
   refreshSignal,
-  bookPanel,
+  children,
 }: {
-  current: string;
   ordersPollMs: number;
   /** Bumped when an order was placed: the orders lists refresh at once. */
   refreshSignal: number;
-  /** The depth book, shown as the first tab of the phone's segmented control (absent on a wider screen, where it sits by the ticket). */
-  bookPanel?: ReactNode;
+  children?: React.ReactNode;
 }) {
-  const router = useRouter();
   const uid = useId();
-  const portfolio = usePortfolio();
-  const phone = useIsPhone() === true;
-  const TABS = phone ? PHONE_TABS : DESKTOP_TABS;
-  const [tab, setTab] = useState<Tab>('positions');
-  const chosen = useRef(false);
-  // the phone starts on the Book; a wider screen has no Book tab
-  useEffect(() => {
-    if (phone && !chosen.current) setTab('book');
-    if (!phone && tab === 'book') setTab('positions');
-  }, [phone, tab]);
+  const [tab, setTab] = useState<OrderTab>('open');
   const [openCount, setOpenCount] = useState<number | null>(null);
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
-  const positions = portfolio.data?.positions ?? [];
   const onOpenCount = useCallback((n: number) => setOpenCount(n), []);
-
-  const labels: Record<Tab, string> = {
-    book: 'Book',
-    positions: portfolio.data === null ? 'Positions' : `Positions (${String(positions.length)})`,
-    open:
-      openCount === null
-        ? phone
-          ? 'Orders'
-          : 'Open orders'
-        : `${phone ? 'Orders' : 'Open orders'} (${String(openCount)})`,
+  const labels: Record<OrderTab, string> = {
+    open: openCount === null ? 'Open orders' : `Open orders (${String(openCount)})`,
     history: 'History',
   };
-
   function onKey(e: React.KeyboardEvent, index: number): void {
-    const n = TABS.length;
-    const to =
-      e.key === 'ArrowRight' ? (index + 1) % n : e.key === 'ArrowLeft' ? (index + n - 1) % n : -1;
-    if (to < 0) return;
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
     e.preventDefault();
-    chosen.current = true;
-    setTab(TABS[to] as Tab);
+    const to = index === 0 ? 1 : 0;
+    setTab(ORDER_TABS[to] as OrderTab);
     tabRefs.current[to]?.focus();
   }
-
   return (
-    <section
-      aria-label="Your positions and orders"
-      data-testid="terminal-bottom"
-      className="card min-w-0 px-3 pb-3 pt-2 md:px-4"
-    >
-      <div
-        role="tablist"
-        aria-label="Positions and orders"
-        className={`mb-3 ${phone ? 'seg' : 'tabs'}`}
-      >
-        {TABS.map((t, i) => (
+    <>
+      <div role="tablist" aria-label="Orders" className="flex flex-none border-b border-line-soft">
+        {ORDER_TABS.map((t, i) => (
           <button
             key={t}
             ref={(el) => {
@@ -294,76 +340,32 @@ export function BottomPanel({
             id={`${uid}-${t}`}
             data-testid={`bottom-tab-${t}`}
             aria-selected={tab === t}
-            aria-controls={
-              t === 'book'
-                ? `${uid}-panel-book`
-                : t === 'positions'
-                  ? `${uid}-panel-positions`
-                  : `${uid}-panel-orders`
-            }
+            aria-controls={`${uid}-panel`}
             tabIndex={tab === t ? 0 : -1}
-            onClick={() => {
-              chosen.current = true;
-              setTab(t);
-            }}
+            onClick={() => setTab(t)}
             onKeyDown={(e) => onKey(e, i)}
-            data-on={tab === t}
-            className={phone ? 'seg-item !px-0.5 !text-[12px] whitespace-nowrap' : 'tab !min-h-11'}
+            className="term-tool"
           >
             {labels[t]}
           </button>
         ))}
       </div>
-      {phone ? (
+      <div className="pn-body px-2 py-1" role="region" aria-label="Orders list" tabIndex={0}>
         <div
           role="tabpanel"
-          id={`${uid}-panel-book`}
-          aria-labelledby={`${uid}-book`}
-          hidden={tab !== 'book'}
-          data-testid="bottom-panel-book"
+          id={`${uid}-panel`}
+          aria-labelledby={`${uid}-${tab}`}
+          data-testid={tab === 'history' ? 'bottom-panel-history' : 'bottom-panel-open'}
         >
-          {bookPanel}
-        </div>
-      ) : null}
-      <div
-        role="tabpanel"
-        id={`${uid}-panel-positions`}
-        aria-labelledby={`${uid}-positions`}
-        hidden={tab !== 'positions'}
-        data-testid="bottom-panel-positions"
-      >
-        {portfolio.data === null ? (
-          <p className="text-[13px] text-text-2" data-testid="bottom-positions-unavailable">
-            Your positions are not available right now.
-          </p>
-        ) : (
-          <PositionsTable
-            positions={positions}
-            current={current}
-            onOpen={(s) => router.push(`/instruments/${encodeURIComponent(s)}`)}
+          <OrdersTabs
+            view={tab}
+            onOpenCount={onOpenCount}
+            pollMs={ordersPollMs}
+            refreshSignal={refreshSignal}
           />
-        )}
-        {portfolio.failed ? (
-          <p className="mt-2 text-[12px] text-stale" data-testid="bottom-positions-stale">
-            Could not refresh your positions; showing the last values.
-          </p>
-        ) : null}
+        </div>
+        {children}
       </div>
-      {/* ONE orders list (one poller) serves both order tabs; it stays mounted so the open count is always known */}
-      <div
-        role="tabpanel"
-        id={`${uid}-panel-orders`}
-        aria-labelledby={`${uid}-${tab === 'history' ? 'history' : 'open'}`}
-        hidden={tab === 'positions' || tab === 'book'}
-        data-testid={tab === 'history' ? 'bottom-panel-history' : 'bottom-panel-open'}
-      >
-        <OrdersTabs
-          view={tab === 'history' ? 'history' : 'open'}
-          onOpenCount={onOpenCount}
-          pollMs={ordersPollMs}
-          refreshSignal={refreshSignal}
-        />
-      </div>
-    </section>
+    </>
   );
 }
