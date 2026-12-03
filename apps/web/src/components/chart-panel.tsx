@@ -346,7 +346,7 @@ export function ChartPanel(props: {
               : 'Chart unavailable: no quote right now.'}
           </div>
         ) : data.kind === 'loading' ? (
-          <div className="pt-6">
+          <div className="pt-[26px]">
             <ChartSkeleton />
           </div>
         ) : data.kind === 'unavailable' ? (
@@ -384,7 +384,7 @@ export function ChartPanel(props: {
                 updating.
               </p>
             ) : null}
-            <div className="min-h-6 px-1 py-1">
+            <div className="min-h-[26px] px-1 py-1">
               <Legend candle={shown} forming={shown !== undefined && shown.closed === false} />
             </div>
             {series === null ? null : (
