@@ -96,7 +96,12 @@ export function WatchlistRail({
     if (q.unknown.length > 0) forget(q.unknown);
   }, [q.unknown, forget]);
 
-  const COL = ['', 'w-[84px] text-right', 'w-[66px] text-right', 'w-[56px] text-right'] as const;
+  const COL = [
+    '',
+    'w-[80px] text-right',
+    'w-[60px] text-right text-[11px]',
+    'w-[50px] text-right text-[11px]',
+  ] as const;
   return (
     <div data-testid="watchlist" className="flex min-h-0 flex-1 flex-col">
       <div className="flex items-center gap-1 border-b border-line pl-2 pr-1 text-[10px] uppercase tracking-[0.06em] text-text-2">
@@ -167,7 +172,7 @@ export function WatchlistRail({
                     {...(onSelect === undefined ? {} : { onClick: onSelect })}
                     className={`flex min-w-0 flex-1 items-center gap-1 pl-2 text-text-0 hover:text-text-0 ${full === true ? 'min-h-12' : 'min-h-6'}`}
                   >
-                    <span className="flex min-w-0 flex-1 items-center gap-1.5">
+                    <span className="flex min-w-0 flex-1 items-center gap-1">
                       <span className={`truncate ${selected ? 'text-accent' : 'text-text-0'}`}>
                         {symbol}
                       </span>

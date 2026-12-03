@@ -408,8 +408,9 @@ export function InstrumentView(props: {
               market={props.market}
               refreshFailed={poll.refreshFailed}
               dayRange={dayRange}
+              status={<StatusBadge status={instrument.status} />}
               identity={
-                <div className="min-w-0">
+                <div className="min-w-0 max-w-[200px]">
                   <div className="flex flex-wrap items-center gap-x-2">
                     <h1 className="flex flex-wrap items-baseline gap-x-2">
                       <span
@@ -445,7 +446,7 @@ export function InstrumentView(props: {
                       Watchlist
                     </button>
                   </div>
-                  <p className="flex flex-wrap items-center gap-x-1.5 text-[10px] uppercase text-text-2">
+                  <p className="text-[10px] uppercase leading-[13px] text-text-2">
                     <span data-testid="instrument-name">{instrument.name}</span>
                     <span>
                       · {ASSET_CLASS_LABELS[instrument.assetClass]} · {instrument.source}
@@ -454,7 +455,6 @@ export function InstrumentView(props: {
                       {instrument.assetClass === 'CRYPTO' ? '' : `· ${instrument.exchange} `}·{' '}
                       {instrument.currency}
                     </span>
-                    <StatusBadge status={instrument.status} />
                   </p>
                 </div>
               }

@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { ListExecutionsResponse } from '@vantage/contracts';
 import type { ExecutionItem } from '@vantage/contracts';
 import { clientGet } from '../../lib/client-api';
-import { formatUtcShort } from '../../lib/format';
+import { formatUtcShort, formatUtcTime } from '../../lib/format';
 import { formatMoney, formatPrice, formatQty } from '../../lib/money';
 
 export function FillsTable({ pollMs, refreshSignal }: { pollMs: number; refreshSignal: number }) {
@@ -72,7 +72,9 @@ export function FillsTable({ pollMs, refreshSignal }: { pollMs: number; refreshS
         <tbody>
           {rows.map((e) => (
             <tr key={e.id} data-testid="fill-row">
-              <td className="text-text-2">{formatUtcShort(e.executedAt)}</td>
+              <td className="text-text-2" title={formatUtcShort(e.executedAt)}>
+                {formatUtcTime(e.executedAt)}
+              </td>
               <td className={e.side === 'BUY' ? 'text-up' : 'text-down'}>{e.side}</td>
               <th scope="row" className="text-accent">
                 {e.symbol}

@@ -41,6 +41,8 @@ export function QuotePanel(props: {
   dayRange: { readonly high: string; readonly low: string } | null;
   /** The instrument's symbol, name and controls. */
   identity?: ReactNode;
+  /** The instrument status badge, on the freshness line. */
+  status?: ReactNode;
 }) {
   const { instrument, quote, market, refreshFailed, identity, dayRange } = props;
   const line = marketLine(instrument.exchange, market);
@@ -56,7 +58,7 @@ export function QuotePanel(props: {
       <h2 id="quote-title" className="sr-only">
         Quote
       </h2>
-      <div className="flex flex-wrap items-end gap-x-3.5 gap-y-1.5">
+      <div className="flex flex-wrap items-end gap-x-3 gap-y-1.5">
         {identity}
         <span>
           <FlashPrice
@@ -91,12 +93,18 @@ export function QuotePanel(props: {
         </span>
         <Stat label="BID" value={quote.bid} id="quote-bid" />
         <Stat label="ASK" value={quote.ask} id="quote-ask" />
-        <Stat label="SPREAD" value={quote.spread} id="quote-spread" />
         <Stat label="24H HIGH" value={dayRange?.high} id="quote-high" />
         <Stat label="24H LOW" value={dayRange?.low} id="quote-low" />
       </div>
       <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] text-text-2">
+        {props.status}
         <FreshnessBadge state={quote.freshness} source={quote.source} asOf={quote.asOf} />
+        <span>
+          Spread{' '}
+          <span className="num text-text-1" data-testid="quote-spread">
+            {quote.spread === undefined ? DASH : formatPrice(quote.spread)}
+          </span>
+        </span>
         <span data-testid="quote-badge-detail" className="num">
           · {quote.source}
           {quote.asOf === null ? '' : ` · ${ageText(quote.ageSeconds)}`}
