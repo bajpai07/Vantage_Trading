@@ -1089,6 +1089,10 @@
   }
 }
 @media (max-width: 767px) {
+  /* the chart height a phone had before M13: the chart stays within the first screen */
+  .term-canvas {
+    height: clamp(220px, 38dvh, 320px);
+  }
   .term-tool {
     min-width: 44px;
     min-height: 44px;

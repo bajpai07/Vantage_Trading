@@ -23,7 +23,7 @@ export default function ThirdPartyNoticesPage() {
       <PublicHeader />
       <main
         id="main"
-        className="mx-auto w-full max-w-3xl flex-1 px-4 py-6"
+        className="mx-auto w-full max-w-3xl flex-1 px-4 py-6 [overflow-wrap:anywhere]"
         data-testid="notices-page"
       >
         <h1 className="mb-3 text-[20px] font-semibold text-text-0">Third-party notices</h1>
