@@ -96,7 +96,7 @@ export function QuotePanel(props: {
         <Stat label="24H HIGH" value={dayRange?.high} id="quote-high" />
         <Stat label="24H LOW" value={dayRange?.low} id="quote-low" />
       </div>
-      <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] text-text-2">
+      <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[length:var(--fs-label)] text-text-2">
         {props.status}
         <FreshnessBadge state={quote.freshness} source={quote.source} asOf={quote.asOf} />
         <span>
@@ -139,7 +139,10 @@ export function QuotePanel(props: {
         </div>
       ) : null}
       {!hasPrice ? (
-        <p className="mt-1 text-[12px] text-text-1" data-testid="quote-unavailable">
+        <p
+          className="mt-1 text-[length:var(--fs-body)] text-text-1"
+          data-testid="quote-unavailable"
+        >
           There is no usable price for this instrument right now, so it cannot be traded.
         </p>
       ) : null}

@@ -79,16 +79,16 @@ function PositionPanel({
     >
       <h3
         id="position-title"
-        className="mb-0.5 text-[10px] uppercase tracking-[0.08em] text-text-2"
+        className="mb-0.5 text-[length:var(--fs-label)] uppercase tracking-[0.08em] text-text-2"
       >
         Your position in {symbol}
       </h3>
       {position === undefined ? (
-        <p className="text-[13px] text-text-2" data-testid="position-error">
+        <p className="text-[length:var(--fs-body)] text-text-2" data-testid="position-error">
           Your position is not available right now.
         </p>
       ) : position === null ? (
-        <p className="text-[13px] text-text-1" data-testid="position-none">
+        <p className="text-[length:var(--fs-body)] text-text-1" data-testid="position-none">
           You do not hold {symbol}.
         </p>
       ) : (
@@ -135,15 +135,23 @@ function RecentOrders({
       className="mt-2 border-t border-line pt-1"
     >
       <div className="flex items-baseline justify-between gap-3">
-        <h3 id="recent-title" className="text-[10px] uppercase tracking-[0.08em] text-text-2">
+        <h3
+          id="recent-title"
+          className="text-[length:var(--fs-label)] uppercase tracking-[0.08em] text-text-2"
+        >
           Recent orders in {symbol}
         </h3>
-        <Link href="/orders" className="inline-flex min-h-6 items-center text-[11px]">
+        <Link
+          href="/orders"
+          className="inline-flex min-h-6 items-center text-[length:var(--fs-label)]"
+        >
           All orders
         </Link>
       </div>
       {orders === null ? (
-        <p className="text-[13px] text-text-2">Your recent orders are not available right now.</p>
+        <p className="text-[length:var(--fs-body)] text-text-2">
+          Your recent orders are not available right now.
+        </p>
       ) : orders.length === 0 ? (
         <p className="py-1 text-text-2">
           <span className="text-text-0">No {symbol} orders yet.</span> Orders you place in this
@@ -156,7 +164,7 @@ function RecentOrders({
               key={o.id}
               data-testid="recent-order"
               data-status={o.status}
-              className="py-1 text-[11px]"
+              className="py-1 text-[length:var(--fs-label)]"
             >
               <span className="num text-text-2">{formatUtcShort(o.createdAt)}</span>{' '}
               <span className={`font-medium ${o.side === 'BUY' ? 'text-up' : 'text-down'}`}>
@@ -433,7 +441,7 @@ export function InstrumentView(props: {
                       onClick={() => setHelpOpen(true)}
                       aria-label="Keyboard shortcuts"
                       title="Keyboard shortcuts"
-                      className="inline-flex size-6 items-center justify-center border border-line text-[11px] text-text-2 hover:bg-bg-3 hover:text-text-0 max-md:hidden"
+                      className="inline-flex size-6 items-center justify-center border border-line text-[length:var(--fs-label)] text-text-2 hover:bg-bg-3 hover:text-text-0 max-md:hidden"
                     >
                       ?
                     </button>
@@ -446,7 +454,7 @@ export function InstrumentView(props: {
                       Watchlist
                     </button>
                   </div>
-                  <p className="text-[10px] uppercase leading-[13px] text-text-2">
+                  <p className="text-[length:var(--fs-label)] uppercase leading-[1.3] text-text-2">
                     <span data-testid="instrument-name">{instrument.name}</span>
                     <span>
                       · {ASSET_CLASS_LABELS[instrument.assetClass]} · {instrument.source}

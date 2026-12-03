@@ -48,13 +48,13 @@ const LIVE = new Set(['REAL_TIME', 'DELAYED']);
 function Legend({ candle, forming }: { candle: CandleItem | undefined; forming: boolean }) {
   if (candle === undefined)
     return (
-      <p className="text-[12px] text-text-2" data-testid="chart-legend">
+      <p className="text-[length:var(--fs-body)] text-text-2" data-testid="chart-legend">
         {DASH}
       </p>
     );
   return (
     <p
-      className="num flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-text-3"
+      className="num flex flex-wrap gap-x-3 gap-y-0.5 text-[length:var(--fs-label)] text-text-3"
       data-testid="chart-legend"
       aria-live="off"
     >
@@ -323,7 +323,7 @@ export function ChartPanel(props: {
             EMA 20
           </button>
         </div>
-        <span className="ml-auto whitespace-nowrap text-[10px] text-text-2 max-[1359px]:hidden">
+        <span className="ml-auto whitespace-nowrap text-[length:var(--fs-label)] text-text-2 max-[1359px]:hidden">
           SIM CANDLES
         </span>
       </div>
@@ -339,7 +339,7 @@ export function ChartPanel(props: {
           <div
             role="status"
             data-testid="chart-unavailable"
-            className="term-canvas flex items-center justify-center px-6 text-center text-[13px] text-text-1"
+            className="term-canvas flex items-center justify-center px-6 text-center text-[length:var(--fs-body)] text-text-1"
           >
             {quote.freshness === 'STALE'
               ? 'Chart unavailable: quote is stale.'
@@ -353,7 +353,7 @@ export function ChartPanel(props: {
           <div
             role="status"
             data-testid="chart-no-candles"
-            className="term-canvas flex items-center justify-center px-6 text-center text-[13px] text-text-1"
+            className="term-canvas flex items-center justify-center px-6 text-center text-[length:var(--fs-body)] text-text-1"
           >
             No candles are available for this instrument.
           </div>
@@ -378,7 +378,7 @@ export function ChartPanel(props: {
               <p
                 role="status"
                 data-testid="chart-closed-note"
-                className="py-1 text-[12px] text-text-1"
+                className="py-1 text-[length:var(--fs-body)] text-text-1"
               >
                 The market is closed: these are the closed candles, the forming candle is not
                 updating.
@@ -437,7 +437,7 @@ export function ChartPanel(props: {
         )}
       </div>
       <p
-        className="border-t border-line px-2 py-1 text-[10px] leading-4 text-text-2"
+        className="border-t border-line px-2 py-1 text-[length:var(--fs-label)] leading-4 text-text-2"
         data-testid="chart-footer"
       >
         Candles are simulated and deterministic. The forming candle updates live; closed candles

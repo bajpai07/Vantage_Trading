@@ -98,13 +98,13 @@ export function WatchlistRail({
 
   const COL = [
     '',
-    'w-[80px] text-right',
-    'w-[60px] text-right text-[11px]',
-    'w-[50px] text-right text-[11px]',
+    'w-[82px] text-right',
+    'watch-chg w-[66px] text-right text-[length:var(--fs-label)]',
+    'w-[50px] text-right text-[length:var(--fs-label)]',
   ] as const;
   return (
     <div data-testid="watchlist" className="flex min-h-0 flex-1 flex-col">
-      <div className="flex items-center gap-1 border-b border-line pl-2 pr-1 text-[10px] uppercase tracking-[0.06em] text-text-2">
+      <div className="flex items-center gap-1 border-b border-line pl-2 pr-1 text-[length:var(--fs-label)] uppercase tracking-[0.06em] text-text-2">
         <span className="flex-1" aria-hidden="true">
           Sym
         </span>
@@ -179,7 +179,11 @@ export function WatchlistRail({
                       {quote === undefined ? null : <FreshnessDot state={quote.freshness} />}
                       {name === undefined ? null : (
                         <span
-                          className={full === true ? 'truncate text-[11px] text-text-2' : 'sr-only'}
+                          className={
+                            full === true
+                              ? 'truncate text-[length:var(--fs-label)] text-text-2'
+                              : 'sr-only'
+                          }
                         >
                           {name}
                         </span>
@@ -244,16 +248,18 @@ export function WatchlistRail({
             type="button"
             disabled={full_}
             onClick={() => toggle(current)}
-            className="min-h-6 w-full border border-line-strong px-2 text-left text-[11px] text-text-1 hover:bg-bg-3 disabled:opacity-50"
+            className="min-h-6 w-full border border-line-strong px-2 text-left text-[length:var(--fs-label)] text-text-1 hover:bg-bg-3 disabled:opacity-50"
           >
             <span aria-hidden="true">☆ </span>Add {current} to your watchlist
           </button>
           {full_ ? (
-            <p className="mt-1 text-[11px] text-text-2">The watchlist is full (50 symbols).</p>
+            <p className="mt-1 text-[length:var(--fs-label)] text-text-2">
+              The watchlist is full (50 symbols).
+            </p>
           ) : null}
         </div>
       ) : null}
-      <div className="flex flex-wrap gap-x-2 border-t border-line px-2 py-0.5 text-[10px] leading-4 text-text-2">
+      <div className="flex flex-wrap gap-x-2 border-t border-line px-2 py-0.5 text-[length:var(--fs-label)] leading-4 text-text-2">
         <p>
           {Object.values(q.quotes).every((x) => x.source === 'SIM' || x.source === 'FIXTURE')
             ? 'All prices are simulated. No real orders.'

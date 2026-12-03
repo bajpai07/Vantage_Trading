@@ -11,6 +11,7 @@ import { usePortfolioPoll } from '../lib/use-portfolio-poll';
 import type { PortfolioPoll } from '../lib/use-portfolio-poll';
 import { AppNav } from './app-nav';
 import { Brand } from './brand';
+import { DensityToggle } from './density-toggle';
 import { Footer } from './footer';
 import { IstClock } from './ist-clock';
 import { LogoutButton } from './logout-button';
@@ -70,7 +71,7 @@ export function Shell(props: {
           <div className="order-last w-full md:order-none md:w-[320px] md:min-w-[200px] md:shrink">
             <SearchBox />
           </div>
-          <span className="whitespace-nowrap text-[10px] tracking-[0.06em] text-text-2 max-[1359px]:hidden">
+          <span className="whitespace-nowrap text-[length:var(--fs-label)] tracking-[0.06em] text-text-2 max-[1359px]:hidden">
             TYPE A SYMBOL OR PART OF A NAME
           </span>
           <div className="ml-auto flex items-center gap-3">
@@ -80,12 +81,13 @@ export function Shell(props: {
             <span className="max-xl:hidden">
               <IstClock />
             </span>
-            <span className="flex items-center gap-1 border border-line-strong px-1.5 text-[10px] leading-4 tracking-[0.06em] text-text-1 max-md:hidden">
+            <span className="flex items-center gap-1 border border-line-strong px-1.5 text-[length:var(--fs-label)] leading-4 tracking-[0.06em] text-text-1 max-md:hidden">
               <span aria-hidden="true">{initial} ·</span>
               <span data-testid="user-name" className="max-w-32 truncate max-lg:hidden">
                 {props.displayName}
               </span>
             </span>
+            <DensityToggle />
             <LogoutButton />
           </div>
         </header>

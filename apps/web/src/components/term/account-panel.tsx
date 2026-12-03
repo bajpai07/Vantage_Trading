@@ -28,7 +28,7 @@ export function AccountFigures({ p, failed }: { p: PortfolioResponse | null; fai
   return (
     <div className="px-2.5 py-1.5" data-testid="account-figures">
       <div className="flex items-baseline justify-between gap-3 border-b border-line pb-1">
-        <span className="text-[10px] tracking-[0.08em] text-text-2">
+        <span className="text-[length:var(--fs-label)] tracking-[0.08em] text-text-2">
           EQUITY
           {failed ? (
             <span className="ml-1 text-stale" data-testid="header-equity-stale">

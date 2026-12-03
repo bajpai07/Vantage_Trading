@@ -18,7 +18,7 @@ export function Footer({
   return (
     <footer
       data-testid="virtual-money-notice"
-      className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-0.5 border-t border-line bg-bar px-2.5 pb-[calc(4rem+env(safe-area-inset-bottom))] pt-1 text-[10px] leading-4 tracking-[0.04em] text-text-2 max-md:justify-center max-md:text-center md:min-h-[var(--status-h)] md:py-[3px]"
+      className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-0.5 border-t border-line bg-bar px-2.5 pb-[calc(4rem+env(safe-area-inset-bottom))] pt-1 text-[length:var(--fs-label)] leading-4 tracking-[0.04em] text-text-2 max-md:justify-center max-md:text-center md:min-h-[var(--status-h)] md:py-[3px]"
     >
       {children}
       Virtual money — not real trading. VANTAGE is a simulator, not a brokerage.

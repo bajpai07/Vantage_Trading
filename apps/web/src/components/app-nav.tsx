@@ -21,7 +21,7 @@ const MORE = [
 export const TRADE_EVENT = 'vantage:trade';
 
 const TAB =
-  'flex min-h-12 w-full items-center justify-center border-t-2 font-[family-name:var(--font-cond)] text-[12px] font-semibold uppercase tracking-[0.1em]';
+  'flex min-h-12 w-full items-center justify-center border-t-2 font-[family-name:var(--font-cond)] text-[length:var(--fs-body)] font-semibold uppercase tracking-[0.1em]';
 
 /**
  * Primary navigation: the F-key bar on wider screens, a bottom tab bar (Chart, Trade, Positions, Orders, More) below
@@ -47,13 +47,13 @@ export function AppNav() {
             <Link
               href={f.href}
               aria-current={at(f.match) ? 'page' : undefined}
-              className={`flex items-center gap-1.5 border-r border-line-soft px-3 font-[family-name:var(--font-cond)] text-[11px] font-medium uppercase tracking-[0.08em] text-accent hover:bg-bg-2 hover:text-accent ${
+              className={`flex items-center gap-1.5 border-r border-line-soft px-3 font-[family-name:var(--font-cond)] text-[length:var(--fs-label)] font-medium uppercase tracking-[0.08em] text-accent hover:bg-bg-2 hover:text-accent ${
                 at(f.match) ? 'bg-bg-3 shadow-[inset_0_-2px_0_var(--accent)]' : ''
               }`}
             >
               <b
                 aria-hidden="true"
-                className="bg-fkey px-1 font-mono text-[10px] font-semibold leading-[14px] text-ink"
+                className="bg-fkey px-1 font-mono text-[length:var(--fs-label)] font-semibold leading-[1.3] text-ink"
               >
                 {f.key}
               </b>
@@ -74,7 +74,7 @@ export function AppNav() {
               <Link
                 href={href}
                 aria-current={at(href) ? 'page' : undefined}
-                className="flex min-h-12 items-center px-4 text-[13px] text-text-0 hover:text-text-0"
+                className="flex min-h-12 items-center px-4 text-[length:var(--fs-body)] text-text-0 hover:text-text-0"
               >
                 {label}
               </Link>

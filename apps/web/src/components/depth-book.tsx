@@ -59,7 +59,7 @@ function Row({
       <td className={`${CELL} num relative text-right text-text-1`} data-testid="depth-size">
         {formatQty(row.size)}
       </td>
-      <td className="relative whitespace-nowrap p-0 text-[11px]">
+      <td className="relative whitespace-nowrap p-0 text-[length:var(--fs-label)]">
         {row.mine.map((o) => (
           <span
             key={o.orderId}
@@ -78,7 +78,7 @@ function Row({
 function Outside({ orders }: { orders: readonly MyDepthOrder[] }) {
   if (orders.length === 0) return null;
   return (
-    <div data-testid="depth-outside" className="mt-2 px-4 text-[12px] text-text-1">
+    <div data-testid="depth-outside" className="mt-2 px-4 text-[length:var(--fs-body)] text-text-1">
       <p className="font-medium text-text-0">Your orders outside the visible book</p>
       <ul className="mt-0.5">
         {orders.map((o) => (
@@ -120,10 +120,10 @@ function Book({
   }, []);
   return (
     <>
-      <table className="relative w-full text-[12px]" data-testid="depth-table">
+      <table className="relative w-full text-[length:var(--fs-body)]" data-testid="depth-table">
         <caption className="sr-only">Simulated order book for {symbol}</caption>
         <thead>
-          <tr className="text-[11px] text-text-3">
+          <tr className="text-[length:var(--fs-label)] text-text-3">
             <th scope="col" className={`${CELL} text-left font-normal`}>
               Price (USD)
             </th>
@@ -156,7 +156,7 @@ function Book({
                 <span className="num font-semibold text-accent" data-testid="depth-mid">
                   {formatMoney(depth.mid)}
                 </span>
-                <span className="num text-[11px] text-text-3">
+                <span className="num text-[length:var(--fs-label)] text-text-3">
                   mid · informational · Spread{' '}
                   <span data-testid="depth-spread">{formatMoney(depth.spread)}</span>
                   {depth.spreadPct === null || depth.spreadPct === undefined ? null : (
@@ -178,7 +178,11 @@ function Book({
           ))}
         </tbody>
       </table>
-      <p id={hintId} data-testid="depth-pick-hint" className="px-2 py-1 text-[10px] text-text-2">
+      <p
+        id={hintId}
+        data-testid="depth-pick-hint"
+        className="px-2 py-1 text-[length:var(--fs-label)] text-text-2"
+      >
         {canPick
           ? 'Select a price to copy it into the limit price.'
           : 'Switch the order ticket to Limit to copy a price from the book.'}
@@ -211,7 +215,7 @@ export function DepthBook({
     <div data-testid="depth-panel" className="flex min-h-0 flex-1 flex-col">
       <p
         data-testid="depth-honesty"
-        className="flex-none px-2 py-0.5 text-[10px] leading-[13px] text-text-2"
+        className="flex-none px-2 py-0.5 text-[length:var(--fs-label)] leading-[1.3] text-text-2"
       >
         {DEPTH_NOTE}
       </p>
@@ -219,7 +223,7 @@ export function DepthBook({
         <p
           role="status"
           data-testid="depth-loading"
-          className="px-4 text-[13px] text-text-2 md:min-h-[580px]"
+          className="px-4 text-[length:var(--fs-body)] text-text-2 md:min-h-[580px]"
         >
           Loading depth…
         </p>
@@ -228,7 +232,11 @@ export function DepthBook({
           <Alert kind="info">Depth is not available right now. It will retry shortly.</Alert>
         </div>
       ) : state.depth.levels === null ? (
-        <p role="status" data-testid="depth-unavailable" className="px-4 text-[13px] text-text-1">
+        <p
+          role="status"
+          data-testid="depth-unavailable"
+          className="px-4 text-[length:var(--fs-body)] text-text-1"
+        >
           {unavailableMessage(state.depth.freshness)}
         </p>
       ) : (

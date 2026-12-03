@@ -36,7 +36,7 @@ const SELL_BUTTON = 'btn btn-sell btn-lg w-full';
 
 /** One line of the estimate or review block. */
 const ROWS = 'num grid grid-cols-[auto_1fr] gap-y-2 [&>dt]:pr-4';
-const RESULT_ROWS = `well ${ROWS} mb-4 px-3.5 py-3 text-[13px]`;
+const RESULT_ROWS = `well ${ROWS} mb-4 px-3.5 py-3 text-[length:var(--fs-body)]`;
 
 /** The round badge of a result: a glyph and, in the heading beside it, the words. */
 function ResultMark({ tone, glyph }: { tone: 'up' | 'down' | 'accent'; glyph: string }) {
@@ -413,7 +413,7 @@ export function OrderTicket(props: {
                   className="sr-only"
                   data-testid={`side-${side.toLowerCase()}`}
                 />
-                <span aria-hidden="true" className="text-[9px]">
+                <span aria-hidden="true" className="text-[length:var(--fs-label)]">
                   {side === 'BUY' ? '▲ ' : '▼ '}
                 </span>
                 {side === 'BUY' ? 'Buy' : 'Sell'}
@@ -454,7 +454,7 @@ export function OrderTicket(props: {
               {stepDecimals(instrument.qtyStep) === 0 ? 'Quantity (whole shares)' : 'Quantity'}
             </label>
             {typeof serverMax === 'string' && qtyComplete(serverMax) ? (
-              <span className="text-[12px] text-text-3">
+              <span className="text-[length:var(--fs-body)] text-text-3">
                 Max <span className="num text-text-2">{formatQty(serverMax)}</span>
               </span>
             ) : null}
@@ -489,7 +489,7 @@ export function OrderTicket(props: {
             />
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute right-[72px] text-[12px] font-semibold text-text-3"
+              className="pointer-events-none absolute right-[72px] text-[length:var(--fs-body)] font-semibold text-text-3"
             >
               {unit}
             </span>
@@ -500,7 +500,7 @@ export function OrderTicket(props: {
               disabled={maxReason !== null || maxBusy}
               aria-label={`Max: fill the largest quantity you can ${t.side === 'BUY' ? 'buy' : 'sell'}`}
               aria-busy={maxBusy}
-              className="absolute right-2 inline-flex h-8 items-center rounded-md border border-accent-line bg-accent-bg px-3 text-[12px] font-semibold text-accent-text hover:brightness-125 disabled:cursor-not-allowed disabled:opacity-50 max-md:h-11"
+              className="absolute right-2 inline-flex h-8 items-center rounded-md border border-accent-line bg-accent-bg px-3 text-[length:var(--fs-body)] font-semibold text-accent-text hover:brightness-125 disabled:cursor-not-allowed disabled:opacity-50 max-md:h-11"
             >
               Max
             </button>
@@ -508,13 +508,17 @@ export function OrderTicket(props: {
           <p
             id="ticket-qty-help"
             data-testid="ticket-qty-help"
-            className="mt-1.5 text-[11px] text-text-3"
+            className="mt-1.5 text-[length:var(--fs-label)] text-text-3"
           >
             {stepDecimals(instrument.qtyStep) === 0
               ? `Whole shares only · minimum ${formatQty(instrument.minQty)}`
               : `Steps of ${formatQty(instrument.qtyStep)} · minimum ${formatQty(instrument.minQty)}`}
           </p>
-          <p role="status" data-testid="ticket-max-note" className="text-[12px] text-text-1">
+          <p
+            role="status"
+            data-testid="ticket-max-note"
+            className="text-[length:var(--fs-body)] text-text-1"
+          >
             {maxNote}
           </p>
         </div>
@@ -563,7 +567,7 @@ export function OrderTicket(props: {
                   data-testid="ticket-tif"
                   value={t.tif}
                   onChange={(e) => dispatch({ type: 'setTif', tif: e.target.value as Tif })}
-                  className={`${inputClass} !w-auto !px-2.5 !text-[13px] max-md:!text-[16px]`}
+                  className={`${inputClass} !w-auto !px-2.5 !text-[length:var(--fs-body)] max-md:!text-[16px]`}
                 >
                   <option value="DAY">Day</option>
                   <option value="GTC">Good till cancelled</option>
@@ -573,13 +577,16 @@ export function OrderTicket(props: {
             <p
               id="ticket-limit-help"
               data-testid="ticket-limit-help"
-              className="mt-1.5 text-[11px] text-text-3"
+              className="mt-1.5 text-[length:var(--fs-label)] text-text-3"
             >
               Price step {formatPrice(instrument.tickSize)}. A buy holds its cash, a sell holds its
               quantity, until the order fills, is cancelled or expires.
             </p>
             {evaluable ? null : (
-              <p data-testid="limit-rest-note" className="mt-1 text-[12px] text-text-1">
+              <p
+                data-testid="limit-rest-note"
+                className="mt-1 text-[length:var(--fs-body)] text-text-1"
+              >
                 The market is not live right now: this order will be evaluated when the market is
                 open and the quote is live.
               </p>
@@ -588,12 +595,12 @@ export function OrderTicket(props: {
         ) : null}
 
         <div
-          className={`border-t border-line-soft pt-1.5 text-[12px] transition-opacity ${updating ? 'opacity-60' : ''}`}
+          className={`border-t border-line-soft pt-1.5 text-[length:var(--fs-body)] transition-opacity ${updating ? 'opacity-60' : ''}`}
           data-testid="ticket-estimate"
           aria-busy={t.preview.status === 'loading'}
         >
           <p
-            className="mb-1 text-[10px] leading-[14px] text-text-2"
+            className="mb-1 text-[length:var(--fs-label)] leading-[1.3] text-text-2"
             data-testid="estimate-label"
             title={est?.disclaimer}
           >
@@ -646,7 +653,7 @@ export function OrderTicket(props: {
             id="ticket-reason"
             data-testid="ticket-reason"
             data-reason={reason === null ? 'none' : 'blocked'}
-            className={`text-[12px] text-text-1 ${reason === null ? '' : 'mb-2'}`}
+            className={`text-[length:var(--fs-body)] text-text-1 ${reason === null ? '' : 'mb-2'}`}
           >
             {reason === null ? null : (
               <>
@@ -666,7 +673,7 @@ export function OrderTicket(props: {
             {t.side === 'BUY' ? 'Buy' : 'Sell'} {symbol}
             {t.kind === 'LIMIT' ? ' (limit)' : ''}
           </button>
-          <p className="mt-1 text-center text-[10px] leading-[14px] text-text-2">
+          <p className="mt-1 text-center text-[length:var(--fs-label)] leading-[1.3] text-text-2">
             IDEMPOTENT · LEDGER-BACKED · NO PARTIAL FILLS
             <br />
             You confirm on the next step. The server decides the fill price. Virtual money,
@@ -699,7 +706,7 @@ export function OrderTicket(props: {
             >
               Review your order
             </h2>
-            <p className="mb-3 text-[13px]" data-testid="review-summary">
+            <p className="mb-3 text-[length:var(--fs-body)]" data-testid="review-summary">
               <strong className={t.attempt.side === 'BUY' ? 'text-up' : 'text-down'}>
                 {t.attempt.side === 'BUY' ? 'Buy' : 'Sell'}
               </strong>{' '}
@@ -725,7 +732,10 @@ export function OrderTicket(props: {
               )}
             </p>
             {t.attempt.kind === 'LIMIT' ? (
-              <p className="mb-3 text-[13px] text-text-0" data-testid="review-mode">
+              <p
+                className="mb-3 text-[length:var(--fs-body)] text-text-0"
+                data-testid="review-mode"
+              >
                 {t.attempt.estimate.marketable === true
                   ? `Fills now at about ${t.attempt.estimate.estimatedPrice === null ? DASH : formatPrice(t.attempt.estimate.estimatedPrice)}.`
                   : 'Resting until filled, cancelled or expired.'}
@@ -784,7 +794,10 @@ export function OrderTicket(props: {
                 {formatMoney(t.attempt.estimate.estimatedCashAfter)}
               </dd>
             </dl>
-            <p className="mb-3 text-[12px] text-text-2" data-testid="review-disclaimer">
+            <p
+              className="mb-3 text-[length:var(--fs-body)] text-text-2"
+              data-testid="review-disclaimer"
+            >
               Estimate — final price is decided when the order executes. Based on the price as of{' '}
               <span className="num">{formatUtc(t.attempt.estimate.quote.asOf)}</span> (
               {t.attempt.estimate.quote.freshness}, source {t.attempt.estimate.quote.source}).
@@ -792,7 +805,10 @@ export function OrderTicket(props: {
             </p>
             <div aria-live="polite" role="status" data-testid="review-status">
               {t.phase === 'submitting' ? (
-                <p className="mb-3 text-[13px] text-text-0" data-testid="awaiting-server">
+                <p
+                  className="mb-3 text-[length:var(--fs-body)] text-text-0"
+                  data-testid="awaiting-server"
+                >
                   Awaiting server… Please do not close this window.
                 </p>
               ) : null}
@@ -849,7 +865,10 @@ export function OrderTicket(props: {
               <ResultMark tone="accent" glyph="●" />
               Order placed
             </h2>
-            <p className="mb-2 text-[13px] text-text-0" data-testid="result-accepted-text">
+            <p
+              className="mb-2 text-[length:var(--fs-body)] text-text-0"
+              data-testid="result-accepted-text"
+            >
               Your limit order is resting until it fills, you cancel it or it expires.
             </p>
             <dl className={RESULT_ROWS}>
@@ -878,7 +897,11 @@ export function OrderTicket(props: {
               </dd>
             </dl>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <Link href="/orders" className="text-[13px] underline" data-testid="result-link">
+              <Link
+                href="/orders"
+                className="text-[length:var(--fs-body)] underline"
+                data-testid="result-link"
+              >
                 View in your orders
               </Link>
               <button
@@ -934,13 +957,17 @@ export function OrderTicket(props: {
                 </dd>
               </dl>
             )}
-            <p className="mb-3 text-[12px] text-text-2">
+            <p className="mb-3 text-[length:var(--fs-body)] text-text-2">
               Filled against the quote as of{' '}
               <span className="num">{formatUtc(t.outcome.order.execution?.executedAt)}</span> (
               {t.outcome.order.execution?.quoteSource}). Simulated order, virtual money.
             </p>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <Link href="/orders" className="text-[13px] underline" data-testid="result-link">
+              <Link
+                href="/orders"
+                className="text-[length:var(--fs-body)] underline"
+                data-testid="result-link"
+              >
                 View in your orders
               </Link>
               <button
@@ -966,18 +993,21 @@ export function OrderTicket(props: {
               <ResultMark tone="down" glyph="✕" />
               Order not filled
             </h2>
-            <p className="mb-2 text-[13px] text-text-0" data-testid="result-reason">
+            <p
+              className="mb-2 text-[length:var(--fs-body)] text-text-0"
+              data-testid="result-reason"
+            >
               {rejectMessage(t.outcome.order.rejectCode, {
                 qtyStep: instrument.qtyStep,
                 minQty: instrument.minQty,
                 assetClass: instrument.assetClass,
               })}
             </p>
-            <p className="mb-3 text-[12px] text-text-2">
+            <p className="mb-3 text-[length:var(--fs-body)] text-text-2">
               Nothing was changed: no money moved and no shares were bought or sold.
             </p>
             {t.outcome.order.rejectCode === 'PRICE_MOVED' ? (
-              <p className="mb-3 text-[13px]" data-testid="price-moved">
+              <p className="mb-3 text-[length:var(--fs-body)]" data-testid="price-moved">
                 The current {t.side === 'BUY' ? 'ask' : 'bid'} is{' '}
                 <span className="num text-text-0" data-testid="price-moved-new-price">
                   {refPrice === null ? DASH : formatPrice(refPrice)}

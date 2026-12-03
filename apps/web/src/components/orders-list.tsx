@@ -236,7 +236,7 @@ export function OrdersList({
             )}
           </div>
           {openOrders.length === 0 ? (
-            <p className="text-[13px] text-text-2" data-testid="open-orders-empty">
+            <p className="text-[length:var(--fs-body)] text-text-2" data-testid="open-orders-empty">
               No open orders. A limit order that is not filled right away rests here until it fills,
               you cancel it or it expires.
             </p>
@@ -248,7 +248,11 @@ export function OrdersList({
               className="space-y-2"
             >
               {openOrders.map((o) => (
-                <li key={o.id} data-testid="open-order-row" className="well p-3 text-[13px]">
+                <li
+                  key={o.id}
+                  data-testid="open-order-row"
+                  className="well p-3 text-[length:var(--fs-body)]"
+                >
                   <div className="flex items-center justify-between gap-3">
                     <span className="flex items-center gap-2.5">
                       <span className={`pill ${o.side === 'BUY' ? 'pill-gain' : 'pill-loss'}`}>
@@ -261,7 +265,7 @@ export function OrdersList({
                       {formatQty(o.qty)}
                     </span>
                   </div>
-                  <dl className="mt-3 grid grid-cols-2 items-start gap-x-4 gap-y-2 text-[12px] [&>div]:flex-col [&>div]:items-start [&>div]:gap-0.5 [&_dd]:text-left [&_dd]:font-semibold [&_dd]:text-text-0">
+                  <dl className="mt-3 grid grid-cols-2 items-start gap-x-4 gap-y-2 text-[length:var(--fs-body)] [&>div]:flex-col [&>div]:items-start [&>div]:gap-0.5 [&_dd]:text-left [&_dd]:font-semibold [&_dd]:text-text-0">
                     <CardRow label="Placed" value={formatUtcShort(o.createdAt)} />
                     <CardRow label="Type" value={typeLabel(o)} testId="open-order-type" />
                     <CardRow label="Held" value={heldLabel(o) ?? '—'} testId="open-order-held" />
@@ -385,7 +389,7 @@ export function OrdersList({
                   key={o.id}
                   data-testid="order-row"
                   data-status={o.status}
-                  className="well p-3 text-[13px]"
+                  className="well p-3 text-[length:var(--fs-body)]"
                 >
                   <div className="flex items-baseline justify-between gap-3">
                     <span className="font-semibold text-text-0">
@@ -397,7 +401,7 @@ export function OrdersList({
                     </span>
                     <span className="num text-text-0">{formatQty(o.qty)}</span>
                   </div>
-                  <div className="mt-1 flex items-baseline justify-between gap-3 text-[12px]">
+                  <div className="mt-1 flex items-baseline justify-between gap-3 text-[length:var(--fs-body)]">
                     <span className="num text-text-2">{formatUtcShort(o.createdAt)}</span>
                     <span className="num text-text-1">{typeLabel(o)}</span>
                   </div>
@@ -410,7 +414,10 @@ export function OrdersList({
                       <StatusChip status={o.status} />
                     )}
                   </div>
-                  <p className="mt-1 text-[12px] text-text-1" data-testid="order-result">
+                  <p
+                    className="mt-1 text-[length:var(--fs-body)] text-text-1"
+                    data-testid="order-result"
+                  >
                     {o.status === 'FILLED' && o.execution !== null ? (
                       <span className="num">
                         {formatQty(o.execution.qty)} @ {formatPrice(o.execution.price)} · notional{' '}
@@ -437,7 +444,7 @@ export function OrdersList({
               tabIndex={0}
             >
               <table
-                className="table table-tight min-w-[640px] !text-[12px]"
+                className="table table-tight min-w-[640px] !text-[length:var(--fs-body)]"
                 data-testid="orders-table"
               >
                 <caption className="sr-only">Your orders, newest first</caption>
@@ -534,7 +541,10 @@ export function OrdersList({
               </button>
             </div>
           ) : (
-            <p className="mt-3 text-center text-[12px] text-text-2" data-testid="end-of-list">
+            <p
+              className="mt-3 text-center text-[length:var(--fs-body)] text-text-2"
+              data-testid="end-of-list"
+            >
               That is every order.
             </p>
           )}

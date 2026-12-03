@@ -117,7 +117,7 @@
   --bar: #0b0c0e;
   --gap: #16181c;
   --fkey: #ff7a00;
-  --row-h: 20px;
+  --row-h: 24px; /* globals.css sets it per density */
   --fkeybar-h: 26px;
   --status-h: 22px;
 

@@ -289,7 +289,7 @@ export default function PriceChart(props: PriceChartProps) {
   }, [props.series, props.dataKey]);
 
   return (
-    <div className="relative">
+    <div className="term-chart relative">
       <div ref={host} data-testid="price-chart-canvas" className="term-canvas" />
       <div ref={tip} hidden data-testid="chart-tooltip" aria-hidden="true" className="chart-tip">
         <div ref={tipPrice} className="num font-semibold text-text-0" />

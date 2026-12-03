@@ -55,7 +55,7 @@ function PositionsTable({
             data-testid="bottom-position-row"
             data-symbol={p.symbol}
             aria-current={p.symbol === current ? 'true' : undefined}
-            className={`rounded-md border border-line p-3 text-[13px] ${p.symbol === current ? 'bg-bg-3' : 'bg-bg-1'}`}
+            className={`rounded-md border border-line p-3 text-[length:var(--fs-body)] ${p.symbol === current ? 'bg-bg-3' : 'bg-bg-1'}`}
           >
             <button
               type="button"
@@ -66,16 +66,18 @@ function PositionsTable({
             >
               {p.symbol}
               {p.valuation === 'UNAVAILABLE' ? (
-                <span className="ml-2 text-[11px] font-normal text-stale">no usable price</span>
+                <span className="ml-2 text-[length:var(--fs-label)] font-normal text-stale">
+                  no usable price
+                </span>
               ) : null}
             </button>
-            <dl className="mt-1 space-y-1 text-[12px]">
+            <dl className="mt-1 space-y-1 text-[length:var(--fs-body)]">
               <div className="flex items-baseline justify-between gap-3">
                 <dt className="text-text-2">Qty</dt>
                 <dd className="num text-right">
                   {formatQty(p.qty)}
                   {isZeroDecimal(p.qtyReserved) ? null : (
-                    <span className="block text-[11px] text-text-2">
+                    <span className="block text-[length:var(--fs-label)] text-text-2">
                       {formatQty(p.qtyReserved)} reserved
                     </span>
                   )}
@@ -148,13 +150,15 @@ function PositionsTable({
                 {p.symbol}
               </button>
               {p.valuation === 'UNAVAILABLE' ? (
-                <span className="ml-2 text-[10px] text-stale">no usable price</span>
+                <span className="ml-2 text-[length:var(--fs-label)] text-stale">
+                  no usable price
+                </span>
               ) : null}
             </th>
             <td className="r">
               {formatQty(p.qty)}
               {isZeroDecimal(p.qtyReserved) ? null : (
-                <span className="block text-[10px] text-text-2">
+                <span className="block text-[length:var(--fs-label)] text-text-2">
                   {formatQty(p.qtyReserved)} reserved
                 </span>
               )}
@@ -276,7 +280,10 @@ export function PositionsBody({ current }: { current: string }) {
         />
       )}
       {portfolio.failed ? (
-        <p className="px-2 py-1 text-[11px] text-stale" data-testid="bottom-positions-stale">
+        <p
+          className="px-2 py-1 text-[length:var(--fs-label)] text-stale"
+          data-testid="bottom-positions-stale"
+        >
           Could not refresh your positions; showing the last values.
         </p>
       ) : null}
