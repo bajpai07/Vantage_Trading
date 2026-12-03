@@ -189,6 +189,7 @@ test.describe('accessibility, keyboard and phone width', () => {
     await expect(page.getByTestId('ticket-limit')).toHaveValue('89970.72');
 
     await page.setViewportSize({ width: 375, height: 800 });
+    await page.getByTestId('pane-tab-depth').click(); // M13: one panel at a time
     await expect(page.getByTestId('depth-ready')).toBeVisible();
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

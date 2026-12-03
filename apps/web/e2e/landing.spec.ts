@@ -72,7 +72,7 @@ test('the chart opens with candles; the switch goes to Line and back with the sa
   await page.goto('/instruments/BTC-USD');
   await expect(page.getByTestId('chart-ready')).toBeVisible({ timeout: 20_000 });
   const candles = page.getByTestId('chart-kind-candles');
-  const line = page.getByTestId('chart-kind-area');
+  const line = page.getByTestId('chart-kind-line');
   await expect(candles).toHaveText('Candles');
   await expect(line).toHaveText('Line');
   await expect(candles).toHaveAttribute('aria-pressed', 'true');
@@ -89,7 +89,7 @@ test('the chart opens with candles; the switch goes to Line and back with the sa
   await line.click();
   await expect(line).toHaveAttribute('aria-pressed', 'true');
   await expect(candles).toHaveAttribute('aria-pressed', 'false');
-  await expect(page.getByTestId('chart-ready')).toHaveAttribute('aria-label', /^Area chart/);
+  await expect(page.getByTestId('chart-ready')).toHaveAttribute('aria-label', /^Line chart/);
   await expect(page.getByTestId('legend-c')).toHaveText(close ?? '');
   // the choice lasts for the visit: another symbol, reached inside the app, keeps it
   await page.locator('[data-testid="watch-row"][data-symbol="ETH-USD"] a').click();

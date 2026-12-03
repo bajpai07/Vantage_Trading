@@ -1020,11 +1020,19 @@
 }
 @media (max-width: 767px) {
   /* a phone: the ticket is the bottom sheet, so its panel is only the sheet's holder */
-  .term-grid [data-pane='ticket'] {
+  /* the attribute pair outranks the one-panel rule above, which would otherwise hide the sheet */
+  .term-grid [data-pane='ticket'][data-active] {
+    min-height: 0;
     display: contents;
   }
   .term-grid [data-pane='ticket'] > .ph {
     display: none;
+  }
+}
+@media (max-width: 767px) {
+  .term-tool {
+    min-width: 44px;
+    min-height: 44px;
   }
 }
 @media (min-width: 768px) {

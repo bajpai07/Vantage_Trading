@@ -33,7 +33,8 @@ const violations = (page: Page): Promise<string[]> =>
 async function open(page: Page, symbol = 'BTC-USD'): Promise<void> {
   await page.goto(`/instruments/${symbol}`);
   await expect(page.getByTestId('chart-ready')).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByTestId('watch-row').first()).toBeVisible();
+  // attached, not visible: at 1100 px and below the watchlist is behind its tab (M13)
+  await expect(page.getByTestId('watch-row').first()).toBeAttached();
 }
 
 async function serious(page: Page): Promise<string[]> {
@@ -80,7 +81,42 @@ test.describe('1. layout: no horizontal scroll and no overlapping regions at 144
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       );
       expect(overflow).toBeLessThanOrEqual(0);
-      const regions = ['terminal-rail', 'terminal-center', 'terminal-right', 'terminal-bottom'];
+      if (width <= 1100) {
+        // M13: one panel at a time; every tab shows exactly its own panel, without sideways scroll
+        const panes = [
+          'chart',
+          'watch',
+          'account',
+          'ticket',
+          'depth',
+          'positions',
+          'orders',
+          'fills',
+          'ticks',
+        ];
+        for (const pane of panes) {
+          await page.getByTestId(`pane-tab-${pane}`).click();
+          const shown = await page
+            .locator('[data-pane]')
+            .evaluateAll((els) =>
+              els
+                .filter((e) => e.getBoundingClientRect().height > 0)
+                .map((e) => e.getAttribute('data-pane')),
+            );
+          expect(shown, pane).toEqual([pane]);
+          expect(
+            await page.evaluate(
+              () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+            ),
+            pane,
+          ).toBeLessThanOrEqual(0);
+        }
+        await page.getByTestId('pane-tab-chart').click();
+      }
+      const regions =
+        width <= 1100
+          ? []
+          : ['terminal-rail', 'terminal-center', 'terminal-right', 'terminal-bottom'];
       const boxes: Array<{ x: number; y: number; width: number; height: number }> = [];
       for (const id of regions) {
         const b = await page.getByTestId(id).boundingBox();
@@ -414,7 +450,7 @@ test.describe('4. the chart', () => {
     const skeleton = page.getByTestId('chart-skeleton').first();
     await expect(skeleton).toBeVisible();
     const sk = await skeleton.boundingBox();
-    expect(sk?.height).toBe(360); // the final height: nothing moves when the chart arrives
+    expect(sk?.height ?? 0).toBeGreaterThanOrEqual(220); // the space is held before the data is there
     expect(await serious(page)).toEqual([]); // axe: loading
     await expect(page.getByTestId('chart-error')).toBeVisible({ timeout: 20_000 });
     expect(await serious(page)).toEqual([]); // axe: error

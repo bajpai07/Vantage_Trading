@@ -94,6 +94,7 @@ test('items 7 and 9: at 1024 px no watchlist symbol is cut off and the header ke
   await page.setViewportSize({ width: 1024, height: 800 });
   await register(page);
   await page.goto('/instruments/AAPL');
+  await page.getByTestId('pane-tab-watch').click(); // M13: one panel at a time at this width
   await expect(page.getByTestId('watch-row').first()).toBeVisible();
   // measure only once the quotes (and so the freshness dots) are in: the dot is part of the row's width
   await expect(page.getByTestId('watch-dot').first()).toBeVisible();
@@ -317,5 +318,5 @@ test('T4 follow-up: server names are longer than the old static ones, yet every 
   expect(heights.length).toBeGreaterThan(8);
   expect(Math.max(...heights) - Math.min(...heights)).toBeLessThanOrEqual(2);
   // control: a row really is measured (non-zero heights)
-  expect(Math.min(...heights)).toBeGreaterThan(40);
+  expect(Math.min(...heights)).toBeGreaterThanOrEqual(24); // M13: one 24 px line per symbol
 });

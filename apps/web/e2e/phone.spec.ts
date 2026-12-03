@@ -402,15 +402,16 @@ test.describe('the bottom sheet on an iPhone 13', () => {
     await page.getByTestId('result-close').tap();
     await expect(page.getByTestId('ticket-sheet')).toHaveAttribute('data-open', 'false');
     // the phone Orders panel lists it with a Cancel button
+    await page.getByTestId('pane-tab-orders').tap();
     const tab = page.getByTestId('bottom-tab-open');
-    await expect(tab).toHaveText('Orders (1)', { timeout: 20_000 });
+    await expect(tab).toHaveText('Open orders (1)', { timeout: 20_000 });
     await tab.tap();
     await expect(page.getByTestId('open-order-row')).toHaveCount(1);
     await page.getByTestId('cancel-button').tap();
     await expect(page.getByTestId('cancel-notice')).toContainText(
       'Cancelled. 224.97475 is back in your cash.',
     );
-    await expect(tab).toHaveText('Orders (0)', { timeout: 20_000 });
+    await expect(tab).toHaveText('Open orders (0)', { timeout: 20_000 });
     expect(await violations(page)).toEqual([]);
   });
 
@@ -419,6 +420,7 @@ test.describe('the bottom sheet on an iPhone 13', () => {
   }) => {
     await register(page);
     await openInstrument(page);
+    await page.getByTestId('pane-tab-depth').tap();
     await expect(page.getByTestId('depth-ready')).toBeVisible({ timeout: 20_000 });
     await expect(page.getByTestId('depth-bid-row')).toHaveCount(8); // 8 levels on a phone
     await page.getByTestId('depth-bid-row').nth(2).getByTestId('depth-price').tap();
@@ -534,18 +536,37 @@ test.describe('the chart and the page scroll on a touch screen', () => {
 test.describe('the segmented panels and the watchlist drawer', () => {
   useDevice(IPHONE);
 
-  test('Book | Positions | Orders | History: one panel at a time; the book starts with 8 levels and shows more; counts match the server', async ({
+  test('one panel at a time from the tab strip; the book starts with 8 levels and shows more; counts match the server', async ({
     page,
     context,
   }) => {
     await watchCsp(context);
     await register(page);
     await openInstrument(page);
-    const tabs = page.getByRole('tablist', { name: 'Positions and orders' });
-    await expect(tabs.getByRole('tab')).toHaveText(['Book', 'Positions (0)', /Orders/, 'History']);
-    await expect(tabs.getByRole('tab', { name: 'Book' })).toHaveAttribute('aria-selected', 'true');
-    await expect(page.getByTestId('bottom-panel-book')).toBeVisible();
-    await expect(page.getByTestId('bottom-panel-positions')).toBeHidden();
+    const tabs = page.getByTestId('pane-tabs');
+    // the phone has the sheet for the ticket and the drawer for the watchlist
+    await expect(tabs.locator('button:visible')).toHaveText([
+      'Chart',
+      'Account',
+      'Depth',
+      'Positions',
+      'Orders',
+      'Fills',
+      'Ticks',
+    ]);
+    await expect(page.getByTestId('pane-tab-chart')).toHaveAttribute('aria-pressed', 'true');
+    for (const pane of ['depth', 'account', 'positions', 'orders', 'fills', 'ticks', 'chart']) {
+      await page.getByTestId(`pane-tab-${pane}`).tap();
+      const shown = await page
+        .locator('[data-pane]:not([data-pane="ticket"])')
+        .evaluateAll((els) =>
+          els
+            .filter((e) => e.getBoundingClientRect().height > 0)
+            .map((e) => e.getAttribute('data-pane')),
+        );
+      expect(shown, pane).toEqual([pane]);
+    }
+    await page.getByTestId('pane-tab-depth').tap();
     await expect(page.getByTestId('depth-honesty')).toBeVisible(); // the honesty label stays
     await expect(page.getByTestId('depth-ask-row')).toHaveCount(8);
     await page.getByTestId('depth-show-more').tap();
@@ -553,28 +574,15 @@ test.describe('the segmented panels and the watchlist drawer', () => {
     await page.getByTestId('depth-show-more').tap();
     await expect(page.getByTestId('depth-ask-row')).toHaveCount(25);
     await expect(page.getByTestId('depth-show-more')).toHaveCount(0); // nothing more to show
-    for (const [name, shown] of [
-      ['Positions (0)', 'bottom-panel-positions'],
-      ['History', 'bottom-panel-history'],
-      ['Book', 'bottom-panel-book'],
-    ] as const) {
-      await tabs.getByRole('tab', { name }).tap();
-      await expect(page.getByTestId(shown)).toBeVisible();
-      for (const other of [
-        'bottom-panel-book',
-        'bottom-panel-positions',
-        'bottom-panel-open',
-        'bottom-panel-history',
-      ]) {
-        const loc = page.getByTestId(other);
-        if (other !== shown && (await loc.count()) > 0) await expect(loc).toBeHidden();
-      }
-    }
+    await page.getByTestId('pane-tab-positions').tap();
+    await expect(page.getByTestId('bottom-tab-positions')).toHaveText('Positions (0)');
+    await page.getByTestId('pane-tab-orders').tap();
+    await page.getByTestId('bottom-tab-history').tap();
+    await expect(page.getByTestId('bottom-panel-history')).toBeVisible();
+    await page.getByTestId('bottom-tab-open').tap();
     const res = await page.request.get('/api/v1/orders?status=open&limit=100');
     const open = ((await res.json()) as { orders: unknown[] }).orders.length;
-    await expect(
-      tabs.getByRole('tab', { name: new RegExp(`Orders \\(${String(open)}\\)`) }),
-    ).toBeVisible();
+    await expect(page.getByTestId('bottom-tab-open')).toHaveText(`Open orders (${String(open)})`);
     expect(await violations(page)).toEqual([]);
   });
 
@@ -845,8 +853,7 @@ test.describe('phone cards (M11 T6)', () => {
   }) => {
     await withActivity(page, context);
     await openInstrument(page, 'BTC-USD');
-    const tabs = page.getByRole('tablist', { name: 'Positions and orders' });
-    await tabs.getByRole('tab', { name: /Positions/ }).tap();
+    await page.getByTestId('pane-tab-positions').tap();
     const table = page.getByTestId('bottom-positions-table');
     await expect(table).toBeVisible();
     expect(await table.evaluate((e) => e.tagName)).toBe('UL');
@@ -859,7 +866,7 @@ test.describe('phone cards (M11 T6)', () => {
     await openBtn.tap();
     await page.waitForURL('**/instruments/AAPL');
     await expect(page.getByTestId('chart-ready')).toBeVisible({ timeout: 20_000 });
-    await tabs.getByRole('tab', { name: /Orders/ }).tap();
+    await page.getByTestId('pane-tab-orders').tap();
     await expect(page.getByTestId('open-order-row')).toHaveCount(1);
     expect(await page.getByTestId('open-orders-table').evaluate((e) => e.tagName)).toBe('UL');
   });
