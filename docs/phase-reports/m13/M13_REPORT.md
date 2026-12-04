@@ -63,4 +63,14 @@ See "Full suite" below. Several long runs were spoiled by the laptop sleeping; t
 
 ### Full suite
 
-Pending: to be filled from one uninterrupted run.
+One uninterrupted run from a clean build on 2026-12-04 (10:21 to 10:49, no sleep or clock events), commit `16e1e37`:
+
+| Step                                  | Result                                             |
+| ------------------------------------- | -------------------------------------------------- |
+| Format, lint, typecheck, build        | pass                                               |
+| Unit                                  | 1,485 passed (64 files)                            |
+| Integration                           | 560 passed, 5 skipped (44 files passed, 4 skipped) |
+| End to end                            | 198 of 198 passed                                  |
+| End to end, always-open configuration | 3 of 3 passed                                      |
+
+Not yet run for M13: Lighthouse, the final axe pass and the five-times flaky repeat (all belong to the end of the phase).
