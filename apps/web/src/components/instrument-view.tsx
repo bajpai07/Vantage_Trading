@@ -530,24 +530,18 @@ export function InstrumentView(props: {
             <Panel
               n={6}
               title={<PositionsTitle />}
+              meta={
+                openCount === null ? undefined : (
+                  <span data-testid="orders-open-count">Open orders {String(openCount)}</span>
+                )
+              }
               pane="positions"
               active={pane}
               className="flex-1"
             >
               <PositionsBody current={instrument.symbol} />
             </Panel>
-            <Panel
-              n={7}
-              title="Orders"
-              meta={
-                openCount === null ? undefined : (
-                  <span data-testid="orders-open-count">Open orders {String(openCount)}</span>
-                )
-              }
-              pane="orders"
-              active={pane}
-              className="flex-1"
-            >
+            <Panel n={7} title="Orders" pane="orders" active={pane} className="flex-1">
               <OrdersBody
                 ordersPollMs={props.ordersPollMs}
                 refreshSignal={ordersRefresh}
