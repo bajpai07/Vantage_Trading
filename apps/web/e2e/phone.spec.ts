@@ -810,7 +810,7 @@ test.describe('phone cards (M11 T6)', () => {
     await page.goto('/portfolio');
     const holdings = page.getByTestId('positions-table');
     await expect(holdings).toBeVisible();
-    expect(await holdings.evaluate((e) => e.tagName)).toBe('UL');
+    await expect.poll(() => holdings.evaluate((e) => e.tagName)).toBe('UL'); // the server renders the table; a phone switches after hydration
     const aapl = page.getByTestId('position-row-AAPL');
     await expect(aapl).toContainText('190.04'); // the average cost, the exact server string
     await expect(aapl.getByTestId('market-value')).toBeVisible();
