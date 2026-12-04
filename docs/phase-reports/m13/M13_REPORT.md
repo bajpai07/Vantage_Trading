@@ -157,3 +157,13 @@ Not yet run for M13: Lighthouse, the final axe pass and the five-times flaky rep
 One uninterrupted run from a clean build on 2026-12-04 (22:03 to 22:31, no sleep or clock events), on the S3 code as committed: format, lint, typecheck and build pass; unit 1,498 passed (66 files); integration 565 passed, 5 skipped (45 files passed, 4 skipped); end to end 204 of 204, plus 3 of 3 in the always-open configuration.
 
 The run before it is not counted: the laptop slept during it, and one test timed out. It also caught a real fault of mine: the S3 account strip had moved and reworded "Excludes positions without a price" and dropped the "Virtual money … Prices are simulated" line. Both were restored; no test was changed for this.
+
+### The test-only snapshot route (asked after S3)
+
+`POST /snapshots` exists only in the test server (`apps/api/src/testing/e2e-server.ts`), which the end-to-end setup starts by hand. It was not in the compiled build, but the API container image did copy the sources, `src/testing` included (it already did before M13). Changed:
+
+- The route needs `E2E_SNAPSHOT_HOOK=on` (off by default; only the end-to-end setup sets it) and is refused when `NODE_ENV=production`.
+- The `Dockerfile` removes the API sources from the image and fails the build if test server files remain. This is the one change to a deployment file in M13.
+- `tools/test-hooks.test.ts` checks the switch, the build exclusion, that no shipped source imports the test folder, and the Dockerfile step.
+
+Checked on the rebuilt demo: no test server file in the image; `POST /snapshots` on the API answers 404; nothing listens on the control port. Run for this change: lint, typecheck, build, unit (1,501 passed), the portfolio end-to-end spec (4 of 4). The full suite was not repeated.

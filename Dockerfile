@@ -25,6 +25,11 @@ RUN pnpm turbo run build --filter=@vantage/api... --filter=web...
 RUN pnpm --filter @vantage/api deploy --prod --legacy /out/api \
  && pnpm --filter web deploy --prod --legacy /out/web \
  && pnpm --filter @vantage/migrate-runner deploy --prod --legacy /out/migrate
+# The API runs from dist/ only. Its sources, which include the test server and its test-only routes (src/testing), are NOT
+# shipped, and the build FAILS if any of it is left.
+RUN rm -rf /out/api/src /out/api/tsconfig*.json /out/api/tsconfig.build.tsbuildinfo ; \
+    left="$(find /out/api \( -path '*/testing/e2e-server*' -o -path '*/testing/snapshot-hook*' -o -path '*/testing/harness*' \) | head -5)" ; \
+    if [ -n "$left" ] ; then echo "test code is still in the api image: $left" ; exit 1 ; fi
 # The web app: the production build, the config the Next config file imports, and nothing else.
 RUN mkdir -p /out/web/src/lib \
  && cp -r apps/web/.next /out/web/.next \

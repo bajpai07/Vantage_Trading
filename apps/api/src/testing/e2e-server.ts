@@ -9,6 +9,7 @@
 //   E2E_CONTROL_PORT (default 4101)  POST /quote {symbol,bid,ask,ageSeconds?,last?} | {symbol,clear:true}
 //                                    POST /sim-refresh {} (re-publish the simulated feed)
 //                                    POST /instrument {symbol,status?,tradableIn?}   POST /reconcile {email?}   POST /counts {email}   POST /clock {iso}   POST /shutdown   GET /health
+//                                    POST /snapshots {email,rows}: only with E2E_SNAPSHOT_HOOK=on (off by default)
 //   E2E_WEB_ORIGIN (default http://localhost:3100)  the one origin the API accepts (CSRF and CORS)
 import 'reflect-metadata';
 import { createServer } from 'node:http';
@@ -20,6 +21,7 @@ import { reconcileAccount } from '../modules/ledger/index.js';
 import { MarketRefresher } from '../modules/market-data/market.startup.js';
 import { SIM_UNIVERSE } from '@vantage/market-model';
 import { createOrdersHarness, setQuote } from './orders-kit.js';
+import { snapshotHookEnabled } from './snapshot-hook.js';
 
 const apiPort = Number(process.env.E2E_API_PORT ?? 4100);
 const controlPort = Number(process.env.E2E_CONTROL_PORT ?? 4101);
@@ -130,7 +132,7 @@ const control = createServer((req, res) => {
           violations.push(...(await reconcileAccount(db.migrator, a.id)));
         return send(res, 200, { accounts: accounts.rows.length, violations });
       }
-      if (req.url === '/snapshots') {
+      if (req.url === '/snapshots' && snapshotHookEnabled(process.env)) {
         // test-only: daily equity rows for one user, so the equity chart has something to draw
         for (const row of body.rows as Array<{ date: string; equity: string }>) {
           await db.migrator.query(

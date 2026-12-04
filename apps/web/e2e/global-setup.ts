@@ -32,6 +32,7 @@ export default async function globalSetup(): Promise<void> {
         E2E_API_PORT: String(API_PORT),
         E2E_CONTROL_PORT: String(CONTROL_PORT),
         E2E_SIM_SESSION: SIM_SESSION,
+        E2E_SNAPSHOT_HOOK: 'on', // made-up equity rows for the chart test; off everywhere else
         E2E_WEB_ORIGIN: `http://localhost:${String(WEB_PORT)}`,
       },
     },
