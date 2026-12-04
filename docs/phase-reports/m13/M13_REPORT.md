@@ -77,7 +77,7 @@ Changed in an existing test: the phone accessibility scan of a stale instrument 
 
 ### S2b full suite
 
-Pending.
+One uninterrupted run from a clean build on 2026-12-04 (13:10 to 13:38, no sleep or clock events), commit `b522daa`: format, lint, typecheck and build pass; unit 1,493 passed (65 files); integration 560 passed, 5 skipped (44 files passed, 4 skipped); end to end 200 of 200, plus 3 of 3 in the always-open configuration.
 
 ## Deliberate differences from the mock
 
