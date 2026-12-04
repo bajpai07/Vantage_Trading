@@ -653,6 +653,10 @@ test.describe('accessibility on a phone (serious and critical violations are zer
         await page.keyboard.press('Escape');
         await setQuote('BTC-USD', '89990.00', '90010.00', { last: '90000.00', ageSeconds: 3600 });
         await expect(page.getByTestId('chart-unavailable')).toBeVisible({ timeout: 20_000 });
+        // the position strip puts the interval tabs under the fixed Buy / Sell bar at the top of the page: scan with them clear
+        await page
+          .getByTestId('interval-tabs')
+          .evaluate((el) => el.scrollIntoView({ block: 'center' }));
         expect(await serious(page), 'instrument stale').toEqual([]);
         await setQuote('BTC-USD', '89990.00', '90010.00', { last: '90000.00' });
         await page.goto('/portfolio');

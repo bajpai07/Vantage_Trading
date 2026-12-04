@@ -145,3 +145,23 @@ test('buy, rest a limit order, cancel it, sell: markers, lines and strip follow 
   expect(await violations(page)).toEqual([]);
   expect(errors).toEqual([]);
 });
+
+test('an order result left on screen does not make the page re-read in a loop', async ({
+  page,
+}) => {
+  await register(page);
+  await page.goto('/instruments/BTC-USD');
+  await page.locator('label:has([data-testid="side-buy"])').click();
+  await enterQty(page, '0.001');
+  await expect(page.getByTestId('review-button')).toBeEnabled({ timeout: 10_000 });
+  await page.getByTestId('review-button').click();
+  await page.getByTestId('confirm-button').click();
+  await expect(page.getByTestId('result-filled')).toBeVisible();
+  let reads = 0;
+  page.on('request', (r) => {
+    if (/\/api\/v1\/(orders|executions|portfolio)/.test(r.url())) reads += 1;
+  });
+  await page.waitForTimeout(3000); // the result stays open
+  // the ordinary polls in three seconds are well under this
+  expect(reads).toBeLessThan(20);
+});

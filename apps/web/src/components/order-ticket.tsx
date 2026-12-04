@@ -307,9 +307,13 @@ export function OrderTicket(props: {
   useEffect(() => {
     onKindChange?.(t.kind);
   }, [t.kind, onKindChange]);
+  // once per finished order: the callback is a new function on every render and it re-renders the page, so it must not be
+  // a dependency (it would run again and again while the result is on screen)
+  const settled = useRef(onSettled);
+  settled.current = onSettled;
   useEffect(() => {
-    if (t.phase === 'done') onSettled?.();
-  }, [t.phase, onSettled]);
+    if (t.phase === 'done') settled.current?.();
+  }, [t.phase]);
   const lastPick = useRef(0);
   useEffect(() => {
     if (pricePick === null || pricePick === undefined || pricePick.seq === lastPick.current) return;

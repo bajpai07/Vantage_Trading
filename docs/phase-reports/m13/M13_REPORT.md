@@ -69,6 +69,12 @@ Resting limit order:
 
 ![limit](s2b-limit-1440x900.png)
 
+### A request loop found and fixed (it was already on `main`)
+
+While a finished order's result was on screen, the page re-read the book, the portfolio and the order lists in a loop: 1,147 requests in 3 seconds, measured before the fix. The ticket's "order finished" effect depended on a callback that is new on every render and that itself re-renders the page. It now runs once per finished order. A new test counts the requests. `main` and `phase/m12-ui-premium` have the same code, so any deployment built from them has this loop. The first S2b full run failed three tests (196 of 199); two of them came from this.
+
+Changed in an existing test: the phone accessibility scan of a stale instrument now scrolls the interval tabs clear of the fixed Buy / Sell bar first, because the position strip moved them partly under it.
+
 ### S2b full suite
 
 Pending.
