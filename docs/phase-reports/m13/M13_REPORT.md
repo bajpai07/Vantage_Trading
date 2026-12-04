@@ -1,6 +1,6 @@
-# M13 Terminal Pro: report (in progress, waiting for the S2 review)
+# M13 Terminal Pro: report (in progress, waiting for the S2b review)
 
-Stages S1 and S2 are built. S3 has not been started. Branch `phase/m13-terminal`, not pushed.
+Stages S1, S2 and S2b are built. S3 has not been started. Branch `phase/m13-terminal`, not pushed.
 
 ## S2 review fixes
 
@@ -36,6 +36,42 @@ Whole page: [s2r-terminal-1536x730-fullpage.png](s2r-terminal-1536x730-fullpage.
 ![1440x900](s2r-side-1440x900.png)
 
 Whole page: [s2r-terminal-1440x900-fullpage.png](s2r-terminal-1440x900-fullpage.png)
+
+## S2b: your trades and P&L on the chart
+
+- **Fill markers** from `GET /v1/executions` for the selected instrument, in the candle that contains the fill, at the fill price (a green arrow under it for a buy, a red arrow over it for a sell) with "qty @ price". Fills older than the loaded candles are skipped.
+- **Position line** at the average cost: "LONG qty P&L amount (percent)", green, red, or amber at zero; grey with a dash when there is no price.
+- **Open limit orders**: dashed amber line, with the reserve in a legend under the chart.
+- **Position strip** under the instrument header, shown while a position exists. "As of" is the time of the quote that priced it.
+- **Trades** toolbar button (on by default, kept in `localStorage` inside try/catch) hides markers, lines and the order legend. The strip stays.
+- **Live**: refreshed at once after an order or a cancel, then on the existing intervals. The position comes from the terminal's one portfolio poll. Fills and open orders for the one instrument are a new read of two existing endpoints on the orders interval.
+- **Screen readers**: the position strip, the order legend and a hidden list of the latest ten fills.
+- **Numbers**: no money arithmetic in the browser and no API change (D-129). Strings become numbers only in `lib/chart-data.ts`, to place markers, lines and the axis range.
+
+Limits:
+
+- A line or marker more than one visible price range from the candles does not stretch the axis, so it is out of view; the strip and legend still show it.
+- At most 500 fills are read for one instrument.
+- Markers on the same candle can overlap, and a line label can cover part of a marker near it.
+- The arrows are placed at the fill price, not under or over the whole candle.
+- The accessibility scan in the new test runs from the top of the page. With the page scrolled, the sticky bar covers part of the watchlist "add" button and the scan reports its target size.
+- The screenshots use test quotes chosen to sit on the test candles.
+
+Long position in profit:
+
+![profit](s2b-profit-1440x900.png)
+
+Long position in loss:
+
+![loss](s2b-loss-1440x900.png)
+
+Resting limit order:
+
+![limit](s2b-limit-1440x900.png)
+
+### S2b full suite
+
+Pending.
 
 ## Deliberate differences from the mock
 

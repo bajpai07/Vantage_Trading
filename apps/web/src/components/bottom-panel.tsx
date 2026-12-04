@@ -204,7 +204,9 @@ function OrdersTabs({
   onOpenCount,
   pollMs,
   refreshSignal,
+  onCancelled,
 }: {
+  onCancelled: (() => void) | undefined;
   view: 'open' | 'history';
   onOpenCount: (n: number) => void;
   pollMs: number;
@@ -251,6 +253,7 @@ function OrdersTabs({
       onOpenCount={onOpenCount}
       pollMs={pollMs}
       refreshSignal={refreshSignal}
+      {...(onCancelled === undefined ? {} : { onCancelled })}
     />
   );
 }
@@ -310,8 +313,10 @@ type OrderTab = (typeof ORDER_TABS)[number];
 export function OrdersBody({
   ordersPollMs,
   refreshSignal,
+  onCancelled,
   children,
 }: {
+  onCancelled?: () => void;
   ordersPollMs: number;
   /** Bumped when an order was placed: the orders lists refresh at once. */
   refreshSignal: number;
@@ -369,6 +374,7 @@ export function OrdersBody({
             onOpenCount={onOpenCount}
             pollMs={ordersPollMs}
             refreshSignal={refreshSignal}
+            onCancelled={onCancelled}
           />
         </div>
         {children}

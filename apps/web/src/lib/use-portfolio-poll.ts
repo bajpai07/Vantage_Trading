@@ -24,6 +24,7 @@ export function usePortfolioPoll(initial: PortfolioResponse | null, pollMs: numb
     let cancelled = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let inflight = false;
+    let again = false;
     let controller: AbortController | undefined;
 
     async function cycle(): Promise<void> {
@@ -34,6 +35,11 @@ export function usePortfolioPoll(initial: PortfolioResponse | null, pollMs: numb
       inflight = false;
       if (cancelled) return;
       setState((s) => (r.ok ? { data: r.data, failed: false } : { data: s.data, failed: true }));
+      if (again) {
+        again = false;
+        void cycle();
+        return;
+      }
       schedule();
     }
     function schedule(): void {
@@ -47,7 +53,10 @@ export function usePortfolioPoll(initial: PortfolioResponse | null, pollMs: numb
         timer = undefined;
       } else void cycle();
     };
-    refreshRef.current = () => void cycle();
+    refreshRef.current = () => {
+      if (inflight) again = true;
+      else void cycle();
+    };
     schedule();
     document.addEventListener('visibilitychange', onVisibility);
     return () => {

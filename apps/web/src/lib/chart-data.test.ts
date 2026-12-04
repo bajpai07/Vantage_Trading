@@ -14,6 +14,8 @@ import {
   plotTime,
   toEma,
   toPlotSeries,
+  candleTimeFor,
+  extendRange,
 } from './chart-data';
 import { KEEP_MAX, mergeCandles } from './candles-merge';
 
@@ -141,5 +143,29 @@ describe('toEma', () => {
   });
   it('has no point before a full period', () => {
     expect(toEma(closes([1, 2]), 3)).toEqual([]);
+  });
+});
+
+describe('candleTimeFor (fill markers)', () => {
+  const at = (iso: string): number => Math.floor(Date.parse(iso) / 1000);
+  const times = ['2026-11-10T14:00:00Z', '2026-11-10T14:15:00Z', '2026-11-10T14:45:00Z'].map(at);
+  it('finds the candle that contains the instant', () => {
+    expect(candleTimeFor(times, '2026-11-10T14:00:00.000Z', 900)).toBe(times[0]);
+    expect(candleTimeFor(times, '2026-11-10T14:14:59.999Z', 900)).toBe(times[0]);
+    expect(candleTimeFor(times, '2026-11-10T14:15:00.000Z', 900)).toBe(times[1]);
+    expect(candleTimeFor(times, '2026-11-10T14:59:59.000Z', 900)).toBe(times[2]);
+  });
+  it('is null before the first candle and after the newest one ends', () => {
+    expect(candleTimeFor(times, '2026-11-10T13:59:59.000Z', 900)).toBeNull();
+    expect(candleTimeFor(times, '2026-11-10T15:00:00.000Z', 900)).toBeNull();
+    expect(candleTimeFor([], '2026-11-10T14:00:00.000Z', 900)).toBeNull();
+  });
+});
+
+describe('extendRange (trade lines in view)', () => {
+  const range = { minValue: 100, maxValue: 110 };
+  it('takes in a price close to the candles and leaves a far one out', () => {
+    expect(extendRange(range, [95, 118])).toEqual({ minValue: 95, maxValue: 118 });
+    expect(extendRange(range, [1, 500])).toEqual(range);
   });
 });

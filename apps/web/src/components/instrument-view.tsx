@@ -27,6 +27,7 @@ import { PHONE_QUERY, useIsPhone } from '../lib/use-is-phone';
 import { useWatchlist } from '../lib/use-watchlist';
 import { useQuotePoll } from '../lib/use-quote-poll';
 import { useDayRange } from '../lib/use-day-range';
+import { useChartTrades } from '../lib/use-chart-trades';
 import { useWatchlistQuotes } from '../lib/use-watchlist-quotes';
 import { AccountFigures } from './term/account-panel';
 import { FillsTable } from './term/fills-panel';
@@ -257,6 +258,7 @@ export function InstrumentView(props: {
   const wasDone = useRef(false);
   const [ordersRefresh, setOrdersRefresh] = useState(0);
   const [shortcutsOn, setShortcutsOn] = useState(true);
+  const trades = useChartTrades(instrument.symbol, props.ordersPollMs, ordersRefresh);
   const [pick, setPick] = useState<{ price: string; seq: number } | null>(null);
   const sv = statusView(instrument.status);
 
@@ -472,6 +474,11 @@ export function InstrumentView(props: {
               quote={poll.quote}
               interval={interval}
               onIntervalChange={setInterval}
+              trades={trades}
+              position={
+                portfolio.data?.positions.find((p) => p.symbol === instrument.symbol) ?? null
+              }
+              portfolioAt={portfolio.data?.generatedAt ?? null}
             />
           </Panel>
         </div>
@@ -529,7 +536,15 @@ export function InstrumentView(props: {
               <PositionsBody current={instrument.symbol} />
             </Panel>
             <Panel n={7} title="Orders" pane="orders" active={pane} className="flex-1">
-              <OrdersBody ordersPollMs={props.ordersPollMs} refreshSignal={ordersRefresh}>
+              <OrdersBody
+                ordersPollMs={props.ordersPollMs}
+                refreshSignal={ordersRefresh}
+                onCancelled={() => {
+                  depth.refreshNow();
+                  portfolio.refreshNow();
+                  setOrdersRefresh((n) => n + 1);
+                }}
+              >
                 <RecentOrders symbol={instrument.symbol} orders={props.orders} />
               </OrdersBody>
             </Panel>

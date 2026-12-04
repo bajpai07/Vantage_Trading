@@ -9,12 +9,28 @@
 import dynamic from 'next/dynamic';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { CANDLE_INTERVALS, CandlesResponse } from '@vantage/contracts';
-import type { CandleInterval, CandleItem, InstrumentItem, QuoteItem } from '@vantage/contracts';
+import type {
+  CandleInterval,
+  CandleItem,
+  InstrumentItem,
+  PortfolioPosition,
+  QuoteItem,
+} from '@vantage/contracts';
 import { toPlotSeries } from '../lib/chart-data';
 import { mergeCandles } from '../lib/candles-merge';
 import { clientGet } from '../lib/client-api';
 import { formatUtc } from '../lib/format';
 import { DASH, formatPrice, formatQty } from '../lib/money';
+import { browserStorageOrNull } from '../lib/shortcuts';
+import {
+  limitLines,
+  loadTradesShown,
+  positionLine,
+  saveTradesShown,
+  toMarkers,
+} from '../lib/trade-overlay';
+import type { ChartTrades } from '../lib/use-chart-trades';
+import { FillList, OrderLegend, PositionStrip } from './position-strip';
 import type { ChartKind } from './price-chart';
 import { Alert, secondaryButtonClass } from './ui';
 
@@ -112,6 +128,10 @@ export function ChartPanel(props: {
   quote: QuoteItem;
   interval: CandleInterval;
   onIntervalChange: (i: CandleInterval) => void;
+  /** S2b: the user's own trading in this instrument, all from the server. */
+  trades: ChartTrades;
+  position: PortfolioPosition | null;
+  portfolioAt: string | null;
 }) {
   const { instrument, quote, interval } = props;
   const symbol = instrument.symbol;
@@ -130,6 +150,24 @@ export function ChartPanel(props: {
     sessionStudies = { ...sessionStudies, [k]: !sessionStudies[k] };
     setStudiesState(sessionStudies);
   };
+  // the server renders "on"; the saved choice is read once in the browser
+  const [tradesOn, setTradesOn] = useState(true);
+  useEffect(() => setTradesOn(loadTradesShown(browserStorageOrNull())), []);
+  const toggleTrades = (): void => {
+    setTradesOn(!tradesOn);
+    saveTradesShown(browserStorageOrNull(), !tradesOn);
+  };
+  const { position, trades } = props;
+  const tick = instrument.tickSize;
+  const orderLines = useMemo(() => limitLines(trades.openOrders, tick), [trades.openOrders, tick]);
+  const markers = useMemo(
+    () => (tradesOn ? toMarkers(trades.fills, tick) : []),
+    [tradesOn, trades.fills, tick],
+  );
+  const lines = useMemo(
+    () => (tradesOn ? [...(position === null ? [] : [positionLine(position)]), ...orderLines] : []),
+    [tradesOn, position, orderLines],
+  );
   const [pinned, setPinned] = useState<number | null>(null); // a tapped candle (touch screens have no hover)
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const live = LIVE.has(quote.freshness);
@@ -256,6 +294,10 @@ export function ChartPanel(props: {
       data-interval={interval}
       className="flex min-h-0 flex-1 flex-col"
     >
+      {position === null ? null : (
+        <PositionStrip position={position} generatedAt={props.portfolioAt ?? ''} />
+      )}
+      <FillList symbol={symbol} fills={trades.fills} tickSize={tick} />
       <div className="term-toolbar">
         <div
           role="tablist"
@@ -321,6 +363,16 @@ export function ChartPanel(props: {
             className="term-tool"
           >
             EMA 20
+          </button>
+          <button
+            type="button"
+            data-testid="chart-trades"
+            aria-pressed={tradesOn}
+            title="Show your fills, position and open orders on the chart"
+            onClick={toggleTrades}
+            className="term-tool"
+          >
+            Trades
           </button>
         </div>
         <span className="ml-auto whitespace-nowrap text-[length:var(--fs-label)] text-text-2 max-[1359px]:hidden">
@@ -398,6 +450,9 @@ export function ChartPanel(props: {
                 tone={quote.change?.startsWith('-') === true ? 'down' : 'up'}
                 onHover={setHover}
                 onSelect={setPinned}
+                interval={interval}
+                markers={markers}
+                lines={lines}
               />
             )}
             <div className="sr-only">
@@ -436,6 +491,7 @@ export function ChartPanel(props: {
           </div>
         )}
       </div>
+      {tradesOn ? <OrderLegend lines={orderLines} /> : null}
       <p
         className="border-t border-line px-2 py-1 text-[length:var(--fs-label)] leading-4 text-text-2"
         data-testid="chart-footer"

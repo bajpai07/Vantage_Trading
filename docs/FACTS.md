@@ -245,6 +245,7 @@ Every decision in [specs/DECISIONS.md](specs/DECISIONS.md), one line each. Gener
 | D-125       | Terminal Pro replaces the M12 look                                                                             | APPROVED by founder (M13)                 |
 | D-127       | Amends D-125: the function-key bar shows only keys that do something                                           | APPROVED by founder (M13)                 |
 | D-128       | The server computes the display figures the terminal needs; the browser still does no money arithmetic (D-103) | APPROVED by founder (M13)                 |
+| D-129       | The chart shows the user's own trades                                                                          | APPROVED by founder (S2b)                 |
 
 <!-- decisions:end -->
 

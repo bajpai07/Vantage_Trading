@@ -17,10 +17,30 @@ import {
   LineSeries,
   LineStyle,
   createChart,
+  createSeriesMarkers,
 } from 'lightweight-charts';
-import type { IChartApi, ISeriesApi, MouseEventParams, UTCTimestamp } from 'lightweight-charts';
+import type {
+  AutoscaleInfo,
+  IChartApi,
+  IPriceLine,
+  ISeriesApi,
+  ISeriesMarkersPluginApi,
+  MouseEventParams,
+  Time,
+  UTCTimestamp,
+} from 'lightweight-charts';
 import { useEffect, useRef } from 'react';
-import { axisLabel, decimalsOf, plotNumber, toEma } from '../lib/chart-data';
+import type { CandleInterval } from '@vantage/contracts';
+import {
+  INTERVAL_SECONDS,
+  axisLabel,
+  candleTimeFor,
+  decimalsOf,
+  extendRange,
+  plotNumber,
+  toEma,
+} from '../lib/chart-data';
+import type { TradeLine, TradeMarker } from '../lib/trade-overlay';
 import type { PlotSeries } from '../lib/chart-data';
 import { formatUtcShort } from '../lib/format';
 import { formatPrice } from '../lib/money';
@@ -60,7 +80,17 @@ export interface PriceChartProps {
   readonly onHover: (time: number | null) => void;
   /** A tap or click on a candle (epoch seconds), or null when the tap is on empty space. */
   readonly onSelect: (time: number | null) => void;
+  /** The candle interval (how long a candle lasts, to put a fill into one). */
+  readonly interval: CandleInterval;
+  /** S2b: the user's own fills and lines (empty when "Trades" is off). */
+  readonly markers: readonly TradeMarker[];
+  readonly lines: readonly TradeLine[];
 }
+
+const TONE_VAR = { gain: '--gain', loss: '--loss', flat: '--accent', none: '--text-3' } as const;
+const KINDS = ['candles', 'line', 'area'] as const;
+/** Room kept to the right of the newest candle, so a fill in it shows its arrow and label. */
+const MARKER_ROOM_PX = 80;
 
 interface Handles {
   chart: IChartApi;
@@ -69,6 +99,7 @@ interface Handles {
   line: ISeriesApi<'Line'>;
   ema: ISeriesApi<'Line'>;
   volume: ISeriesApi<'Histogram'>;
+  markers: Record<ChartKind, ISeriesMarkersPluginApi<Time>>;
 }
 
 export default function PriceChart(props: PriceChartProps) {
@@ -77,6 +108,9 @@ export default function PriceChart(props: PriceChartProps) {
   const tip = useRef<HTMLDivElement | null>(null);
   const tipPrice = useRef<HTMLDivElement | null>(null);
   const tipTime = useRef<HTMLDivElement | null>(null);
+  const extra = useRef<number[]>([]);
+  const room = useRef('');
+  const priceLines = useRef<Array<{ series: ChartKind; line: IPriceLine }>>([]);
   const byTime = useRef(props.series.byTime);
   byTime.current = props.series.byTime;
   const shown = useRef<{ key: string; count: number } | null>(null);
@@ -204,12 +238,26 @@ export default function PriceChart(props: PriceChartProps) {
     };
     chart.subscribeCrosshairMove(move);
     chart.subscribeClick(click);
-    handles.current = { chart, candles, area, line, ema, volume };
+    // the axis also covers the trade lines and markers that are close to the candles
+    const autoscaleInfoProvider = (base: () => AutoscaleInfo | null): AutoscaleInfo | null => {
+      const info = base();
+      if (info === null || info.priceRange === null) return info;
+      return { ...info, priceRange: extendRange(info.priceRange, extra.current) };
+    };
+    for (const s of [candles, area, line]) s.applyOptions({ autoscaleInfoProvider });
+    const markers = {
+      candles: createSeriesMarkers(candles, []),
+      line: createSeriesMarkers(line, []),
+      area: createSeriesMarkers(area, []),
+    };
+    handles.current = { chart, candles, area, line, ema, volume, markers };
     return () => {
       chart.unsubscribeCrosshairMove(move);
       chart.unsubscribeClick(click);
       chart.remove();
       handles.current = null;
+      priceLines.current = [];
+      room.current = '';
       shown.current = null;
     };
     // once per mount: the tick size is fixed for the life of a page (the page is keyed by symbol)
@@ -287,6 +335,65 @@ export default function PriceChart(props: PriceChartProps) {
     }
     shown.current = { key: props.dataKey, count: candles.length };
   }, [props.series, props.dataKey]);
+
+  // S2b: markers and price lines on the series that is showing. The numbers only place them; the words are the server's.
+  useEffect(() => {
+    const h = handles.current;
+    const el = host.current;
+    if (h === null || el === null) return;
+    const times = props.series.candles.map((c) => c.time);
+    const placed = props.markers
+      .flatMap((m) => {
+        const time = candleTimeFor(times, m.at, INTERVAL_SECONDS[props.interval]);
+        return time === null ? [] : [{ m, time }];
+      })
+      .sort((a, b) => a.time - b.time);
+    extra.current = [
+      ...placed.map((p) => plotNumber(p.m.price)),
+      ...props.lines.map((l) => plotNumber(l.price)),
+    ];
+    const wanted = `${props.dataKey}|${placed.length > 0 ? 'room' : ''}`;
+    if (room.current !== wanted) {
+      room.current = wanted;
+      const scale = h.chart.timeScale();
+      scale.applyOptions({ rightOffsetPixels: placed.length > 0 ? MARKER_ROOM_PX : 0 });
+      if (window.matchMedia(PHONE_QUERY).matches) scale.scrollToRealTime();
+      else scale.fitContent();
+    }
+    for (const kind of KINDS)
+      h.markers[kind].setMarkers(
+        kind !== props.kind
+          ? []
+          : placed.map(({ m, time }) => ({
+              id: m.id,
+              time: time as UTCTimestamp,
+              price: plotNumber(m.price),
+              // the arrow's tip is at the fill price: under it for a buy, over it for a sell
+              position: m.side === 'BUY' ? ('atPriceBottom' as const) : ('atPriceTop' as const),
+              shape: m.side === 'BUY' ? ('arrowUp' as const) : ('arrowDown' as const),
+              color: cssVar(m.side === 'BUY' ? '--gain' : '--loss'),
+              text: m.label,
+              size: 2,
+            })),
+      );
+    for (const p of priceLines.current) h[p.series].removePriceLine(p.line);
+    priceLines.current = props.lines.map((l) => ({
+      series: props.kind,
+      line: h[props.kind].createPriceLine({
+        price: plotNumber(l.price),
+        title: l.label,
+        color: cssVar(l.kind === 'limit' ? '--accent' : TONE_VAR[l.tone]),
+        lineWidth: 1,
+        lineStyle: l.kind === 'limit' ? LineStyle.Dashed : LineStyle.Solid,
+        axisLabelVisible: true,
+      }),
+    }));
+    // what was handed to the library, readable by tests (a canvas cannot be queried)
+    el.dataset['markers'] = JSON.stringify(placed.map(({ m }) => `${m.side} ${m.label}`));
+    el.dataset['lines'] = JSON.stringify(
+      props.lines.map((l) => ({ kind: l.kind, tone: l.tone, label: l.label })),
+    );
+  }, [props.markers, props.lines, props.kind, props.series, props.interval, props.dataKey]);
 
   return (
     <div className="term-chart relative">

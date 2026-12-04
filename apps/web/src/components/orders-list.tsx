@@ -58,6 +58,7 @@ export function OrdersList({
   onOpenCount,
   pollMs,
   refreshSignal,
+  onCancelled,
 }: {
   initial: ListOrdersResponse;
   open: ListOrdersResponse;
@@ -71,6 +72,8 @@ export function OrdersList({
   pollMs: number;
   /** Bump this number to refresh at once (the ticket does after an order is placed). */
   refreshSignal?: number;
+  /** Called after a cancel changed something (the terminal redraws its chart lines and totals). */
+  onCancelled?: () => void;
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -176,6 +179,7 @@ export function OrdersList({
       });
       router.refresh();
       refreshRef.current(); // the lists change at once, not at the next poll
+      onCancelled?.();
       return;
     }
     if (r.kind === 'unauthenticated') {
@@ -190,6 +194,7 @@ export function OrdersList({
         text: 'This order is no longer open, so there is nothing to cancel.',
       });
       router.refresh();
+      onCancelled?.();
       return;
     }
     if (isRetryable(r)) {

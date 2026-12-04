@@ -115,3 +115,49 @@ export function plotPriceFormat(tickSize: string): {
 } {
   return { type: 'price', precision: decimalsOf(tickSize), minMove: plotNumber(tickSize) };
 }
+
+/**
+ * The plotted time of the candle that contains an instant, for a fill marker (D-129). `times` are the loaded candle open times,
+ * ascending. A candle lasts until the next one opens; the newest lasts one interval. Null when the instant is older than the
+ * first loaded candle or newer than the newest one covers.
+ */
+export function candleTimeFor(
+  times: readonly number[],
+  iso: string,
+  intervalSeconds: number,
+): number | null {
+  const at = plotTime(iso);
+  for (let i = times.length - 1; i >= 0; i -= 1) {
+    const open = times[i] as number;
+    if (at < open) continue;
+    return i < times.length - 1 || at < open + intervalSeconds ? open : null;
+  }
+  return null;
+}
+
+export const INTERVAL_SECONDS = {
+  '1m': 60,
+  '5m': 300,
+  '15m': 900,
+  '1h': 3600,
+  '4h': 14400,
+  '1d': 86400,
+} as const;
+
+/**
+ * Widens the price axis so a trade line or marker just outside the candles is in view (pixels only). A price further than one
+ * whole visible range away is left outside: it must not flatten the candles.
+ */
+export function extendRange(
+  range: { readonly minValue: number; readonly maxValue: number },
+  prices: readonly number[],
+): { minValue: number; maxValue: number } {
+  const span = Math.max(range.maxValue - range.minValue, range.maxValue / 1000);
+  let { minValue, maxValue } = range;
+  for (const p of prices) {
+    if (p < range.minValue - span || p > range.maxValue + span) continue;
+    minValue = Math.min(minValue, p);
+    maxValue = Math.max(maxValue, p);
+  }
+  return { minValue, maxValue };
+}
