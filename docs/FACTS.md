@@ -249,6 +249,7 @@ Every decision in [specs/DECISIONS.md](specs/DECISIONS.md), one line each. Gener
 | D-130       | The freshness label of a current quote is "SIM STREAM", not "REAL-TIME"                                        | APPROVED by founder (M13)                 |
 | D-131       | The server gives the 24 hour high and low                                                                      | APPROVED by founder (M13)                 |
 | D-132       | Read-only open lots for the portfolio screen                                                                   | APPROVED by founder (M13 S3 scope)        |
+| D-133       | Command line and keyboard (amends D-106 and D-127)                                                             | PROPOSED (M13 S4 review)                  |
 
 <!-- decisions:end -->
 

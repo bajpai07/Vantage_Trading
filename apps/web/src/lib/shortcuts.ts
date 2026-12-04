@@ -1,4 +1,4 @@
-// Keyboard shortcuts of the terminal (M9a, D-106). Pure decisions: which key means what, and when a key must be ignored. A
+// Keyboard shortcuts of the terminal (M9a, D-106; function keys, Ctrl+K and Alt+digit since M13 S4). Pure decisions: which key means what, and when a key must be ignored. A
 // shortcut only ever changes UI state (the ticket's side, the chart interval, the highlighted watchlist row, the help dialog): it
 // can never submit, confirm or cancel an order, and it is inactive while the user is typing in any field.
 import { CANDLE_INTERVALS } from '@vantage/contracts';
@@ -8,13 +8,23 @@ export type ShortcutAction =
   | { readonly type: 'side'; readonly side: 'BUY' | 'SELL' }
   | { readonly type: 'interval'; readonly delta: -1 | 1 }
   | { readonly type: 'watch'; readonly delta: -1 | 1 }
-  | { readonly type: 'help' };
+  | { readonly type: 'help' }
+  | { readonly type: 'command' }
+  | { readonly type: 'fkey'; readonly key: FunctionKey }
+  | { readonly type: 'panel'; readonly n: number };
+
+/** The function keys with something behind them (D-127). F6 arrives with the ledger screen. */
+export const FUNCTION_KEYS = ['F1', 'F2', 'F3', 'F4', 'F5', 'F9'] as const;
+export type FunctionKey = (typeof FUNCTION_KEYS)[number];
 
 export interface KeyLike {
   readonly key: string;
   readonly ctrlKey?: boolean;
   readonly metaKey?: boolean;
   readonly altKey?: boolean;
+  readonly shiftKey?: boolean;
+  /** The physical key: Alt changes `key` on some layouts. */
+  readonly code?: string;
   readonly isComposing?: boolean;
 }
 
@@ -36,18 +46,30 @@ export function isTypingTarget(t: TargetLike | null | undefined): boolean {
 }
 
 /**
- * The action of a key press, or null (not a shortcut, shortcuts are off, a modifier is held, the user is typing, a dialog is
- * open, or the key is being composed).
+ * The action of a key press, or null (not a shortcut, shortcuts are off, the user is typing, a dialog is open, or the key
+ * is being composed). Only the exact combinations listed are taken: with any other modifier the key stays the browser's or
+ * the screen reader's (Ctrl+R, Ctrl+F5 and Shift+F5 still reload).
  */
 export function resolveShortcut(
   e: KeyLike,
   target: TargetLike | null | undefined,
   o: { readonly enabled: boolean; readonly dialogOpen: boolean },
 ): ShortcutAction | null {
-  if (!o.enabled || o.dialogOpen) return null;
-  if (e.ctrlKey === true || e.metaKey === true || e.altKey === true || e.isComposing === true)
-    return null;
+  if (!o.enabled || o.dialogOpen || e.isComposing === true) return null;
   if (isTypingTarget(target)) return null;
+  const ctrl = e.ctrlKey === true || e.metaKey === true;
+  const alt = e.altKey === true;
+  const shift = e.shiftKey === true;
+  if (ctrl) return !alt && !shift && e.key.toLowerCase() === 'k' ? { type: 'command' } : null;
+  if (alt) {
+    const digit = /^Digit([1-9])$/.exec(e.code ?? '')?.[1];
+    return digit === undefined || shift
+      ? null
+      : { type: 'panel', n: '123456789'.indexOf(digit) + 1 };
+  }
+  const fkey = FUNCTION_KEYS.find((k) => k === e.key);
+  if (fkey !== undefined) return shift ? null : { type: 'fkey', key: fkey };
+  if (e.key === '/') return { type: 'command' };
   switch (e.key) {
     case 'b':
     case 'B':
@@ -106,7 +128,14 @@ export function saveShortcutsEnabled(
 }
 
 export const SHORTCUT_HELP: ReadonlyArray<{ readonly keys: string; readonly what: string }> = [
-  { keys: '/', what: 'Focus the search box' },
+  { keys: '/  or  Ctrl+K', what: 'Go to the command line' },
+  { keys: 'F1', what: 'Show this help' },
+  { keys: 'F2', what: 'Markets' },
+  { keys: 'F3', what: 'Chart' },
+  { keys: 'F4', what: 'Orders' },
+  { keys: 'F5', what: 'Portfolio (Ctrl+R still reloads)' },
+  { keys: 'F9', what: 'Settings' },
+  { keys: 'Alt+1 … 9', what: 'Move focus to that panel' },
   { keys: 'b  /  s', what: 'Switch the order ticket to Buy / Sell' },
   { keys: '[  /  ]', what: 'Previous / next chart interval' },
   { keys: 'j  /  k', what: 'Move down / up the watchlist' },

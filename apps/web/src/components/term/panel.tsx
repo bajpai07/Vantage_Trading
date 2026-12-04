@@ -23,6 +23,7 @@ export function Panel(props: {
       data-active={props.active === props.pane}
       data-testid={props.testId}
       aria-labelledby={id}
+      tabIndex={-1}
     >
       <div className="ph">
         <span className="ph-n" aria-hidden="true">

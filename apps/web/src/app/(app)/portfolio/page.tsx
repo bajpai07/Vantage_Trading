@@ -84,7 +84,7 @@ export default async function PortfolioPage() {
           ) : null
         }
         openOrders={
-          <section aria-label="Open orders" className="pn min-w-0">
+          <section aria-label="Open orders" tabIndex={-1} className="pn min-w-0">
             <div className="ph">
               <span className="ph-n" aria-hidden="true">
                 8

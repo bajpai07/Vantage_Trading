@@ -6,9 +6,12 @@ import { useEffect, useState } from 'react';
 
 /** The function-key bar (desktop and tablet). Only keys with something behind them are listed (D-127). */
 export const FKEYS = [
+  { key: 'F1', action: 'help', label: 'Help' },
+  { key: 'F2', href: '/portfolio#markets', label: 'Markets' },
   { key: 'F3', href: '/instruments/AAPL', label: 'Chart', match: '/instruments' },
   { key: 'F4', href: '/orders', label: 'Orders', match: '/orders' },
   { key: 'F5', href: '/portfolio', label: 'Portfolio', match: '/portfolio' },
+  { key: 'F9', action: 'settings', label: 'Settings' },
 ] as const;
 
 const MORE = [
@@ -27,7 +30,7 @@ const TAB =
  * Primary navigation: the F-key bar on wider screens, a bottom tab bar (Chart, Trade, Positions, Orders, More) below
  * 768 px. The current page is marked with aria-current and a rule, not by colour alone.
  */
-export function AppNav() {
+export function AppNav({ onHelp, onSettings }: { onHelp: () => void; onSettings: () => void }) {
   const pathname = usePathname();
   const [more, setMore] = useState(false);
   useEffect(() => setMore(false), [pathname]);
@@ -42,15 +45,13 @@ export function AppNav() {
       className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-bar pb-[env(safe-area-inset-bottom)] md:static md:z-auto md:border-b md:border-t-0 md:pb-0"
     >
       <ul className="hidden h-[var(--fkeybar-h)] md:flex">
-        {FKEYS.map((f) => (
-          <li key={f.key} className="flex">
-            <Link
-              href={f.href}
-              aria-current={at(f.match) ? 'page' : undefined}
-              className={`flex items-center gap-1.5 border-r border-line-soft px-3 font-[family-name:var(--font-cond)] text-[length:var(--fs-label)] font-medium uppercase tracking-[0.08em] text-accent hover:bg-bg-2 hover:text-accent ${
-                at(f.match) ? 'bg-bg-3 shadow-[inset_0_-2px_0_var(--accent)]' : ''
-              }`}
-            >
+        {FKEYS.map((f) => {
+          const current = 'match' in f && at(f.match);
+          const className = `flex items-center gap-1.5 border-r border-line-soft px-3 font-[family-name:var(--font-cond)] text-[length:var(--fs-label)] font-medium uppercase tracking-[0.08em] text-accent hover:bg-bg-2 hover:text-accent ${
+            current ? 'bg-bg-3 shadow-[inset_0_-2px_0_var(--accent)]' : ''
+          }`;
+          const content = (
+            <>
               <b
                 aria-hidden="true"
                 className="bg-fkey px-1 font-mono text-[length:var(--fs-label)] font-semibold leading-[1.3] text-ink"
@@ -58,9 +59,33 @@ export function AppNav() {
                 {f.key}
               </b>
               {f.label}
-            </Link>
-          </li>
-        ))}
+            </>
+          );
+          return (
+            <li key={f.key} className="flex">
+              {'href' in f ? (
+                <Link
+                  href={f.href}
+                  aria-current={current ? 'page' : undefined}
+                  data-testid={`fkey-${f.key}`}
+                  className={className}
+                >
+                  {content}
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  data-testid={`fkey-${f.key}`}
+                  aria-haspopup="dialog"
+                  onClick={f.action === 'help' ? onHelp : onSettings}
+                  className={className}
+                >
+                  {content}
+                </button>
+              )}
+            </li>
+          );
+        })}
       </ul>
 
       {more ? (

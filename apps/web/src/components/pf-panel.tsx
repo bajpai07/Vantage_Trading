@@ -10,7 +10,13 @@ export function PfPanel(props: {
   children: ReactNode;
 }) {
   return (
-    <section className="pn" data-testid={props.testId} aria-labelledby={`pf-${props.id}-title`}>
+    <section
+      id={props.id}
+      tabIndex={-1}
+      className="pn"
+      data-testid={props.testId}
+      aria-labelledby={`pf-${props.id}-title`}
+    >
       <div className="ph">
         <span className="ph-n" aria-hidden="true">
           {props.n}

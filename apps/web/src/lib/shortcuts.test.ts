@@ -78,6 +78,46 @@ describe('resolveShortcut', () => {
   });
 });
 
+describe('function keys, the command line and panels', () => {
+  it('takes the listed function keys, Ctrl+K and Alt+digit', () => {
+    for (const key of ['F1', 'F2', 'F3', 'F4', 'F5', 'F9'])
+      expect(resolveShortcut({ key }, body, on)).toEqual({ type: 'fkey', key });
+    expect(resolveShortcut({ key: 'k', ctrlKey: true }, body, on)).toEqual({ type: 'command' });
+    expect(resolveShortcut({ key: 'K', metaKey: true }, body, on)).toEqual({ type: 'command' });
+    expect(resolveShortcut({ key: '/' }, body, on)).toEqual({ type: 'command' });
+    expect(resolveShortcut({ key: '4', code: 'Digit4', altKey: true }, body, on)).toEqual({
+      type: 'panel',
+      n: 4,
+    });
+  });
+
+  it('leaves everything else to the browser', () => {
+    for (const e of [
+      { key: 'F5', ctrlKey: true },
+      { key: 'F5', shiftKey: true },
+      { key: 'F4', altKey: true },
+      { key: 'F6' },
+      { key: 'F12' },
+      { key: 'r', ctrlKey: true },
+      { key: 'k', ctrlKey: true, shiftKey: true },
+      { key: '4', code: 'Digit4', altKey: true, ctrlKey: true },
+      { key: '4', code: 'Digit4', ctrlKey: true },
+      { key: '0', code: 'Digit0', altKey: true },
+    ])
+      expect(resolveShortcut(e, body, on), JSON.stringify(e)).toBeNull();
+  });
+
+  it('is ignored inside inputs, selects and textareas, when off, and under a dialog', () => {
+    for (const tagName of ['INPUT', 'SELECT', 'TEXTAREA']) {
+      expect(resolveShortcut({ key: 'F5' }, { tagName }, on)).toBeNull();
+      expect(resolveShortcut({ key: 'k', ctrlKey: true }, { tagName }, on)).toBeNull();
+    }
+    expect(resolveShortcut({ key: 'F5' }, body, { enabled: false, dialogOpen: false })).toBeNull();
+    expect(resolveShortcut({ key: 'F5' }, body, { enabled: true, dialogOpen: true })).toBeNull();
+    expect(resolveShortcut({ key: 'Escape' }, body, on)).toBeNull(); // the dialog closes itself
+  });
+});
+
 describe('steps', () => {
   it('stepInterval stops at both ends (no wrap)', () => {
     expect(stepInterval('15m', 1)).toBe('1h');

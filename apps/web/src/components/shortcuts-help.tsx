@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { focusPanel, listPanels } from '../lib/panels';
 import { SHORTCUT_HELP } from '../lib/shortcuts';
 import { secondaryButtonClass } from './ui';
 
@@ -20,7 +21,10 @@ export function ShortcutsHelp({
   onEnabledChange: (on: boolean) => void;
 }) {
   const ref = useRef<HTMLDialogElement | null>(null);
+  const [panels, setPanels] = useState<{ n: string; title: string }[]>([]);
+  const goTo = useRef<number | null>(null);
   useEffect(() => {
+    if (open) setPanels(listPanels());
     const d = ref.current;
     if (d === null) return;
     if (open && !d.open) d.showModal();
@@ -31,8 +35,14 @@ export function ShortcutsHelp({
       ref={ref}
       data-testid="shortcuts-dialog"
       aria-labelledby="shortcuts-title"
-      onClose={onClose}
-      className="toast-in m-auto w-[min(92vw,26rem)] rounded-xl border border-line-strong bg-bg-1 p-5 text-text-1 shadow-[var(--shadow-overlay)] backdrop:bg-scrim"
+      onClose={() => {
+        onClose();
+        // after the dialog has given focus back, move on to the panel that was asked for
+        const n = goTo.current;
+        goTo.current = null;
+        if (n !== null) setTimeout(() => focusPanel(n), 0);
+      }}
+      className="toast-in m-auto max-h-[92dvh] w-[min(92vw,26rem)] overflow-auto rounded-xl border border-line-strong bg-bg-1 p-5 text-text-1 shadow-[var(--shadow-overlay)] backdrop:bg-scrim"
     >
       <h2 id="shortcuts-title" className="mb-3 text-[16px] font-semibold text-text-0">
         Keyboard shortcuts
@@ -49,6 +59,27 @@ export function ShortcutsHelp({
           </div>
         ))}
       </dl>
+      {panels.length === 0 ? null : (
+        <div className="mb-3" role="group" aria-label="Go to a panel">
+          <p className="mb-1 text-[12px] text-text-2">Go to a panel</p>
+          <div className="flex flex-wrap gap-1">
+            {panels.map((p) => (
+              <button
+                key={p.n}
+                type="button"
+                data-testid={`go-panel-${p.n}`}
+                className={secondaryButtonClass}
+                onClick={() => {
+                  goTo.current = '123456789'.indexOf(p.n) + 1;
+                  ref.current?.close();
+                }}
+              >
+                {p.n} {p.title}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       <p className="mb-3 text-[12px] text-text-2">
         Shortcuts only change what you see. They never place, confirm or cancel an order, and they
         are off while you type in a field.

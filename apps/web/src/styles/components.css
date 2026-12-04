@@ -12,6 +12,10 @@
     min-height: 0;
     background: var(--bg-1);
   }
+  /* a focused panel (Alt+1..9): the ring is drawn inside, where nothing clips it */
+  .pn:focus-visible {
+    outline-offset: -2px;
+  }
   .ph {
     display: flex;
     flex: none;

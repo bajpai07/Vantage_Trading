@@ -14,14 +14,9 @@ import { formatUtcShort } from '../lib/format';
 import { DASH, formatMoney, formatPrice, formatQty, isZeroDecimal } from '../lib/money';
 import { ASSET_CLASS_LABELS, statusView } from '../lib/market';
 import { rejectMessage } from '../lib/reject-copy';
-import {
-  browserStorageOrNull,
-  loadShortcutsEnabled,
-  resolveShortcut,
-  saveShortcutsEnabled,
-  stepIndex,
-  stepInterval,
-} from '../lib/shortcuts';
+import { HELP_EVENT, SHORTCUT_EVENT } from '../lib/shortcut-events';
+import type { ShortcutEvent } from '../lib/shortcut-events';
+import { stepIndex, stepInterval } from '../lib/shortcuts';
 import { useDepthPoll } from '../lib/use-depth-poll';
 import { PHONE_QUERY, useIsPhone } from '../lib/use-is-phone';
 import { useWatchlist } from '../lib/use-watchlist';
@@ -44,7 +39,6 @@ import { DepthBook } from './depth-book';
 import { OrderTicket } from './order-ticket';
 import { FullScreenDrawer, PhoneActionBar } from './phone-parts';
 import { TicketSheet } from './ticket-sheet';
-import { ShortcutsHelp } from './shortcuts-help';
 import { QuotePanel } from './quote-panel';
 import { usePortfolio } from './terminal-chrome';
 import { WatchlistRail, WatchStar } from './watchlist-rail';
@@ -245,7 +239,6 @@ export function InstrumentView(props: {
   const [ticketKind, setTicketKind] = useState<OrderKind>('MARKET');
   const [interval, setInterval] = useState<CandleInterval>('15m');
   const [sideCmd, setSideCmd] = useState<{ side: 'BUY' | 'SELL'; seq: number } | null>(null);
-  const [helpOpen, setHelpOpen] = useState(false);
   const [kindCmd, setKindCmd] = useState<{ kind: OrderKind; seq: number } | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [reopen, setReopen] = useState(0);
@@ -258,7 +251,6 @@ export function InstrumentView(props: {
   const wasDone = useRef(false);
   const [ordersRefresh, setOrdersRefresh] = useState(0);
   const [openCount, setOpenCount] = useState<number | null>(null);
-  const [shortcutsOn, setShortcutsOn] = useState(true);
   const trades = useChartTrades(instrument.symbol, props.ordersPollMs, ordersRefresh);
   const [pick, setPick] = useState<{ price: string; seq: number } | null>(null);
   const sv = statusView(instrument.status);
@@ -322,37 +314,26 @@ export function InstrumentView(props: {
     return () => window.removeEventListener(TRADE_EVENT, open);
   }, []);
 
-  // the saved on/off choice of the shortcuts (this browser only)
+  // the terminal's own keys (D-106), decided by the shell's one handler: UI state only, never an order
   useEffect(() => {
-    setShortcutsOn(loadShortcutsEnabled(browserStorageOrNull()));
-  }, []);
-
-  // keyboard shortcuts (D-106): UI state only, never an order; inactive while typing and while a dialog is open
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent): void => {
-      const action = resolveShortcut(e, e.target as HTMLElement | null, {
-        enabled: shortcutsOn,
-        dialogOpen: helpOpen || document.querySelector('dialog[open]') !== null,
-      });
-      if (action === null) return;
+    const heard = (e: Event): void => {
+      const action = (e as ShortcutEvent).detail;
       if (action.type === 'side')
         setSideCmd((c) => ({ side: action.side, seq: (c?.seq ?? 0) + 1 }));
       else if (action.type === 'interval') setInterval((i) => stepInterval(i, action.delta));
-      else if (action.type === 'help') setHelpOpen(true);
-      else {
+      else if (action.type === 'watch') {
         const links = [...document.querySelectorAll<HTMLElement>('[data-testid="watch-link"]')];
         if (links.length === 0) return;
         const at = links.findIndex((l) => l === document.activeElement);
         const from =
           at >= 0 ? at : links.findIndex((l) => l.getAttribute('aria-current') === 'page');
-        const next = stepIndex(from, action.delta, links.length);
-        links[next]?.focus();
-      }
+        links[stepIndex(from, action.delta, links.length)]?.focus();
+      } else return;
       e.preventDefault();
     };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [shortcutsOn, helpOpen]);
+    window.addEventListener(SHORTCUT_EVENT, heard);
+    return () => window.removeEventListener(SHORTCUT_EVENT, heard);
+  }, []);
 
   // the page title follows the price: "AAPL 195.00 · VANTAGE" (the title is not a live region: nothing is announced)
   const last = poll.quote.last;
@@ -441,7 +422,7 @@ export function InstrumentView(props: {
                     <button
                       type="button"
                       data-testid="shortcuts-open"
-                      onClick={() => setHelpOpen(true)}
+                      onClick={() => window.dispatchEvent(new Event(HELP_EVENT))}
                       aria-label="Keyboard shortcuts"
                       title="Keyboard shortcuts"
                       className="inline-flex size-6 items-center justify-center border border-line text-[length:var(--fs-label)] text-text-2 hover:bg-bg-3 hover:text-text-0 max-md:hidden"
@@ -582,15 +563,6 @@ export function InstrumentView(props: {
           />
         ) : null}
       </FullScreenDrawer>
-      <ShortcutsHelp
-        open={helpOpen}
-        onClose={() => setHelpOpen(false)}
-        enabled={shortcutsOn}
-        onEnabledChange={(on) => {
-          setShortcutsOn(on);
-          saveShortcutsEnabled(browserStorageOrNull(), on);
-        }}
-      />
     </div>
   );
 }

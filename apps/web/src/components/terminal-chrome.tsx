@@ -3,7 +3,7 @@
 // The shell of every signed-in screen (M13, D-125): top bar with the command line, the function-key bar, the screen,
 // and a status bar that also carries the legal footer.
 import Link from 'next/link';
-import { createContext, useContext } from 'react';
+import { createContext, useContext, useRef } from 'react';
 import type { ReactNode } from 'react';
 import type { FeedInfoResponse, PortfolioResponse } from '@vantage/contracts';
 import { allSimulated } from '../lib/feed-claims';
@@ -13,6 +13,7 @@ import { AppNav } from './app-nav';
 import { Brand } from './brand';
 import { DensityToggle } from './density-toggle';
 import { Footer } from './footer';
+import { useKeyboard } from './keyboard';
 import { IstClock } from './ist-clock';
 import { LogoutButton } from './logout-button';
 import { SearchBox } from './search-box';
@@ -58,11 +59,13 @@ export function Shell(props: {
   connected?: boolean;
   children: ReactNode;
 }) {
+  const root = useRef<HTMLDivElement | null>(null);
+  const keys = useKeyboard(root);
   const sim = allSimulated(props.feed);
   const source = props.feed?.source;
   const initial = props.displayName.trim().slice(0, 1).toUpperCase();
   return (
-    <div data-shell className="flex flex-1 flex-col">
+    <div ref={root} data-shell className="flex flex-1 flex-col">
       <div className="md:sticky md:top-[var(--banner-h)] md:z-20">
         <header className="flex min-h-[var(--topbar-h)] flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-line bg-bar px-2.5 py-1 md:flex-nowrap md:py-0">
           <Link href="/portfolio" aria-label="VANTAGE, go to portfolio">
@@ -72,7 +75,7 @@ export function Shell(props: {
             <SearchBox />
           </div>
           <span className="whitespace-nowrap text-[length:var(--fs-label)] tracking-[0.06em] text-text-2 max-[1359px]:hidden">
-            TYPE A SYMBOL OR PART OF A NAME
+            SYMBOL, NAME OR /COMMAND
           </span>
           <div className="ml-auto flex items-center gap-3">
             <span className="sim-badge" data-testid="sim-badge">
@@ -91,7 +94,7 @@ export function Shell(props: {
             <LogoutButton />
           </div>
         </header>
-        <AppNav />
+        <AppNav onHelp={keys.openHelp} onSettings={keys.openSettings} />
       </div>
       <main id="main" className="w-full flex-1 pb-20 md:pb-0">
         {props.children}
@@ -114,6 +117,7 @@ export function Shell(props: {
           </span>
         ) : null}
       </Footer>
+      {keys.dialogs}
     </div>
   );
 }

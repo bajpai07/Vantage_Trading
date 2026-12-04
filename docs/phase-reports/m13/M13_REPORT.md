@@ -111,6 +111,24 @@ Differences from the mock:
 
 Checks: `e2e/portfolio-terminal.spec.ts` covers the panel figures, a round lot cost, the ranges, FIFO after a sale, no sideways overflow at 1280, 1024 and 390, and axe with 0 violations at all four sizes.
 
+## S4: command line and keyboard
+
+- The command line takes a symbol or name (Enter jumps, even before the results have appeared) and `/chart`, `/orders`, `/portfolio`. Anything it cannot do is said under the line; there is no browser alert.
+- F1 help, F2 markets, F3 chart, F4 orders, F5 portfolio, F9 settings (text size and shortcuts on or off), Ctrl+K and `/` for the command line, Alt+1..9 for panels, `?` for help. One handler in the shell; ignored in fields and under dialogs.
+- Every key has something to click: the F-key bar, the command line, and "Go to a panel" buttons in the help dialog.
+- Focus ring: 2 px amber, drawn inside a focused panel.
+
+![shortcuts](s4-shortcuts-1440x900.png) ![command error](s4-command-error-1440x900.png)
+
+To check, or differences:
+
+- **Plain F1, F3, F5, F6 and Ctrl+K have browser meanings.** The spec asks for them, so VANTAGE takes F1, F3, F5 and Ctrl+K while shortcuts are on (F6 is not taken yet). Ctrl+R and Shift or Ctrl+F5 still reload (D-133).
+- F6 and `/ledger` wait for S5; `/ledger` says the screen is not built.
+- F2 opens the Markets panel of the portfolio; F9 opens a small settings dialog, since there is no settings screen.
+- The dialogs are native modal `<dialog>`: Tab never reaches the page behind them, but can pass to the browser's own controls.
+- The `/` key now obeys the shortcuts off switch.
+- Not checked with a screen reader.
+
 ## Deliberate differences from the mock
 
 - Command line 24 px, not 22 (tap-target rule, approved).
