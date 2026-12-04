@@ -15,11 +15,14 @@ import {
   CandlesQuery,
   CandlesResponse,
   DEFAULT_CANDLES_PER_REQUEST,
+  DayRangeQuery,
+  DayRangeResponse,
   MarketStatusResponse,
   QuotesQuery,
   QuotesResponse,
 } from '@vantage/contracts';
 import { resolveCandleWorkers } from '@vantage/config';
+import { dayRange } from '@vantage/engine';
 import type { Config } from '@vantage/config';
 import { AppError, unauthenticated } from '../../common/errors.js';
 import type { AppRequest } from '../../common/http.js';
@@ -85,19 +88,11 @@ export class MarketController {
     @Headers('if-none-match') ifNoneMatch?: string,
   ): Promise<void> {
     if (req.auth === undefined) throw unauthenticated();
-    const userId = req.auth.userId;
-    const cost = candleCost(query.interval, query.limit ?? DEFAULT_CANDLES_PER_REQUEST);
-    if (this.candlesLimiter.count(userId) + cost > this.config.candlesRateLimitPerMinute) {
-      const retryAfter = this.candlesLimiter.retryAfterSeconds(userId);
-      this.logger.warn('rate_limited', {
-        route: 'GET /v1/market/candles',
-        retryAfterSeconds: retryAfter,
-      });
-      throw new AppError(429, 'RATE_LIMITED', 'Too many candle requests. Try again shortly.', {
-        'Retry-After': String(retryAfter),
-      });
-    }
-    for (let i = 0; i < cost; i += 1) this.candlesLimiter.record(userId);
+    this.spend(
+      req.auth.userId,
+      candleCost(query.interval, query.limit ?? DEFAULT_CANDLES_PER_REQUEST),
+      'GET /v1/market/candles',
+    );
     const r = await this.candles.candles(query);
     if (r.immutable && r.etag !== null) {
       res.setHeader('ETag', r.etag);
@@ -113,6 +108,44 @@ export class MarketController {
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
     res.setHeader('Content-Length', Buffer.byteLength(text));
     res.end(text);
+  }
+
+  /** Takes `cost` points from the user's candle allowance, or answers 429. */
+  private spend(userId: string, cost: number, route: string): void {
+    if (this.candlesLimiter.count(userId) + cost > this.config.candlesRateLimitPerMinute) {
+      const retryAfter = this.candlesLimiter.retryAfterSeconds(userId);
+      this.logger.warn('rate_limited', { route, retryAfterSeconds: retryAfter });
+      throw new AppError(429, 'RATE_LIMITED', 'Too many candle requests. Try again shortly.', {
+        'Retry-After': String(retryAfter),
+      });
+    }
+    for (let i = 0; i < cost; i += 1) this.candlesLimiter.record(userId);
+  }
+
+  /**
+   * D-131: the 24 hour high and low, read from the same simulated candles as the chart (96 quarter hours). Read only;
+   * it spends from the same allowance as the candles.
+   */
+  @Get('market/day-range')
+  async getDayRange(
+    @Query(new ZodValidationPipe(DayRangeQuery)) query: DayRangeQuery,
+    @Req() req: AppRequest,
+  ): Promise<DayRangeResponse> {
+    if (req.auth === undefined) throw unauthenticated();
+    this.spend(req.auth.userId, candleCost('15m', 96), 'GET /v1/market/day-range');
+    const { body } = await this.candles.candles({
+      symbol: query.symbol,
+      interval: '15m',
+      limit: 96,
+    });
+    const range = dayRange(body.candles, this.clock.now());
+    return DayRangeResponse.parse({
+      symbol: body.symbol,
+      source: body.source,
+      synthetic: body.synthetic,
+      high: range?.high ?? null,
+      low: range?.low ?? null,
+    });
   }
 
   @Get('market/status')

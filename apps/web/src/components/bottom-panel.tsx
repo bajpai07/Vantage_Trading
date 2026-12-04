@@ -314,9 +314,12 @@ export function OrdersBody({
   ordersPollMs,
   refreshSignal,
   onCancelled,
+  onCount,
   children,
 }: {
   onCancelled?: () => void;
+  /** Told the number of open orders (the panel header shows it). */
+  onCount?: (n: number) => void;
   ordersPollMs: number;
   /** Bumped when an order was placed: the orders lists refresh at once. */
   refreshSignal: number;
@@ -326,7 +329,13 @@ export function OrdersBody({
   const [tab, setTab] = useState<OrderTab>('open');
   const [openCount, setOpenCount] = useState<number | null>(null);
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
-  const onOpenCount = useCallback((n: number) => setOpenCount(n), []);
+  const onOpenCount = useCallback(
+    (n: number) => {
+      setOpenCount(n);
+      onCount?.(n);
+    },
+    [onCount],
+  );
   const labels: Record<OrderTab, string> = {
     open: openCount === null ? 'Open orders' : `Open orders (${String(openCount)})`,
     history: 'History',

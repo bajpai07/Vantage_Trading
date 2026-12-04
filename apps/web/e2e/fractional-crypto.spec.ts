@@ -62,6 +62,9 @@ test.describe('1. buy 0.0025 BTC-USD (vector A) and sell 0.001 (vector B) throug
     await expect(page.getByTestId('ticket-qty-help')).toHaveText(
       'Steps of 0.00000001 · minimum 0.00000001',
     );
+    await expect(page.getByTestId('ticket-reason')).toHaveText(''); // not said before the user does anything
+    await page.getByTestId('ticket-qty').fill('1');
+    await page.getByTestId('ticket-qty').fill('');
     await expect(page.getByTestId('ticket-reason')).toHaveText(/Enter a quantity/);
 
     // ---- A: BUY 0.0025 ----

@@ -94,6 +94,8 @@ export function OrderTicket(props: {
   const requestSeq = useRef(0);
   const inflight = useRef(false);
   const dialogRef = useRef<HTMLDialogElement | null>(null);
+  // "Enter a quantity" is not said until the user has typed in the field or pressed the button
+  const [asked, setAsked] = useState(false);
   const [dialogHidden, setDialogHidden] = useState(false);
   const headingRef = useRef<HTMLHeadingElement | null>(null);
   const [cashNow, setCashNow] = useState<string | null | 'error'>(null);
@@ -119,6 +121,11 @@ export function OrderTicket(props: {
     preview: t.preview,
     submitting: t.phase === 'submitting',
   });
+  const shownReason = !asked && reason === 'Enter a quantity.' ? null : reason;
+  useEffect(() => {
+    if (t.qty !== '') setAsked(true);
+    if (t.phase === 'done') setAsked(false);
+  }, [t.qty, t.phase]);
   // a preview is only asked for when nothing the ticket already knows blocks the order (the reasons before the preview)
   const preReason = disabledReason({
     symbol,
@@ -340,7 +347,10 @@ export function OrderTicket(props: {
 
   function openReview(e?: FormEvent): void {
     e?.preventDefault();
-    if (reason !== null) return;
+    if (reason !== null) {
+      setAsked(true);
+      return;
+    }
     dispatch({ type: 'openReview', key: crypto.randomUUID(), symbol });
   }
 
@@ -656,21 +666,23 @@ export function OrderTicket(props: {
           <p
             id="ticket-reason"
             data-testid="ticket-reason"
-            data-reason={reason === null ? 'none' : 'blocked'}
-            className={`text-[length:var(--fs-body)] text-text-1 ${reason === null ? '' : 'mb-2'}`}
+            data-reason={shownReason === null ? 'none' : 'blocked'}
+            className={`text-[length:var(--fs-body)] text-text-1 ${shownReason === null ? '' : 'mb-2'}`}
           >
-            {reason === null ? null : (
+            {shownReason === null ? null : (
               <>
                 <span aria-hidden="true" className="text-warn">
                   ▲{' '}
                 </span>
-                {reason}
+                {shownReason}
               </>
             )}
           </p>
           <button
             type="submit"
-            disabled={reason !== null}
+            // while nothing is said yet the button stays pressable (and marked disabled): pressing it says why
+            disabled={reason !== null && shownReason !== null}
+            aria-disabled={reason !== null}
             data-testid="review-button"
             className={t.side === 'BUY' ? BUY_BUTTON : SELL_BUTTON}
           >

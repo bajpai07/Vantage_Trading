@@ -16,7 +16,7 @@ describe('FreshnessBadge: every state, always a dot and a word', () => {
   });
 
   it('shows the exact words (control)', () => {
-    expect(html(<FreshnessBadge state="REAL_TIME" />)).toContain('REAL-TIME');
+    expect(html(<FreshnessBadge state="REAL_TIME" />)).toContain('SIM STREAM');
     expect(html(<FreshnessBadge state="DELAYED" />)).toContain('DELAYED');
     expect(html(<FreshnessBadge state="STALE" />)).toContain('STALE');
     expect(html(<FreshnessBadge state="CLOSED" />)).toContain('CLOSED');
@@ -31,8 +31,8 @@ describe('FreshnessBadge: every state, always a dot and a word', () => {
     expect(out).toContain('Quote time: 2026-11-10 14:45:00 UTC.');
   });
 
-  it('only REAL-TIME is ever called live; STALE keeps its dotted underline (not colour alone)', () => {
-    expect(html(<FreshnessBadge state="DELAYED" />)).not.toContain('REAL-TIME');
+  it('only a current stream is ever called SIM STREAM; STALE keeps its dotted underline (not colour alone)', () => {
+    expect(html(<FreshnessBadge state="DELAYED" />)).not.toContain('SIM STREAM');
     expect(html(<FreshnessBadge state="STALE" />)).toContain('decoration-dotted');
   });
 });

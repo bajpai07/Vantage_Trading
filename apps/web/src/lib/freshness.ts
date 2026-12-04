@@ -18,7 +18,12 @@ export interface FreshnessView {
  * compile error, and a unit test enumerates the contract's own list.
  */
 export const FRESHNESS: Readonly<Record<FreshnessState, FreshnessView>> = {
-  REAL_TIME: { label: 'REAL-TIME', description: 'A live quote.', tone: 'up' },
+  // D-130: every price is simulated, so the word never suggests a market data feed
+  REAL_TIME: {
+    label: 'SIM STREAM',
+    description: 'The simulated price stream is current.',
+    tone: 'up',
+  },
   DELAYED: {
     label: 'DELAYED',
     description: 'A quote delayed by the data feed (it is labelled with its own time).',

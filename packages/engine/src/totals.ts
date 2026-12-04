@@ -3,6 +3,28 @@
 import { compare, div, isZero, mul, negate, parse, sign } from '@vantage/money';
 import { buyFillLegs, sellFillLegs } from './index.js';
 
+/**
+ * The highest high and lowest low (the very strings given) of the candles that opened within the 24 hours up to `now`.
+ * Null without one. Exact decimal comparison (D-131).
+ */
+export function dayRange(
+  candles: ReadonlyArray<{ readonly t: string; readonly h: string; readonly l: string }>,
+  now: Date,
+): { high: string; low: string } | null {
+  const from = now.getTime() - 86_400_000;
+  let range: { high: string; low: string } | null = null;
+  for (const c of candles) {
+    const at = Date.parse(c.t);
+    if (at <= from || at > now.getTime()) continue;
+    if (range === null) range = { high: c.h, low: c.l };
+    else {
+      if (compare(parse(c.h), parse(range.high)) > 0) range.high = c.h;
+      if (compare(parse(c.l), parse(range.low)) < 0) range.low = c.l;
+    }
+  }
+  return range;
+}
+
 /** The one rounding rule of every percentage the API returns: 2 decimal places, HALF_EVEN. */
 export const PERCENT_DP = 2;
 

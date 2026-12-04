@@ -74,9 +74,18 @@ test.describe('1. search, estimate and a fill (golden vector A)', () => {
     await page.getByTestId('search-option').first().click();
     await page.waitForURL('**/instruments/AAPL');
 
-    // empty form: Review is disabled, with the reason
+    // untouched form: Review is marked disabled and nothing is said yet; pressing it says why
     await expect(reviewButton(page)).toBeDisabled();
+    await expect(page.getByTestId('ticket-reason')).toHaveText('');
+    await reviewButton(page).click({ force: true });
     await expect(page.getByTestId('ticket-reason')).toHaveText(/Enter a quantity/);
+    await expect(dialog(page)).toBeHidden();
+
+    // the header: 24 hour high and low from the server, and the panel header counts
+    await expect(page.getByTestId('quote-high')).toHaveText(/^[0-9][0-9,]*.[0-9]+$/);
+    await expect(page.getByTestId('quote-low')).toHaveText(/^[0-9][0-9,]*.[0-9]+$/);
+    await expect(page.getByTestId('orders-open-count')).toHaveText('Open orders 0');
+    await expect(page.getByTestId('bottom-tab-positions')).toContainText('Positions (0)');
 
     await enterQty(page, '10');
     await expect(page.getByTestId('estimate-price')).toHaveText('190.04', { timeout: 10_000 });

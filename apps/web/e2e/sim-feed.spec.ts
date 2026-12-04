@@ -88,7 +88,7 @@ test.describe('labelling: every price says where it comes from', () => {
 });
 
 test.describe('a SIM stock, through the ticket (exact strings)', () => {
-  test('AAPL at the simulated price: labelled SIM and REAL-TIME, buy 10 fills at the estimate; cash, position, quote_source SIM; reconciles clean', async ({
+  test('AAPL at the simulated price: labelled SIM and SIM STREAM, buy 10 fills at the estimate; cash, position, quote_source SIM; reconciles clean', async ({
     page,
     context,
   }) => {

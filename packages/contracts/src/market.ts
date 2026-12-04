@@ -220,6 +220,21 @@ export const CandlesResponse = z.strictObject({
 });
 export type CandlesResponse = z.output<typeof CandlesResponse>;
 
+// ---- 24 hour range (D-131) --------------------------------------------------------------------------
+
+export const DayRangeQuery = z.strictObject({ symbol: SymbolSchema });
+export type DayRangeQuery = z.output<typeof DayRangeQuery>;
+
+/** The high and low of the simulated candles of the last 24 hours; both null when no candle opened in them. */
+export const DayRangeResponse = z.strictObject({
+  symbol: z.string(),
+  source: z.string().min(1),
+  synthetic: z.boolean(),
+  high: MoneyString.nullable(),
+  low: MoneyString.nullable(),
+});
+export type DayRangeResponse = z.output<typeof DayRangeResponse>;
+
 // ---- market status ---------------------------------------------------------------------------------
 
 export const MarketStatusItem = z.strictObject({

@@ -1,7 +1,11 @@
 // GET /v1/market/candles end to end (M7b T2, T5): real Postgres, the real Nest app, the SIM candle provider. No network.
 import { createTestDatabase } from '@vantage/test-utils';
 import type { TestDatabase } from '@vantage/test-utils';
-import { CANDLE_INTERVALS as CONTRACT_INTERVALS, CandlesResponse } from '@vantage/contracts';
+import {
+  CANDLE_INTERVALS as CONTRACT_INTERVALS,
+  CandlesResponse,
+  DayRangeResponse,
+} from '@vantage/contracts';
 import {
   CANDLE_INTERVALS,
   SIM_UNIVERSE,
@@ -233,6 +237,43 @@ describe('happy paths, both session modes', () => {
     expect(dflt.body.truncated).toBe(true);
     const max = await get(h, u, { symbol: 'BTC-USD', interval: '1m', limit: '500' });
     expect(max.body.candles).toHaveLength(500);
+  });
+});
+
+describe('GET /v1/market/day-range (D-131)', () => {
+  let h: Harness;
+  let u: TestUser;
+  beforeAll(async () => {
+    h = await createOrdersHarness(db, { now: TUESDAY, env: SIM_ENV });
+    u = await newUser(h, db);
+  });
+  afterAll(async () => {
+    await h.close();
+  });
+  const range = (symbol: string) =>
+    h.http.get(`/v1/market/day-range?symbol=${symbol}`).set('Cookie', cookie(u.token));
+
+  it.each(['AAPL', 'BTC-USD'])(
+    '%s: the extremes of the candles that opened in the last 24 hours',
+    async (symbol) => {
+      const res = await range(symbol);
+      expect(res.status).toBe(200);
+      const body = DayRangeResponse.parse(res.body);
+      const candles = CandlesResponse.parse(
+        (await get(h, u, { symbol, interval: '15m', limit: '96' })).body,
+      ).candles.filter((c) => sec(c.t) > sec(TUESDAY) - 86_400);
+      expect(candles.length).toBeGreaterThan(0);
+      // compared as numbers only here in the test, to pick which string is the extreme
+      const high = candles.map((c) => c.h).sort((a, b) => Number(b) - Number(a))[0];
+      const low = candles.map((c) => c.l).sort((a, b) => Number(a) - Number(b))[0];
+      expect(body).toMatchObject({ symbol, source: 'SIM', synthetic: true, high, low });
+    },
+  );
+
+  it('needs a session, a known symbol and nothing else in the query', async () => {
+    expect((await h.http.get('/v1/market/day-range?symbol=AAPL')).status).toBe(401);
+    expect((await range('NOPE')).status).toBe(404);
+    expect((await range('AAPL&x=1')).status).toBe(400);
   });
 });
 

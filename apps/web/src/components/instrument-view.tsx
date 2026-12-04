@@ -238,7 +238,7 @@ export function InstrumentView(props: {
   );
   const watchlist = useWatchlist();
   const quotes = useWatchlistQuotes(watchlist.state.symbols, props.quotePollMs, watchlist.loaded);
-  const dayRange = useDayRange(instrument.symbol, instrument.assetClass === 'CRYPTO');
+  const dayRange = useDayRange(instrument.symbol);
   // at 1100 px and below one panel shows at a time
   const [pane, setPane] = useState<Pane>('chart');
   const portfolio = usePortfolio();
@@ -257,6 +257,7 @@ export function InstrumentView(props: {
   const opener = useRef<HTMLElement | null>(null);
   const wasDone = useRef(false);
   const [ordersRefresh, setOrdersRefresh] = useState(0);
+  const [openCount, setOpenCount] = useState<number | null>(null);
   const [shortcutsOn, setShortcutsOn] = useState(true);
   const trades = useChartTrades(instrument.symbol, props.ordersPollMs, ordersRefresh);
   const [pick, setPick] = useState<{ price: string; seq: number } | null>(null);
@@ -535,10 +536,22 @@ export function InstrumentView(props: {
             >
               <PositionsBody current={instrument.symbol} />
             </Panel>
-            <Panel n={7} title="Orders" pane="orders" active={pane} className="flex-1">
+            <Panel
+              n={7}
+              title="Orders"
+              meta={
+                openCount === null ? undefined : (
+                  <span data-testid="orders-open-count">Open orders {String(openCount)}</span>
+                )
+              }
+              pane="orders"
+              active={pane}
+              className="flex-1"
+            >
               <OrdersBody
                 ordersPollMs={props.ordersPollMs}
                 refreshSignal={ordersRefresh}
+                onCount={setOpenCount}
                 onCancelled={() => {
                   depth.refreshNow();
                   portfolio.refreshNow();

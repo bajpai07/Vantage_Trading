@@ -40,7 +40,7 @@ describe('freshness mapping is exhaustive against the contract', () => {
   });
 
   it('labels (control: exact words) and tones', () => {
-    expect(freshnessView('REAL_TIME')).toMatchObject({ label: 'REAL-TIME', tone: 'up' });
+    expect(freshnessView('REAL_TIME')).toMatchObject({ label: 'SIM STREAM', tone: 'up' });
     expect(freshnessView('DELAYED')).toMatchObject({ label: 'DELAYED', tone: 'warn' });
     expect(freshnessView('STALE')).toMatchObject({ label: 'STALE', tone: 'stale' });
     expect(freshnessView('CLOSED')).toMatchObject({ label: 'CLOSED', tone: 'muted' });
@@ -50,7 +50,7 @@ describe('freshness mapping is exhaustive against the contract', () => {
   it('only REAL_TIME is ever labelled as live; every other state says what it is', () => {
     for (const s of FreshnessState.options) {
       const v = freshnessView(s);
-      expect(v.label === 'REAL-TIME').toBe(s === 'REAL_TIME');
+      expect(v.label === 'SIM STREAM').toBe(s === 'REAL_TIME');
       expect(v.description.length).toBeGreaterThan(10);
     }
     expect(freshnessView('UNAVAILABLE').description).toContain('not included');
