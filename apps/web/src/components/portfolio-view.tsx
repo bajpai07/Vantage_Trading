@@ -106,6 +106,12 @@ export function PortfolioView(props: {
           </h1>
           <p className="text-[12px] text-text-3" data-testid="updated-at">
             Updated <span className="num">{formatUtc(p.generatedAt)}</span>
+            {p.asOf === null ? null : (
+              <>
+                {' '}
+                · oldest price <span className="num">{formatUtc(p.asOf)}</span>
+              </>
+            )}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">

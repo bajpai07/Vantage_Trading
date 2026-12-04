@@ -19,6 +19,36 @@ export function EquityPanel({
 }) {
   const [range, setRange] = useState<EquityRange>('3M');
   const first = history?.[0];
+  // under two snapshots there is no chart to draw: a low panel with the two figures and why
+  if (history === null || history.length < 2)
+    return (
+      <PfPanel
+        n={1}
+        id="equity"
+        title="Equity curve"
+        meta="USD · SIM · daily"
+        testId="equity-panel"
+        className="pf-compact"
+      >
+        <div className="px-3 py-1">
+          <p className="num text-text-0" data-testid="equity-start-now">
+            Start {formatMoney(p.initialCapital)}
+            {/* at 1100 px and below the equity figure is already in the strip above */}
+            <span className="max-[1100px]:hidden"> · Now {formatMoney(p.equity)}</span>
+          </p>
+          {history === null ? (
+            <p className="text-text-2" data-testid="history-error">
+              The equity history is not available right now.
+            </p>
+          ) : (
+            <p className="text-text-2" data-testid="equity-curve-empty">
+              The equity curve appears once there are two daily snapshots (one is saved after each
+              market close).
+            </p>
+          )}
+        </div>
+      </PfPanel>
+    );
   return (
     <PfPanel
       n={1}
@@ -43,10 +73,15 @@ export function EquityPanel({
           ))}
         </div>
         <span className="num ml-auto text-[length:var(--fs-label)] text-text-2">
-          START {formatMoney(p.initialCapital)} · NOW {formatMoney(p.equity)}
+          START {formatMoney(p.initialCapital)}
+          <span className="max-[1100px]:hidden"> · NOW {formatMoney(p.equity)}</span>
         </span>
       </div>
-      <div className="flex flex-wrap items-end gap-x-7 gap-y-1 px-3 pt-2">
+      {/* hidden at 1100 px and below: the strip above shows the same two figures */}
+      <div
+        className="flex flex-wrap items-end gap-x-7 gap-y-1 px-3 pt-2 max-[1100px]:hidden"
+        data-testid="equity-figures"
+      >
         <div>
           <div className="text-[length:var(--fs-label)] tracking-[0.08em] text-text-2">EQUITY</div>
           <div className="num text-[30px] font-semibold leading-8 text-text-0">
@@ -66,13 +101,7 @@ export function EquityPanel({
         </div>
       </div>
       <div className="px-3 py-2">
-        {history === null ? (
-          <p className="text-text-2" data-testid="history-error">
-            The equity history is not available right now.
-          </p>
-        ) : (
-          <EquityLine snapshots={snapshotsIn(history, range)} />
-        )}
+        <EquityLine snapshots={snapshotsIn(history, range)} />
       </div>
     </PfPanel>
   );

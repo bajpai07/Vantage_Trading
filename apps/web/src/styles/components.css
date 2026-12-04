@@ -877,6 +877,15 @@
       grid-template-columns: minmax(0, 1fr) 420px;
     }
   }
+  /* no equity history yet: the low panel takes its own row, allocation and performance share the next */
+  @media (min-width: 1101px) {
+    .pf-top:has(> .pf-compact) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .pf-top > .pf-compact {
+      grid-column: 1 / -1;
+    }
+  }
   .term-col {
     display: flex;
     flex-direction: column;

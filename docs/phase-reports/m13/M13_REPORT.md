@@ -1,4 +1,4 @@
-# M13 Terminal Pro: report (in progress, waiting for the S3 review)
+# M13 Terminal Pro: report (in progress, waiting for the S4 review)
 
 Stages S1, S2 and S2b are built. S3 has not been started. Branch `phase/m13-terminal`, not pushed.
 
@@ -144,6 +144,14 @@ Without a saved choice, a window under 800 px high is compact. The choice is a c
 1366x768: [before](density-1366x768-before.png), [after](density-1366x768-after.png). 1536x730: [before](density-1536x730-before.png), [after](density-1536x730-after.png). 1440x900: [before](density-1440x900-before.png), [after](density-1440x900-after.png).
 
 Choices to check: phones are left out (their touch sizes are their own and they have no switch), and the settings dialog has an "Automatic" option so a saved choice can be undone.
+
+## S3 polish (screenshot review)
+
+- With fewer than two snapshots the equity panel is a low strip on its own row: "Start X · Now Y" and the note. Allocation and Performance share the next row.
+- At 1100 px and below, panel 1 no longer repeats the equity or total P&L shown in the summary strip.
+- The header reads "Updated … · oldest price …", both values from the server (no new field). "Updated" is when the server calculated the answer, not the age of the prices. The dates in these screenshots come from the tests' fixed clock; the demo uses the real one.
+
+![empty equity](s3-equity-empty-1440x900.png)
 
 ## Deliberate differences from the mock
 

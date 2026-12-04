@@ -7,13 +7,14 @@ export function PfPanel(props: {
   title: string;
   meta?: ReactNode;
   testId?: string;
+  className?: string;
   children: ReactNode;
 }) {
   return (
     <section
       id={props.id}
       tabIndex={-1}
-      className="pn"
+      className={`pn ${props.className ?? ''}`}
       data-testid={props.testId}
       aria-labelledby={`pf-${props.id}-title`}
     >
