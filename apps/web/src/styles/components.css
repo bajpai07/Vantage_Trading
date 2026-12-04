@@ -1006,9 +1006,9 @@
   .term-grid [data-pane='watch'] {
     min-height: 180px;
   }
-  /* three levels each side of the spread at least */
+  /* about three levels each side of the spread; with the ticket it still fits a 1080 px window */
   .term-depth {
-    min-height: 300px;
+    min-height: 260px;
   }
   /* the ticket keeps its natural height: nothing is ever drawn over it */
   .term-ticket,

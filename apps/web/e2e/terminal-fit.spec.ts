@@ -8,6 +8,7 @@ import { control, enterQty, register, setQuote } from './helpers';
 test.beforeEach(async () => {
   await control('/clock', { iso: '2026-11-10T15:00:00.000Z' });
   await setQuote('BTC-USD', '89990.00', '90010.00');
+  await setQuote('DOGE-USD', '0.22140', '0.22150');
 });
 
 async function open(page: Page): Promise<void> {
@@ -89,6 +90,11 @@ for (const [width, height] of [
     await page.setViewportSize({ width, height });
     await open(page);
     expect(await problems(page)).toEqual([]);
+    if (height >= 1080)
+      expect(
+        await page.evaluate(() => document.documentElement.scrollHeight),
+        'a tall window does not scroll',
+      ).toBeLessThanOrEqual(height);
     await enterQty(page, '0.001');
     await expect(page.getByTestId('estimate-total')).toHaveText('90.14506501');
     // the first screen already shows the button: no scrolling needed to trade

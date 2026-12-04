@@ -98,9 +98,9 @@ export function WatchlistRail({
 
   const COL = [
     '',
-    'w-[82px] text-right',
-    'watch-chg w-[66px] text-right text-[length:var(--fs-label)]',
-    'w-[50px] text-right text-[length:var(--fs-label)]',
+    'w-[80px] text-right',
+    'watch-chg w-[62px] text-right text-[length:var(--fs-label)]',
+    'w-[50px] shrink-0 text-right text-[length:var(--fs-label)]',
   ] as const;
   return (
     <div data-testid="watchlist" className="flex min-h-0 flex-1 flex-col">

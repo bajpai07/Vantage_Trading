@@ -824,7 +824,9 @@ test.describe('phone cards (M11 T6)', () => {
     await page.goto('/orders');
     const open = page.getByTestId('open-order-row');
     await expect(open).toHaveCount(1);
-    expect(await page.getByTestId('open-orders-table').evaluate((e) => e.tagName)).toBe('UL');
+    await expect
+      .poll(() => page.getByTestId('open-orders-table').evaluate((e) => e.tagName))
+      .toBe('UL');
     await expect(open).toContainText('88,000.00');
     const cancel = open.getByTestId('cancel-button');
     const box = (await cancel.boundingBox()) as Box;
@@ -856,7 +858,7 @@ test.describe('phone cards (M11 T6)', () => {
     await page.getByTestId('pane-tab-positions').tap();
     const table = page.getByTestId('bottom-positions-table');
     await expect(table).toBeVisible();
-    expect(await table.evaluate((e) => e.tagName)).toBe('UL');
+    await expect.poll(() => table.evaluate((e) => e.tagName)).toBe('UL');
     await expect(page.getByTestId('bottom-position-row')).toHaveCount(2);
     const openBtn = page
       .getByTestId('bottom-position-row')
@@ -868,7 +870,9 @@ test.describe('phone cards (M11 T6)', () => {
     await expect(page.getByTestId('chart-ready')).toBeVisible({ timeout: 20_000 });
     await page.getByTestId('pane-tab-orders').tap();
     await expect(page.getByTestId('open-order-row')).toHaveCount(1);
-    expect(await page.getByTestId('open-orders-table').evaluate((e) => e.tagName)).toBe('UL');
+    await expect
+      .poll(() => page.getByTestId('open-orders-table').evaluate((e) => e.tagName))
+      .toBe('UL');
   });
 
   test('control: at a desktop width the same data is a table (cards are phone-only)', async ({
