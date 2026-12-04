@@ -99,6 +99,35 @@ export const PortfolioResponse = z.strictObject({
 });
 export type PortfolioResponse = z.output<typeof PortfolioResponse>;
 
+// ---- open lots (D-132) -------------------------------------------------------------------------------
+
+export const LOTS_MAX = 200;
+
+/** One open FIFO lot, valued at the same mark as its position. All figures are computed by the server. */
+export const OpenLotItem = z.strictObject({
+  id: z.uuid(),
+  symbol: z.string(),
+  openedAt: z.iso.datetime(),
+  qtyOpen: decimalString,
+  /** The execution price the lot was opened at (fees are not part of cost). */
+  unitCost: MoneyString,
+  /** The cost still carried by the open quantity, full precision (8 dp). */
+  costRemaining: MoneyString,
+  /** Null when the instrument has no usable price. */
+  marketValue: nullableMoney,
+  unrealisedPnl: nullableMoney,
+  unrealisedPct: percent,
+});
+export type OpenLotItem = z.output<typeof OpenLotItem>;
+
+export const OpenLotsResponse = z.strictObject({
+  /** By symbol, then oldest first: the order a sell consumes them in. */
+  lots: z.array(OpenLotItem).max(LOTS_MAX),
+  /** True when there are more open lots than listed. */
+  truncated: z.boolean(),
+});
+export type OpenLotsResponse = z.output<typeof OpenLotsResponse>;
+
 // ---- equity history ----------------------------------------------------------------------------------
 
 export const HISTORY_MAX_ROWS = 366;

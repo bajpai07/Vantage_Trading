@@ -1,6 +1,12 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type pg from 'pg';
-import { HISTORY_MAX_ROWS, PortfolioHistoryResponse, PortfolioResponse } from '@vantage/contracts';
+import {
+  HISTORY_MAX_ROWS,
+  LOTS_MAX,
+  OpenLotsResponse,
+  PortfolioHistoryResponse,
+  PortfolioResponse,
+} from '@vantage/contracts';
 import type { PortfolioHistoryQuery, PortfolioPosition } from '@vantage/contracts';
 import { roundDisplay, summarisePortfolio, valuePosition, percentOf } from '@vantage/engine';
 import type { PositionValuation } from '@vantage/engine';
@@ -228,6 +234,81 @@ export class PortfolioService {
       generatedAt: now.toISOString(),
       exact: { ...exact, totalReturn: s.totalReturn === null ? null : canonical(s.totalReturn) },
     });
+  }
+
+  /**
+   * GET /v1/portfolio/lots (D-132): the caller's open lots, read only, each valued by the same engine function and the
+   * same quote rules as a position.
+   */
+  async lots(userId: string): Promise<OpenLotsResponse> {
+    const r = await this.pool.query<{
+      id: string;
+      symbol: string;
+      status: string;
+      asset_class: string;
+      exchange: string;
+      opened_at: Date;
+      qty_open: string;
+      unit_cost: string;
+      cost_remaining: string;
+    }>(
+      `SELECT l.id, i.symbol, i.status::text AS status, i.asset_class::text AS asset_class, e.code AS exchange,
+              l.opened_at, l.qty_open, l.cost_local_per_unit AS unit_cost, l.cost_remaining
+         FROM position_lots l
+         JOIN accounts a ON a.id = l.account_id
+         JOIN instruments i ON i.id = l.instrument_id
+         JOIN exchanges e ON e.id = i.exchange_id
+        WHERE a.user_id = $1::uuid AND a.kind = 'MAIN' AND l.qty_open > 0
+        ORDER BY i.symbol, l.opened_at, l.id
+        LIMIT $2::int`,
+      [userId, LOTS_MAX + 1],
+    );
+    const now = this.clock.now();
+    const quotes = new Map<string, Awaited<ReturnType<QuoteService['snapshotFor']>>>();
+    const lots = [];
+    for (const row of r.rows.slice(0, LOTS_MAX)) {
+      let snap = quotes.get(row.symbol);
+      if (snap === undefined) {
+        snap = await this.quotes.snapshotFor(
+          {
+            symbol: row.symbol,
+            exchange: row.exchange,
+            status: row.status,
+            assetClass: row.asset_class,
+          },
+          now,
+        );
+        quotes.set(row.symbol, snap);
+      }
+      const v = valuePosition({
+        symbol: row.symbol,
+        qty: row.qty_open,
+        costBasis: row.cost_remaining,
+        quote:
+          snap.quote === null
+            ? null
+            : {
+                bid: snap.quote.bid,
+                last: snap.quote.last ?? null,
+                providerTs: snap.quote.providerTs,
+                source: snap.quote.source,
+              },
+        freshness: snap.freshness,
+      });
+      const valued = v.valuation === 'VALUED';
+      lots.push({
+        id: row.id,
+        symbol: row.symbol,
+        openedAt: row.opened_at.toISOString(),
+        qtyOpen: parse(row.qty_open).toString(),
+        unitCost: canonical(row.unit_cost),
+        costRemaining: canonical(row.cost_remaining),
+        marketValue: valued ? display(v.marketValue) : null,
+        unrealisedPnl: valued ? display(v.unrealisedPnl) : null,
+        unrealisedPct: valued ? percentOf(v.unrealisedPnl, v.costBasis) : null,
+      });
+    }
+    return OpenLotsResponse.parse({ lots, truncated: r.rows.length > LOTS_MAX });
   }
 
   /** GET /v1/portfolio/history: the caller's snapshots in a bounded date range, oldest first, at most 366 rows. */

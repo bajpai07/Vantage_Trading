@@ -84,32 +84,37 @@ export default async function PortfolioPage() {
           ) : null
         }
         openOrders={
-          <section aria-label="Open orders" className="card min-w-0 px-4 pb-3 pt-3">
-            <div className="mb-3 flex items-center justify-between gap-3">
-              <h2 className="panel-title">Open orders</h2>
-              <Link href="/orders" className="text-[12px]">
+          <section aria-label="Open orders" className="pn min-w-0">
+            <div className="ph">
+              <span className="ph-n" aria-hidden="true">
+                8
+              </span>
+              <h2>Open orders</h2>
+              <Link href="/orders" className="ph-meta inline-flex min-h-6 items-center">
                 Order history
               </Link>
             </div>
-            {orders.ok && openOrders.ok ? (
-              <>
-                <OrdersList
-                  initial={orders.data}
-                  open={openOrders.data}
-                  view="open"
-                  cards
-                  pollMs={config.ordersPollMs}
-                />
-                <p className="text-[12px] leading-5 text-text-3">
-                  Cancel releases exactly what was reserved. Orders fill when a fresh quote crosses
-                  your limit.
+            <div className="px-2 py-1">
+              {orders.ok && openOrders.ok ? (
+                <>
+                  <OrdersList
+                    initial={orders.data}
+                    open={openOrders.data}
+                    view="open"
+                    cards
+                    pollMs={config.ordersPollMs}
+                  />
+                  <p className="text-[12px] leading-5 text-text-3">
+                    Cancel releases exactly what was reserved. Orders fill when a fresh quote
+                    crosses your limit.
+                  </p>
+                </>
+              ) : (
+                <p className="text-[13px] text-text-2" data-testid="open-orders-unavailable">
+                  Your open orders are not available right now.
                 </p>
-              </>
-            ) : (
-              <p className="text-[13px] text-text-2" data-testid="open-orders-unavailable">
-                Your open orders are not available right now.
-              </p>
-            )}
+              )}
+            </div>
           </section>
         }
       />

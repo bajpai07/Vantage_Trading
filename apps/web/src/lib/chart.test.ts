@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { scaleSeries, shareWidths, toScaledBigInt } from './chart';
+import { divergingWidths, scaleSeries, shareWidths, toScaledBigInt } from './chart';
 
 describe('toScaledBigInt: exact, no floats', () => {
   it.each([
@@ -70,5 +70,15 @@ describe('shareWidths: the allocation bar of the wallet', () => {
     expect(shareWidths(['0.00', '0.00'], 1000)).toBeNull();
     expect(shareWidths(['-1.00', '2.00'], 1000)).toBeNull();
     expect(shareWidths(['abc', '2.00'], 1000)).toBeNull();
+  });
+});
+
+describe('divergingWidths: the P&L contribution bars', () => {
+  it('gives the largest magnitude the whole half and keeps small values visible', () => {
+    expect(divergingWidths(['22.56', '-11.28', '0.00', '0.01'], 100)).toEqual([100, 50, 0, 1]);
+  });
+  it('draws nothing when every value is zero or one is not a decimal', () => {
+    expect(divergingWidths(['0.00'], 100)).toBeNull();
+    expect(divergingWidths(['x'], 100)).toBeNull();
   });
 });

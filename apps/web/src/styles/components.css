@@ -843,6 +843,36 @@
     padding-top: 2px;
     background: var(--gap);
   }
+  /* the portfolio screen (M13 S3): numbered panels over the gap colour, stacked below 1101 px */
+  .pf-grid,
+  .pf-top,
+  .pf-mid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+    min-width: 0;
+    background: var(--gap);
+  }
+  .pf-grid .pn > .pn-body {
+    flex: 0 1 auto;
+  }
+  @media (min-width: 1101px) {
+    .pf-top {
+      grid-template-columns: minmax(0, 1fr) 300px 260px;
+    }
+    .pf-mid {
+      grid-template-columns: minmax(0, 1fr) 360px;
+      align-items: start;
+    }
+  }
+  @media (min-width: 1360px) {
+    .pf-top {
+      grid-template-columns: minmax(0, 1fr) 340px 300px;
+    }
+    .pf-mid {
+      grid-template-columns: minmax(0, 1fr) 420px;
+    }
+  }
   .term-col {
     display: flex;
     flex-direction: column;

@@ -96,7 +96,7 @@ describe('EquityLine', () => {
     );
     expect(two).toContain('data-testid="equity-curve"');
     expect(two).not.toContain('equity-curve-empty');
-    expect(two).toContain('<polyline');
+    expect(two).toContain('<rect');
   });
 
   it('is accessible: an image role with a text summary, labels as received, and a data table alternative', () => {
@@ -118,7 +118,7 @@ describe('EquityLine', () => {
       />,
     );
     expect(out).toContain('data-complete="false"');
-    expect(out).toContain('Hollow points');
+    expect(out).toContain('Hollow columns');
     expect(out).toContain('No: a position had no price');
     // control: a complete series has no such note
     const clean = html(

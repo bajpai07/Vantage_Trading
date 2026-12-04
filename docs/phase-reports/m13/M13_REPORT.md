@@ -1,4 +1,4 @@
-# M13 Terminal Pro: report (in progress, waiting for the S2b review)
+# M13 Terminal Pro: report (in progress, waiting for the S3 review)
 
 Stages S1, S2 and S2b are built. S3 has not been started. Branch `phase/m13-terminal`, not pushed.
 
@@ -79,6 +79,38 @@ Changed in an existing test: the phone accessibility scan of a stale instrument 
 
 One uninterrupted run from a clean build on 2026-12-04 (13:10 to 13:38, no sleep or clock events), commit `b522daa`: format, lint, typecheck and build pass; unit 1,493 passed (65 files); integration 560 passed, 5 skipped (44 files passed, 4 skipped); end to end 200 of 200, plus 3 of 3 in the always-open configuration.
 
+## Four fixes before S3
+
+- The header chip reads "SIM STREAM", not "REAL-TIME" (D-130).
+- 24h high and low now come from the server for every instrument: `GET /v1/market/day-range`, computed from stored 15-minute candles with the decimal helpers (D-131). The browser calculates nothing.
+- The ticket says "Enter a quantity" only after you have typed or pressed the submit button.
+- The panel headers show counts. "Open orders N" sits in the Positions header, because the Open orders header itself is below the fold on short screens.
+
+These went in as two commits (`59adbfc`, `5d6ea6c`), not the one asked for.
+
+## S3: Portfolio
+
+Numbered panels: equity curve (amber columns, one per stored daily snapshot; 1W, 1M, 3M, 1Y), allocation, performance, open lots, P&L contribution. Positions, Markets and Open orders stay as panels 6 to 8, with the exact amounts below.
+
+![portfolio](s3-portfolio-1440x900.png)
+
+Mock for comparison: [Portfolio.png](../../design/m13/Portfolio.png). Full page: [s3-portfolio-1440x900-fullpage.png](s3-portfolio-1440x900-fullpage.png). Also captured at 1280x800, 1024x768 and 390x844.
+
+The equity rows in the screenshot are made up by a test-only control hook, so the columns have something to draw; the headline figures and lots come from real simulated orders. A real new account shows a short note until two daily snapshots exist.
+
+New read-only endpoint: `GET /v1/portfolio/lots` (D-132), the open lots with cost remaining. A sell consumes the oldest lot first (D-11), which the end-to-end test checks. No write path changed.
+
+Differences from the mock:
+
+- No fill count in Performance: no endpoint returns it exactly.
+- 1Y instead of ALL, because the history endpoint returns at most 366 days.
+- Positions, Markets, Open orders and Exact amounts are kept; the mock does not have them.
+- The footnote says only what the system does. The mock's "reconciled on every fill" and the "reconciled" status line are left out.
+- Each lot row is rounded on its own, so rows may differ from the total by a cent; the footnote says so.
+- The page refreshes on its interval, not the instant a fill happens elsewhere.
+
+Checks: `e2e/portfolio-terminal.spec.ts` covers the panel figures, a round lot cost, the ranges, FIFO after a sale, no sideways overflow at 1280, 1024 and 390, and axe with 0 violations at all four sizes.
+
 ## Deliberate differences from the mock
 
 - Command line 24 px, not 22 (tap-target rule, approved).
@@ -99,6 +131,9 @@ One uninterrupted run from a clean build on 2026-12-04 (13:10 to 13:38, no sleep
 - The 401 mid-order test holds the page's polls so that only the order request can meet the expired session.
 - Phone cards: the holdings, positions and open-orders checks wait for the switch from table to list (a race).
 
+- S3: the equity chart is columns, so `<polyline` became `<rect` and "Hollow points" became "Hollow columns" in the display test.
+- Four fixes: "REAL-TIME" became "SIM STREAM" in label tests; an untouched ticket no longer shows a reason; the browser-side 24h high/low test was replaced by engine and endpoint tests.
+
 ## Test results
 
 See "Full suite" below. Several long runs were spoiled by the laptop sleeping; they are not counted.
@@ -116,3 +151,9 @@ One uninterrupted run from a clean build on 2026-12-04 (10:21 to 10:49, no sleep
 | End to end, always-open configuration | 3 of 3 passed                                      |
 
 Not yet run for M13: Lighthouse, the final axe pass and the five-times flaky repeat (all belong to the end of the phase).
+
+### S3 full suite
+
+One uninterrupted run from a clean build on 2026-12-04 (22:03 to 22:31, no sleep or clock events), on the S3 code as committed: format, lint, typecheck and build pass; unit 1,498 passed (66 files); integration 565 passed, 5 skipped (45 files passed, 4 skipped); end to end 204 of 204, plus 3 of 3 in the always-open configuration.
+
+The run before it is not counted: the laptop slept during it, and one test timed out. It also caught a real fault of mine: the S3 account strip had moved and reworded "Excludes positions without a price" and dropped the "Virtual money … Prices are simulated" line. Both were restored; no test was changed for this.

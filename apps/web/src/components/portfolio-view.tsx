@@ -12,8 +12,12 @@ import { describeFailure } from '../lib/errors';
 import type { FailureMessage } from '../lib/errors';
 import { formatUtc, formatUtcShort } from '../lib/format';
 import { DASH, formatPrice, formatQty, isZeroDecimal } from '../lib/money';
-import { Avatar } from './avatar';
-import { EquityLine } from './equity-line';
+import { AllocationPanel } from './allocation-panel';
+import { ContributionPanel } from './contribution-panel';
+import { EquityPanel } from './equity-panel';
+import { LotsPanel } from './lots-panel';
+import { PerformancePanel } from './performance-panel';
+import { PfPanel } from './pf-panel';
 import { AccountSummary } from './account-summary';
 import { MarketList } from './market-list';
 import { FreshnessBadge } from './freshness-badge';
@@ -90,11 +94,14 @@ export function PortfolioView(props: {
       aria-labelledby="portfolio-title"
       data-testid="portfolio"
       data-generated-at={p.generatedAt}
-      className="flex flex-col gap-3"
+      className="flex flex-col gap-2"
     >
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 id="portfolio-title" className="text-[20px] font-semibold leading-7 text-text-0">
+          <h1
+            id="portfolio-title"
+            className="cond text-[16px] font-semibold uppercase tracking-[0.1em] text-accent"
+          >
             Portfolio
           </h1>
           <p className="text-[12px] text-text-3" data-testid="updated-at">
@@ -135,92 +142,82 @@ export function PortfolioView(props: {
       ) : null}
 
       <AccountSummary p={p} />
+      {props.intro}
 
-      <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_380px]">
-        <div className="flex min-w-0 flex-col gap-3">
-          <div className="card min-w-0">
-            <div className="panel-head">
-              <h2 className="panel-title">Positions</h2>
-              <span className="pill pill-neutral num">{String(open)} open</span>
-            </div>
-            {open === 0 ? (
-              <div className="p-4">
-                <EmptyState title="No positions yet">
-                  You hold only cash, so your equity equals your cash. Pick a symbol from the
-                  watchlist to place your first trade (
-                  <Link href="/instruments/AAPL">open the terminal</Link>). Positions appear here
-                  after your first order fills.
-                </EmptyState>
-              </div>
-            ) : (
-              <PositionsTable positions={p.positions} />
-            )}
-            <p
-              className="border-t border-line px-4 py-2 text-[11px] text-text-3 md:px-5"
-              data-testid="marks-as-of"
-            >
-              {p.asOf === null ? (
-                'No prices were used for this valuation.'
-              ) : (
-                <>
-                  Oldest price used: <span className="num">{formatUtc(p.asOf)}</span>. Positions are
-                  valued at the bid.
-                </>
-              )}
-            </p>
-          </div>
-
-          <MarketList pollMs={props.pollMs} names={props.marketNames} />
-
-          <div className="card">
-            <div className="panel-head">
-              <h2 className="panel-title">Performance</h2>
-              <span className="chip">Equity, daily</span>
-            </div>
-            <div className="p-4">
-              {props.history === null ? (
-                <p className="text-[13px] text-text-2" data-testid="history-error">
-                  The equity history is not available right now.
-                </p>
-              ) : (
-                <EquityLine snapshots={props.history} />
-              )}
-            </div>
-          </div>
+      <div className="pf-grid">
+        <div className="pf-top">
+          <EquityPanel p={p} history={props.history} />
+          <AllocationPanel p={p} />
+          <PerformancePanel p={p} />
         </div>
-
-        <div className="flex min-w-0 flex-col gap-3">
-          {props.intro}
-          {props.openOrders}
-          <details className="card px-4 py-2.5" data-testid="exact-amounts">
-            <summary className="cursor-pointer py-1 text-[13px] font-semibold text-accent-hi">
-              Exact amounts
-            </summary>
-            <p className="mt-2 text-[12px] text-text-3" data-testid="equity-identity">
-              Equity = cash + reserved + positions value. Cash + reserved + cost basis + fees −
-              realised P&amp;L always equals your starting capital.
-            </p>
-            <dl className="num mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[12px]">
-              {(
-                [
-                  ['Equity', p.exact.equity],
-                  ['Cash', p.exact.cash],
-                  ['Reserved', p.exact.reservedUsd],
-                  ['Positions value', p.exact.positionsValue],
-                  ['Cost basis', p.exact.costBasis],
-                  ['Unrealised P&L', p.exact.unrealisedPnl],
-                  ['Realised P&L', p.exact.realisedPnl],
-                  ['Fees', p.exact.fees],
-                  ['Total return', p.exact.totalReturn],
-                ] as const
-              ).map(([k, v]) => (
-                <div key={k} className="contents">
-                  <dt className="text-text-2">{k}</dt>
-                  <dd className="text-right text-text-1">{v ?? DASH}</dd>
+        <div className="pf-mid">
+          <div className="term-col">
+            <LotsPanel p={p} />
+            <PfPanel n={6} id="positions" title="Positions" meta={`${String(open)} open`}>
+              {open === 0 ? (
+                <div className="p-3">
+                  <EmptyState title="No positions yet">
+                    You hold only cash, so your equity equals your cash. Pick a symbol from the
+                    watchlist to place your first trade (
+                    <Link href="/instruments/AAPL">open the terminal</Link>). Positions appear here
+                    after your first order fills.
+                  </EmptyState>
                 </div>
-              ))}
-            </dl>
-          </details>
+              ) : (
+                <PositionsTable positions={p.positions} />
+              )}
+              <p
+                className="border-t border-line px-2 py-1 text-[length:var(--fs-label)] text-text-2"
+                data-testid="marks-as-of"
+              >
+                {p.asOf === null ? (
+                  'No prices were used for this valuation.'
+                ) : (
+                  <>
+                    Oldest price used: <span className="num">{formatUtc(p.asOf)}</span>. Positions
+                    are valued at the bid.
+                  </>
+                )}
+              </p>
+            </PfPanel>
+            <MarketList pollMs={props.pollMs} names={props.marketNames} />
+          </div>
+          <div className="term-col">
+            <ContributionPanel p={p} />
+            {props.openOrders}
+            <details className="pn px-2 py-1" data-testid="exact-amounts">
+              <summary className="cursor-pointer py-1 font-semibold text-accent">
+                Exact amounts
+              </summary>
+              <p
+                className="mt-1 text-[length:var(--fs-label)] text-text-2"
+                data-testid="equity-identity"
+              >
+                Equity = cash + reserved + positions value. Cash + reserved + cost basis + fees −
+                realised P&amp;L always equals your starting capital.
+              </p>
+              <dl className="num my-1 grid grid-cols-[auto_1fr] gap-x-4">
+                {(
+                  [
+                    ['Equity', p.exact.equity],
+                    ['Cash', p.exact.cash],
+                    ['Reserved', p.exact.reservedUsd],
+                    ['Positions value', p.exact.positionsValue],
+                    ['Cost basis', p.exact.costBasis],
+                    ['Unrealised P&L', p.exact.unrealisedPnl],
+                    ['Realised P&L', p.exact.realisedPnl],
+                    ['Fees', p.exact.fees],
+                    ['Total return', p.exact.totalReturn],
+                  ] as const
+                ).map(([k, v]) => (
+                  <div key={k} className="contents">
+                    <dt className="text-text-2">{k}</dt>
+                    <dd className="text-right text-text-1">{v ?? DASH}</dd>
+                  </div>
+                ))}
+              </dl>
+            </details>
+          </div>
         </div>
       </div>
     </section>
@@ -244,10 +241,7 @@ function PositionCards({ positions }: { positions: readonly PortfolioPosition[] 
             data-valuation={pos.valuation}
             className={`well p-3 text-[13px] ${unavailable ? 'border-l-2 !border-l-down' : ''}`}
           >
-            <p className="flex items-center gap-2 font-semibold text-text-0">
-              <Avatar symbol={pos.symbol} size="sm" />
-              {pos.symbol}
-            </p>
+            <p className="flex items-center gap-2 font-semibold text-text-0">{pos.symbol}</p>
             {unavailable ? (
               <p className="text-[11px] font-medium text-down" data-testid="unavailable-flag">
                 <span aria-hidden="true">✕ </span>No price: excluded from totals
@@ -336,7 +330,7 @@ function PositionsTable({ positions }: { positions: readonly PortfolioPosition[]
       aria-label="Holdings table"
       tabIndex={0}
     >
-      <table className="table table-tight min-w-[680px]" data-testid="positions-table">
+      <table className="grid-table" data-testid="positions-table">
         <caption className="sr-only">Your positions, valued at the bid price</caption>
         <thead>
           <tr>
@@ -362,9 +356,6 @@ function PositionsTable({ positions }: { positions: readonly PortfolioPosition[]
                 className={unavailable ? 'border-l-2 border-l-down' : ''}
               >
                 <th scope="row" className="whitespace-nowrap font-semibold text-text-0">
-                  <span className="mr-2.5 align-middle">
-                    <Avatar symbol={pos.symbol} size="sm" />
-                  </span>
                   {pos.symbol}
                   {unavailable ? (
                     <div

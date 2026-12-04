@@ -248,6 +248,7 @@ Every decision in [specs/DECISIONS.md](specs/DECISIONS.md), one line each. Gener
 | D-129       | The chart shows the user's own trades                                                                          | APPROVED by founder (S2b)                 |
 | D-130       | The freshness label of a current quote is "SIM STREAM", not "REAL-TIME"                                        | APPROVED by founder (M13)                 |
 | D-131       | The server gives the 24 hour high and low                                                                      | APPROVED by founder (M13)                 |
+| D-132       | Read-only open lots for the portfolio screen                                                                   | APPROVED by founder (M13 S3 scope)        |
 
 <!-- decisions:end -->
 

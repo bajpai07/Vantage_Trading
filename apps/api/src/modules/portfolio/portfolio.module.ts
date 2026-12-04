@@ -2,6 +2,7 @@ import { Controller, Get, Inject, Module, Query, Req, UseGuards } from '@nestjs/
 import type {
   ListActivityResponse,
   ListExecutionsResponse,
+  OpenLotsResponse,
   PortfolioHistoryResponse,
   PortfolioResponse,
 } from '@vantage/contracts';
@@ -30,6 +31,12 @@ export class PortfolioController {
   @Get()
   async get(@Req() req: AppRequest): Promise<PortfolioResponse> {
     return this.portfolio.portfolio(userOf(req));
+  }
+
+  /** The open FIFO lots with their remaining cost and value (D-132). Read-only. */
+  @Get('lots')
+  async lots(@Req() req: AppRequest): Promise<OpenLotsResponse> {
+    return this.portfolio.lots(userOf(req));
   }
 
   /** Daily equity snapshots, oldest first, at most 366 rows. */

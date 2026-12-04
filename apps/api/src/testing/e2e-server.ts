@@ -130,6 +130,18 @@ const control = createServer((req, res) => {
           violations.push(...(await reconcileAccount(db.migrator, a.id)));
         return send(res, 200, { accounts: accounts.rows.length, violations });
       }
+      if (req.url === '/snapshots') {
+        // test-only: daily equity rows for one user, so the equity chart has something to draw
+        for (const row of body.rows as Array<{ date: string; equity: string }>) {
+          await db.migrator.query(
+            `INSERT INTO equity_snapshots (account_id, snapshot_date, cash, positions_value, equity, valued_complete)
+             SELECT a.id, $2::date, $3::numeric, 0, $3::numeric, true
+               FROM accounts a JOIN users u ON u.id = a.user_id WHERE u.email = $1::citext AND a.kind = 'MAIN'`,
+            [String(body.email), row.date, row.equity],
+          );
+        }
+        return send(res, 200, { ok: true });
+      }
       if (req.url === '/counts') {
         // test-only: how many orders and executions this user has (proves "exactly one order")
         const r = await db.migrator.query<{ orders: string; executions: string }>(

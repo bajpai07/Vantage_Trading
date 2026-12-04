@@ -4,12 +4,13 @@ import { formatMoney } from '../lib/money';
 
 const W = 800;
 const H = 170;
-const PAD = 8;
+const PAD = 14;
 
 /**
- * A simple, accessible equity line from the daily snapshots. It hides itself (with a short note) below two points.
+ * An accessible equity chart: one column per daily snapshot. With fewer than two it shows a
+ * short note instead.
  * Every label is a string exactly as received; only pixel positions are computed, from exact BigInt values. A hollow
- * point marks a day with `valuedComplete: false` (some position had no price that day), so the curve never pretends a
+ * column marks a day with `valuedComplete: false` (some position had no price that day), so the curve never pretends a
  * partial day is complete, and the data table below the chart gives the same numbers in text.
  */
 export function EquityLine({ snapshots }: { snapshots: readonly EquitySnapshot[] }) {
@@ -20,19 +21,10 @@ export function EquityLine({ snapshots }: { snapshots: readonly EquitySnapshot[]
   );
   if (pts === null) {
     return (
-      <div className="relative flex min-h-[150px] items-center justify-center">
-        {/* a faint grid only: no line is drawn until there is data for one */}
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 800 160"
-          preserveAspectRatio="none"
-          className="absolute inset-0 size-full stroke-line"
-        >
-          <path d="M0 40H800M0 80H800M0 120H800" fill="none" vectorEffect="non-scaling-stroke" />
-        </svg>
+      <div className="flex min-h-[150px] items-center justify-center">
         <p
           data-testid="equity-curve-empty"
-          className="relative max-w-sm px-4 text-center text-[13px] text-text-2"
+          className="max-w-sm px-4 text-center text-[13px] text-text-2"
         >
           The equity curve appears once there are two daily snapshots (one is saved after each
           market close).
@@ -41,6 +33,8 @@ export function EquityLine({ snapshots }: { snapshots: readonly EquitySnapshot[]
     );
   }
   const placed = pts.map((p) => ({ x: p.x + PAD, y: p.y + PAD }));
+  // one column per snapshot, with a gap between neighbours
+  const column = Math.max(1, Math.min(24, ((W - 2 * PAD) / placed.length) * 0.7));
   const first = snapshots[0];
   const last = snapshots[snapshots.length - 1];
   const anyIncomplete = snapshots.some((s) => !s.valuedComplete);
@@ -53,12 +47,6 @@ export function EquityLine({ snapshots }: { snapshots: readonly EquitySnapshot[]
         aria-label={summary}
         className="h-auto w-full"
       >
-        <defs>
-          <linearGradient id="equity-fill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" className="[stop-color:var(--chart-accent-top)]" />
-            <stop offset="1" className="[stop-color:var(--chart-clear)]" />
-          </linearGradient>
-        </defs>
         {[1, 2, 3].map((i) => (
           <line
             key={i}
@@ -70,32 +58,27 @@ export function EquityLine({ snapshots }: { snapshots: readonly EquitySnapshot[]
             strokeWidth={1}
           />
         ))}
-        <polygon
-          points={[
-            ...placed.map((p) => `${String(p.x)},${String(p.y)}`),
-            `${String(W - PAD)},${String(H)}`,
-            `${String(PAD)},${String(H)}`,
-          ].join(' ')}
-          fill="url(#equity-fill)"
-        />
-        <polyline
-          points={placed.map((p) => `${String(p.x)},${String(p.y)}`).join(' ')}
-          className="fill-none stroke-accent"
-          strokeWidth={2}
-          strokeLinejoin="round"
-        />
         {placed.map((p, i) => {
           const complete = snapshots[i]?.valuedComplete ?? true;
+          const top = Math.min(p.y, H - 2);
           return (
-            <circle
-              key={snapshots[i]?.date ?? i}
-              cx={p.x}
-              cy={p.y}
-              r={complete ? 2.5 : 3.5}
-              data-complete={complete ? 'true' : 'false'}
-              className={complete ? 'fill-accent stroke-accent' : 'fill-bg-1 stroke-warn'}
-              strokeWidth={complete ? 0 : 2}
-            />
+            <g key={snapshots[i]?.date ?? i} data-complete={complete ? 'true' : 'false'}>
+              <rect
+                x={p.x - column / 2}
+                y={top}
+                width={column}
+                height={H - top}
+                className={complete ? 'fill-accent' : 'fill-none stroke-warn'}
+                fillOpacity={0.22}
+              />
+              <rect
+                x={p.x - column / 2}
+                y={top}
+                width={column}
+                height={2}
+                className={complete ? 'fill-accent' : 'fill-warn'}
+              />
+            </g>
           );
         })}
       </svg>
@@ -109,7 +92,8 @@ export function EquityLine({ snapshots }: { snapshots: readonly EquitySnapshot[]
       </figcaption>
       {anyIncomplete ? (
         <p className="mt-1 text-[12px] text-warn">
-          Hollow points: on those days at least one position had no price, so its value is left out.
+          Hollow columns: on those days at least one position had no price, so its value is left
+          out.
         </p>
       ) : null}
       <details className="mt-2">

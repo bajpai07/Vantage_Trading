@@ -60,3 +60,17 @@ export function scaleSeries(
       range === 0n ? Math.round(height / 2) : height - Number(((v - min) * BigInt(height)) / range),
   }));
 }
+
+/**
+ * The lengths of diverging bars that each fit in `half` units: the largest magnitude takes all of it, the others in
+ * proportion, and a non-zero value is never shorter than one unit. Pixels only. Null when nothing can be drawn.
+ */
+export function divergingWidths(values: readonly string[], half: number): number[] | null {
+  const scaled = values.map(toScaledBigInt);
+  if (scaled.some((v) => v === null)) return null;
+  const sizes = (scaled as bigint[]).map((v) => (v < 0n ? -v : v));
+  let max = 0n;
+  for (const v of sizes) if (v > max) max = v;
+  if (max === 0n) return null;
+  return sizes.map((v) => (v === 0n ? 0 : Math.max(1, Number((v * BigInt(half)) / max))));
+}
