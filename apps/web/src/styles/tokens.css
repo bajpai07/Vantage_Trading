@@ -112,6 +112,17 @@
   --av-teal-a: #3cc4d4;
   --av-teal-b: #167884;
 
+  /* allocation bar and legend: cash, money held for orders, the five largest positions, all the rest. No red: it means
+     loss. */
+  --alloc-cash: #6f7782;
+  --alloc-held: #d8dde3;
+  --alloc-1: #ffb000;
+  --alloc-2: #19d27c;
+  --alloc-3: #3aa0ff;
+  --alloc-4: #b49bff;
+  --alloc-5: #3cc4d4;
+  --alloc-other: #e87ac0;
+
   /* terminal chrome (D-125) */
   --panel-head: #0d0f12;
   --bar: #0b0c0e;

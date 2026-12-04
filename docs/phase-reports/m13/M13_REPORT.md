@@ -167,3 +167,16 @@ The run before it is not counted: the laptop slept during it, and one test timed
 - `tools/test-hooks.test.ts` checks the switch, the build exclusion, that no shipped source imports the test folder, and the Dockerfile step.
 
 Checked on the rebuilt demo: no test server file in the image; `POST /snapshots` on the API answers 404; nothing listens on the control port. Run for this change: lint, typecheck, build, unit (1,501 passed), the portfolio end-to-end spec (4 of 4). The full suite was not repeated.
+
+**Deliberate exception, approved:** the M13 instructions say not to touch deploy files. This `Dockerfile` change is an exception, approved after S3.
+
+### Allocation colours (after the S3 review)
+
+Cash has its own neutral colour, money held for orders another, the five largest positions by market value one each, and all further positions share an "Other" colour. In the bar "Other" is one segment; the table, which is the legend, lists those positions under an "Other (N positions)" heading with the same colour. It shows no summed value for "Other", because the server sends none and the browser does no money arithmetic.
+
+![allocation](s3-allocation-1440x900.png)
+
+## Merge checklist
+
+- [ ] The `Dockerfile` fix (commit `71dd345`: test sources are not shipped in the API image) must be on `main` before any deploy.
+- [ ] The request-loop fix (see S2b) is not on `main` either; a deploy from `main` as it is has the loop.

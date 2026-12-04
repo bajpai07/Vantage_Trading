@@ -38,6 +38,14 @@
   --color-panel-head: var(--panel-head);
   --color-bar: var(--bar);
   --color-gap: var(--gap);
+  --color-alloc-cash: var(--alloc-cash);
+  --color-alloc-held: var(--alloc-held);
+  --color-alloc-1: var(--alloc-1);
+  --color-alloc-2: var(--alloc-2);
+  --color-alloc-3: var(--alloc-3);
+  --color-alloc-4: var(--alloc-4);
+  --color-alloc-5: var(--alloc-5);
+  --color-alloc-other: var(--alloc-other);
   --color-warn-bg: var(--warn-bg);
   --color-stale: var(--stale);
   --color-info: var(--info);

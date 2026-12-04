@@ -91,6 +91,55 @@ test('the panels show the server figures; a sale consumes the oldest lot', async
   expect(errors).toEqual([]);
 });
 
+test('allocation: cash is neutral, five positions have their own colour, the rest are "Other"', async ({
+  page,
+  context,
+}) => {
+  await register(page);
+  const buys = [
+    ['AAPL', '10', '190.00'],
+    ['NVDA', '8', '140.00'],
+    ['ETH-USD', '0.3', '3000.00'],
+    ['BTC-USD', '0.008', '90010.00'],
+    ['SOL-USD', '4', '150.00'],
+    ['XRP-USD', '700', '0.50'],
+    ['DOGE-USD', '1000', '0.20'],
+  ] as const;
+  for (const [symbol, qty, price] of buys) {
+    await setQuote(symbol, price, price);
+    await placeOrder(context, { ...BTC, symbol, qty, referencePrice: price });
+  }
+  await page.reload();
+  const rows = page.getByTestId('allocation-row');
+  await expect(rows).toHaveCount(8);
+  await expect(page.getByTestId('allocation-other')).toHaveText('Other (2 positions)');
+
+  const colours = await page.getByTestId('allocation').evaluate((root) => {
+    const fill = (e: Element | null) => (e === null ? '' : getComputedStyle(e).fill);
+    return {
+      bar: [...root.querySelectorAll('[data-segment]')].map((e) => [
+        e.getAttribute('data-segment'),
+        fill(e),
+      ]),
+      legend: [...root.querySelectorAll('[data-asset]')].map((e) => [
+        e.getAttribute('data-asset'),
+        fill(e.querySelector('[data-swatch] rect')),
+      ]),
+    };
+  });
+  // cash, five positions, one "Other": seven segments, seven different colours
+  expect(colours.bar).toHaveLength(7);
+  expect(new Set(colours.bar.map(([, c]) => c)).size).toBe(7);
+  const legend = new Map(colours.legend as [string, string][]);
+  const bar = new Map(colours.bar as [string, string][]);
+  for (const [name, colour] of legend) expect(colour, name).toBe(bar.get(name) ?? bar.get('other'));
+  expect([...legend.keys()].filter((n) => !bar.has(n))).toHaveLength(2);
+
+  await page.mouse.move(0, 0);
+  await page.screenshot({ path: shotPath(`${SHOTS}/s3-allocation-1440x900.png`) });
+  expect(await violations(page)).toEqual([]);
+});
+
 for (const [width, height] of [
   [1280, 800],
   [1024, 768],

@@ -36,3 +36,34 @@ export function bestAndWorst(
   }
   return best === null || worst === null ? null : { best, worst };
 }
+
+/** Positions with their own colour in the allocation bar; the rest share the "Other" colour. */
+export const ALLOCATION_FILLS = [
+  'fill-alloc-1',
+  'fill-alloc-2',
+  'fill-alloc-3',
+  'fill-alloc-4',
+  'fill-alloc-5',
+] as const;
+
+/**
+ * Positions in allocation order: largest market value first (compared as exact decimal text), unpriced ones last. The
+ * first five are `top`, the others `rest`. Nothing is added up here.
+ */
+export function allocationOrder<T extends { symbol: string; marketValue: string | null }>(
+  positions: readonly T[],
+): { top: T[]; rest: T[] } {
+  const sorted = [...positions].sort((a, b) => {
+    if (a.marketValue !== null && b.marketValue !== null) {
+      const c = compareDecimals(b.marketValue, a.marketValue);
+      if (c !== 0) return c;
+    } else if (a.marketValue !== b.marketValue) {
+      return a.marketValue === null ? 1 : -1;
+    }
+    return a.symbol.localeCompare(b.symbol);
+  });
+  return {
+    top: sorted.slice(0, ALLOCATION_FILLS.length),
+    rest: sorted.slice(ALLOCATION_FILLS.length),
+  };
+}
