@@ -1,10 +1,11 @@
 import type { Metadata, Viewport } from 'next';
-import { headers } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import './globals.css';
 import { plexCondensed, plexMono } from './fonts';
 import { FeedBanner } from '../components/feed-banner';
 import { getFeedInfo } from '../lib/feed';
 import theme from '../styles/theme-color.json';
+import { DENSITY_COOKIE, parseDensity } from '../lib/density';
 
 const TITLE = 'VANTAGE';
 const DESCRIPTION =
@@ -63,8 +64,14 @@ export const dynamic = 'force-dynamic';
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const feed = await getFeedInfo();
+  // the saved density is on the first paint; without one the CSS decides by the window's height
+  const density = parseDensity((await cookies()).get(DENSITY_COOKIE)?.value);
   return (
-    <html lang="en" className={`${plexMono.variable} ${plexCondensed.variable}`}>
+    <html
+      lang="en"
+      data-density={density ?? undefined}
+      className={`${plexMono.variable} ${plexCondensed.variable}`}
+    >
       <body>
         <a href="#main" className="skip-link">
           Skip to content

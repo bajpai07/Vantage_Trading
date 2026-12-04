@@ -12,7 +12,7 @@ export function SettingsDialog(props: {
   onShortcutsChange: (on: boolean) => void;
 }) {
   const ref = useRef<HTMLDialogElement | null>(null);
-  const { density, choose } = useDensity();
+  const { choice, choose } = useDensity();
   useEffect(() => {
     const d = ref.current;
     if (d === null) return;
@@ -34,16 +34,17 @@ export function SettingsDialog(props: {
         <legend className="mb-1 text-[12px] text-text-2">Text and row size</legend>
         {(
           [
+            [null, 'Automatic: compact when the window is under 800 px high'],
             ['comfortable', 'Comfortable'],
             ['compact', 'Compact'],
           ] as const
         ).map(([value, label]) => (
-          <label key={value} className="flex min-h-6 items-center gap-2 text-[13px] text-text-0">
+          <label key={label} className="flex min-h-6 items-center gap-2 text-[13px] text-text-0">
             <input
               type="radio"
               name="density"
-              data-testid={`settings-density-${value}`}
-              checked={density === value}
+              data-testid={`settings-density-${value ?? 'auto'}`}
+              checked={choice === value}
               onChange={() => choose(value)}
             />
             {label}

@@ -129,6 +129,22 @@ To check, or differences:
 - The `/` key now obeys the shortcuts off switch.
 - Not checked with a screen reader.
 
+## Automatic density
+
+Without a saved choice, a window under 800 px high is compact. The choice is a cookie the server reads, so there is no flash and no inline script (D-134).
+
+| Window   | Depth rows visible, before → after   | Blotter visible, before → after |
+| -------- | ------------------------------------ | ------------------------------- |
+| 1366x768 | 8 → 9 of 30                          | 90 → 108 px                     |
+| 1536x730 | 8 → 9 of 30                          | 52 → 70 px                      |
+| 1440x900 | 8 → 8 of 30 (comfortable, unchanged) | 222 → 222 px                    |
+
+**The gain is small.** One more Depth row and 18 px of blotter; the Orders panel is still below the fold on the short sizes. Getting much more would mean changing the layout, not the density.
+
+1366x768: [before](density-1366x768-before.png), [after](density-1366x768-after.png). 1536x730: [before](density-1536x730-before.png), [after](density-1536x730-after.png). 1440x900: [before](density-1440x900-before.png), [after](density-1440x900-after.png).
+
+Choices to check: phones are left out (their touch sizes are their own and they have no switch), and the settings dialog has an "Automatic" option so a saved choice can be undone.
+
 ## Deliberate differences from the mock
 
 - Command line 24 px, not 22 (tap-target rule, approved).

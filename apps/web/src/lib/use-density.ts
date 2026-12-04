@@ -2,29 +2,50 @@
 
 // The density choice, shared by the top-bar switch and the settings dialog.
 import { useEffect, useState } from 'react';
-import { loadDensity, saveDensity } from './density';
+import {
+  AUTO_COMPACT_QUERY,
+  densityCookie,
+  densityFromCookies,
+  loadLegacyDensity,
+} from './density';
 import type { Density } from './density';
 import { browserStorageOrNull } from './shortcuts';
 
 const CHANGED = 'vantage:density';
 
-export function useDensity(): { density: Density; choose: (d: Density) => void } {
-  // null until the saved choice has been read, so that the default never overwrites it
-  const [density, setDensity] = useState<Density | null>(null);
+function save(choice: Density | null): void {
+  document.cookie = densityCookie(choice, window.location.protocol === 'https:');
+  if (choice === null) delete document.documentElement.dataset.density;
+  else document.documentElement.dataset.density = choice;
+  window.dispatchEvent(new CustomEvent<Density | null>(CHANGED, { detail: choice }));
+}
+
+export function useDensity(): {
+  /** What is on screen now. */
+  density: Density;
+  /** What the user chose; null means automatic. */
+  choice: Density | null;
+  choose: (d: Density | null) => void;
+} {
+  const [choice, setChoice] = useState<Density | null>(null);
+  const [short, setShort] = useState(false);
   useEffect(() => {
-    setDensity(loadDensity(browserStorageOrNull()));
-    const heard = (e: Event): void => setDensity((e as CustomEvent<Density>).detail);
+    const heard = (e: Event): void => setChoice((e as CustomEvent<Density | null>).detail);
     window.addEventListener(CHANGED, heard);
-    return () => window.removeEventListener(CHANGED, heard);
+    const query = window.matchMedia(AUTO_COMPACT_QUERY);
+    const sized = (): void => setShort(query.matches);
+    sized();
+    query.addEventListener('change', sized);
+    let saved = densityFromCookies(document.cookie);
+    if (saved === null) {
+      saved = loadLegacyDensity(browserStorageOrNull());
+      if (saved !== null) save(saved);
+    }
+    setChoice(saved);
+    return () => {
+      window.removeEventListener(CHANGED, heard);
+      query.removeEventListener('change', sized);
+    };
   }, []);
-  useEffect(() => {
-    if (density !== null) document.documentElement.dataset.density = density;
-  }, [density]);
-  return {
-    density: density ?? 'comfortable',
-    choose: (d) => {
-      saveDensity(browserStorageOrNull(), d);
-      window.dispatchEvent(new CustomEvent<Density>(CHANGED, { detail: d }));
-    },
-  };
+  return { density: choice ?? (short ? 'compact' : 'comfortable'), choice, choose: save };
 }

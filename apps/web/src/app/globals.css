@@ -65,7 +65,7 @@
 html {
   /* the height of the feed notice bar, when there is one: the sticky headers sit right under it */
   --banner-h: 0px;
-  /* density (M13 review): comfortable by default; [data-density='compact'] below keeps the mock's sizes */
+  /* density: comfortable by default; compact (the mock's sizes) when chosen, or without a choice in a short window */
   --fs-body: 13px;
   --lh-body: 18px;
   --fs-label: 11px;
@@ -90,6 +90,17 @@ html[data-density='compact'] {
   --row-h: 20px;
   --ph-h: 22px;
   --input-h: 26px;
+}
+/* the same sizes without a choice, in a short window (lib/density.ts AUTO_COMPACT_QUERY; a test keeps them equal) */
+@media (min-width: 768px) and (max-height: 799px) {
+  html:not([data-density]) {
+    --fs-body: 12px;
+    --lh-body: 16px;
+    --fs-label: 10px;
+    --row-h: 20px;
+    --ph-h: 22px;
+    --input-h: 26px;
+  }
 }
 html:has([data-feed-bar]) {
   --banner-h: 1.75rem;
