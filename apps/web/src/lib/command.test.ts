@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseCommand } from './command';
+import { commandHint, parseCommand } from './command';
 
 describe('parseCommand', () => {
   it('goes to a screen for a known command, in any case', () => {
@@ -19,6 +19,11 @@ describe('parseCommand', () => {
       type: 'error',
       message: 'The ledger screen is not built yet.',
     });
+  });
+  it('points from a bare command word to the command', () => {
+    expect(commandHint('Orders')).toBe(' For the screen, type /orders.');
+    expect(commandHint('ledger')).toBe('');
+    expect(commandHint('bitcoin')).toBe('');
   });
   it('anything else is a search; blank is nothing', () => {
     expect(parseCommand(' nvda ', '/')).toEqual({ type: 'search', query: 'nvda' });

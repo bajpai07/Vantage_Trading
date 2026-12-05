@@ -8,6 +8,10 @@ export type Command =
 
 export const DEFAULT_CHART = '/instruments/AAPL';
 
+/** For a text that matched no symbol: the command it was probably meant to be. "/" from the page only focuses the line. */
+export const commandHint = (text: string): string =>
+  /^(chart|orders|portfolio)$/i.test(text) ? ` For the screen, type /${text.toLowerCase()}.` : '';
+
 /** `pathname` is the current page: /chart stays on the symbol you are looking at. */
 export function parseCommand(text: string, pathname: string): Command {
   const t = text.trim();

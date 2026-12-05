@@ -63,6 +63,14 @@ test('the command line jumps to a symbol, runs commands and explains what it can
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('command-error')).toContainText('No symbol or command matches');
   await expect(page).toHaveURL(/\/instruments\/AAPL$/);
+  // "/" from the page only goes to the line: a bare command word is pointed to its command
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await command(page).fill('');
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await page.keyboard.press('/');
+  await page.keyboard.type('orders');
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('command-error')).toContainText('type /orders');
   expect(alerts).toBe(0);
 });
 

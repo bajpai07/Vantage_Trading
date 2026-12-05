@@ -5,7 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { QuotesResponse, SearchResponse } from '@vantage/contracts';
 import type { InstrumentItem, QuoteItem } from '@vantage/contracts';
 import { clientGet } from '../lib/client-api';
-import { parseCommand } from '../lib/command';
+import { commandHint, parseCommand } from '../lib/command';
 import { SHORTCUT_EVENT } from '../lib/shortcut-events';
 import type { ShortcutEvent } from '../lib/shortcut-events';
 import { describeFailure } from '../lib/errors';
@@ -120,7 +120,8 @@ export function SearchBox() {
     if (inputRef.current?.value.trim() !== q) return; // the text has changed since
     if (!r.ok) return setError('Search is unavailable right now.');
     const item = r.data.results.find((x) => x.symbol === q.toUpperCase()) ?? r.data.results[0];
-    if (item === undefined) return setError(`No symbol or command matches “${q}”.`);
+    if (item === undefined)
+      return setError(`No symbol or command matches “${q}”.${commandHint(q)}`);
     go(item);
   }
 

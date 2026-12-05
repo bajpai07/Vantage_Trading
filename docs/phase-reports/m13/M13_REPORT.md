@@ -127,6 +127,8 @@ To check, or differences:
 - F2 opens the Markets panel of the portfolio; F9 opens a small settings dialog, since there is no settings screen.
 - The dialogs are native modal `<dialog>`: Tab never reaches the page behind them, but can pass to the browser's own controls.
 - The `/` key now obeys the shortcuts off switch.
+- **Typing a command:** `/` from the page only moves to the command line, so type the slash again for a command. A bare "orders", "chart" or "portfolio" that matches nothing says which command to type. A `/` typed in the line is part of the text.
+- Changed in an existing test (`change.spec.ts`): after Escape the test no longer presses `/` again, which now types a slash.
 - Not checked with a screen reader.
 
 ## Automatic density
