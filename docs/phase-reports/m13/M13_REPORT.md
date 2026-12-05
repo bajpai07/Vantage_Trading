@@ -224,3 +224,18 @@ Cash has its own neutral colour, money held for orders another, the five largest
 
 - [ ] The `Dockerfile` fix (commit `71dd345`: test sources are not shipped in the API image) must be on `main` before any deploy.
 - [ ] The request-loop fix (see S2b) is not on `main` either; a deploy from `main` as it is has the loop.
+
+## S4, density and polish: test results
+
+On commit `624fa41`, 2026-12-05. **Not one uninterrupted run:** the laptop slept during the full run.
+
+| Step                           | Result                                             | When                                            |
+| ------------------------------ | -------------------------------------------------- | ----------------------------------------------- |
+| Format, lint, typecheck, build | pass                                               | full run from a clean build, before the sleep   |
+| Unit                           | 1,514 passed (68 files)                            | same run, before the sleep                      |
+| Integration                    | 565 passed, 5 skipped (45 files passed, 4 skipped) | rerun alone, 13:25 to 13:39, no sleep           |
+| End to end                     | 216 of 216, plus 3 of 3 always-open                | full run, 13:05 to 13:24, after the laptop woke |
+
+In the full run the integration step contained the sleep (12:07 to 12:59) and one benchmark exceeded its 600 s limit; that step's result is replaced by the rerun. An earlier run on `13e8bd5` is not counted (slept overnight); it also caught a real fault from S4, the `change.spec.ts` step described above, which my targeted runs had missed.
+
+Lighthouse, the final axe pass over every screen and the five-times repeat are still to do at the end of M13.
