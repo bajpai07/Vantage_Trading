@@ -7,6 +7,8 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import type { RefObject } from 'react';
 import { DEFAULT_CHART } from '../lib/command';
+import { claimKeyHint } from '../lib/key-hint';
+import type { HintKey } from '../lib/key-hint';
 import { focusPanel } from '../lib/panels';
 import { HELP_EVENT, SHORTCUT_EVENT } from '../lib/shortcut-events';
 import {
@@ -21,11 +23,26 @@ import { ShortcutsHelp } from './shortcuts-help';
 
 export const MARKETS_HREF = '/portfolio#markets';
 
+// kept outside the component: F3 and F5 can move to a screen with its own shell, and the hint goes with the user
+let pendingHint: string | null = null;
+const HINT_MS = 12_000;
+
 export function useKeyboard(shell: RefObject<HTMLElement | null>) {
   const router = useRouter();
   const pathname = usePathname();
   const [dialog, setDialog] = useState<'help' | 'settings' | null>(null);
   const [enabled, setEnabled] = useState(true);
+  const [hint, setHint] = useState<string | null>(null);
+  useEffect(() => setHint(pendingHint), []);
+  const dismissHint = useCallback((): void => {
+    pendingHint = null;
+    setHint(null);
+  }, []);
+  useEffect(() => {
+    if (hint === null) return;
+    const t = setTimeout(dismissHint, HINT_MS);
+    return () => clearTimeout(t);
+  }, [hint, dismissHint]);
   useEffect(() => setEnabled(loadShortcutsEnabled(browserStorageOrNull())), []);
 
   const change = useCallback((on: boolean): void => {
@@ -51,6 +68,12 @@ export function useKeyboard(shell: RefObject<HTMLElement | null>) {
         router.push(pathname.startsWith('/instruments/') ? pathname : DEFAULT_CHART);
       else router.push(key === 'F4' ? '/orders' : '/portfolio');
     };
+    const offerHint = (key: HintKey): void => {
+      const text = claimKeyHint(key, browserStorageOrNull());
+      if (text === null) return;
+      pendingHint = text;
+      setHint(text);
+    };
     const onKey = (e: KeyboardEvent): void => {
       if (e.defaultPrevented || e.repeat) return;
       const target = e.target as HTMLElement | null;
@@ -61,6 +84,9 @@ export function useKeyboard(shell: RefObject<HTMLElement | null>) {
         dialogOpen: document.querySelector('dialog[open], [aria-modal="true"]') !== null,
       });
       if (action === null) return;
+      if (action.type === 'fkey' && (action.key === 'F3' || action.key === 'F5'))
+        offerHint(action.key);
+      else if (action.type === 'command' && e.key !== '/') offerHint('Ctrl+K');
       if (action.type === 'help') openHelp();
       else if (action.type === 'fkey') fkey(action.key);
       else if (action.type === 'panel') {
@@ -92,5 +118,5 @@ export function useKeyboard(shell: RefObject<HTMLElement | null>) {
       />
     </>
   );
-  return { openHelp, openSettings, dialogs };
+  return { openHelp, openSettings, dialogs, hint, dismissHint };
 }

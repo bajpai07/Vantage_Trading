@@ -102,6 +102,27 @@ test('function keys and Ctrl+K work from the page and each has a visible button'
   await page.waitForURL('**/orders');
 });
 
+test('the first F5 explains itself once, also across screens and reloads', async ({ page }) => {
+  await register(page);
+  await page.goto('/instruments/AAPL');
+  await ready(page);
+  await blur(page);
+  const hint = page.getByTestId('key-hint');
+  await expect(hint).toHaveCount(0);
+  await page.keyboard.press('F5'); // moves to a screen with its own shell
+  await page.waitForURL('**/portfolio');
+  await expect(hint).toContainText('F5 opens Portfolio. Use Ctrl+R to reload.');
+  expect(await axe(page)).toEqual([]);
+  await page.getByRole('button', { name: 'Dismiss hint' }).click();
+  await expect(hint).toHaveCount(0);
+  await page.reload();
+  await blur(page);
+  await page.keyboard.press('F3');
+  await page.waitForURL('**/instruments/AAPL');
+  await ready(page);
+  await expect(hint).toHaveCount(0);
+});
+
 test('the shortcuts dialog opens with ? and F1, keeps focus, closes with Escape', async ({
   page,
 }) => {

@@ -71,8 +71,26 @@ export function Shell(props: {
           <Link href="/portfolio" aria-label="VANTAGE, go to portfolio">
             <Brand size={14} wordClass="max-[419px]:hidden" />
           </Link>
-          <div className="order-last w-full md:order-none md:w-[320px] md:min-w-[200px] md:shrink">
+          <div className="relative order-last w-full md:order-none md:w-[320px] md:min-w-[200px] md:shrink">
             <SearchBox />
+            <div role="status">
+              {keys.hint === null ? null : (
+                <div
+                  data-testid="key-hint"
+                  className="absolute left-0 top-full z-40 mt-1 flex w-max max-w-[min(92vw,30rem)] items-start gap-2 border border-accent bg-bg-1 px-2 py-1 text-[12px] text-text-0"
+                >
+                  <span>{keys.hint}</span>
+                  <button
+                    type="button"
+                    aria-label="Dismiss hint"
+                    onClick={keys.dismissHint}
+                    className="inline-flex size-6 flex-none items-center justify-center text-text-2 hover:text-text-0"
+                  >
+                    ✕
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
           <span className="whitespace-nowrap text-[length:var(--fs-label)] tracking-[0.06em] text-text-2 max-[1359px]:hidden">
             SYMBOL, NAME OR /COMMAND
