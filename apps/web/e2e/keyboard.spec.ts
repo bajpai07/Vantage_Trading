@@ -55,9 +55,6 @@ test('the command line jumps to a symbol, runs commands and explains what it can
   await page.screenshot({
     path: shotPath('../../docs/phase-reports/m13/s4-command-error-1440x900.png'),
   });
-  await command(page).fill('/ledger');
-  await page.keyboard.press('Enter');
-  await expect(page.getByTestId('command-error')).toContainText('not built yet');
   await command(page).fill('zzzzq9');
   await expect(page.getByTestId('command-error')).toHaveCount(0); // gone as soon as you type
   await page.keyboard.press('Enter');
@@ -96,7 +93,7 @@ test('function keys and Ctrl+K work from the page and each has a visible button'
   // inside a field the keys are not ours
   await page.keyboard.press('F4');
   await expect(page).toHaveURL(/\/portfolio/);
-  for (const key of ['F1', 'F2', 'F3', 'F4', 'F5', 'F9'])
+  for (const key of ['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F9'])
     await expect(page.getByTestId(`fkey-${key}`)).toBeVisible();
   await page.getByTestId('fkey-F4').click();
   await page.waitForURL('**/orders');

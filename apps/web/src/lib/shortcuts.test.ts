@@ -80,7 +80,7 @@ describe('resolveShortcut', () => {
 
 describe('function keys, the command line and panels', () => {
   it('takes the listed function keys, Ctrl+K and Alt+digit', () => {
-    for (const key of ['F1', 'F2', 'F3', 'F4', 'F5', 'F9'])
+    for (const key of ['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F9'])
       expect(resolveShortcut({ key }, body, on)).toEqual({ type: 'fkey', key });
     expect(resolveShortcut({ key: 'k', ctrlKey: true }, body, on)).toEqual({ type: 'command' });
     expect(resolveShortcut({ key: 'K', metaKey: true }, body, on)).toEqual({ type: 'command' });
@@ -96,7 +96,7 @@ describe('function keys, the command line and panels', () => {
       { key: 'F5', ctrlKey: true },
       { key: 'F5', shiftKey: true },
       { key: 'F4', altKey: true },
-      { key: 'F6' },
+      { key: 'F7' },
       { key: 'F12' },
       { key: 'r', ctrlKey: true },
       { key: 'k', ctrlKey: true, shiftKey: true },

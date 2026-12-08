@@ -11,10 +11,12 @@ export const FKEYS = [
   { key: 'F3', href: '/instruments/AAPL', label: 'Chart', match: '/instruments' },
   { key: 'F4', href: '/orders', label: 'Orders', match: '/orders' },
   { key: 'F5', href: '/portfolio', label: 'Portfolio', match: '/portfolio' },
+  { key: 'F6', href: '/ledger', label: 'Ledger', match: '/ledger' },
   { key: 'F9', action: 'settings', label: 'Settings' },
 ] as const;
 
 const MORE = [
+  ['/ledger', 'Ledger'],
   ['/activity', 'Activity'],
   ['/about', 'About'],
   ['/third-party-notices', 'Third-party notices'],
@@ -158,7 +160,7 @@ export function AppNav({ onHelp, onSettings }: { onHelp: () => void; onSettings:
             aria-expanded={more}
             aria-controls="more-menu"
             onClick={() => setMore((v) => !v)}
-            className={tab(more || at('/activity'))}
+            className={tab(more || at('/activity') || at('/ledger'))}
           >
             More
           </button>

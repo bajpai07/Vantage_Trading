@@ -13,8 +13,8 @@ export type ShortcutAction =
   | { readonly type: 'fkey'; readonly key: FunctionKey }
   | { readonly type: 'panel'; readonly n: number };
 
-/** The function keys with something behind them (D-127). F6 arrives with the ledger screen. */
-export const FUNCTION_KEYS = ['F1', 'F2', 'F3', 'F4', 'F5', 'F9'] as const;
+/** The function keys with something behind them (D-127). */
+export const FUNCTION_KEYS = ['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F9'] as const;
 export type FunctionKey = (typeof FUNCTION_KEYS)[number];
 
 export interface KeyLike {
@@ -134,6 +134,7 @@ export const SHORTCUT_HELP: ReadonlyArray<{ readonly keys: string; readonly what
   { keys: 'F3', what: 'Chart' },
   { keys: 'F4', what: 'Orders' },
   { keys: 'F5', what: 'Portfolio (Ctrl+R still reloads)' },
+  { keys: 'F6', what: 'Ledger' },
   { keys: 'F9', what: 'Settings' },
   { keys: 'Alt+1 … 9', what: 'Move focus to that panel' },
   { keys: 'b  /  s', what: 'Switch the order ticket to Buy / Sell' },

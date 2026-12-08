@@ -886,6 +886,19 @@
       grid-column: 1 / -1;
     }
   }
+  /* the ledger screen (M13 S5): journal beside reconciliation and balances; stacked below 1101 px */
+  .lg-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+    min-width: 0;
+    background: var(--gap);
+  }
+  @media (min-width: 1101px) {
+    .lg-grid {
+      grid-template-columns: minmax(0, 1fr) 420px;
+    }
+  }
   .term-col {
     display: flex;
     flex-direction: column;

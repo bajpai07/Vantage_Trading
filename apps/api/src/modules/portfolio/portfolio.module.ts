@@ -1,16 +1,28 @@
 import { Controller, Get, Inject, Module, Query, Req, UseGuards } from '@nestjs/common';
 import type {
+  LedgerBalancesResponse,
   ListActivityResponse,
+  ListJournalResponse,
+  ReconciliationResponse,
   ListExecutionsResponse,
   OpenLotsResponse,
   PortfolioHistoryResponse,
   PortfolioResponse,
 } from '@vantage/contracts';
-import { ListActivityQuery, ListExecutionsQuery, PortfolioHistoryQuery } from '@vantage/contracts';
-import { unauthenticated } from '../../common/errors.js';
+import {
+  ListActivityQuery,
+  ListJournalQuery,
+  ListExecutionsQuery,
+  PortfolioHistoryQuery,
+} from '@vantage/contracts';
+import { AppError, unauthenticated } from '../../common/errors.js';
 import type { AppRequest } from '../../common/http.js';
 import { ZodValidationPipe } from '../../common/zod.pipe.js';
+import { CLOCK } from '../../tokens.js';
+import type { Clock } from '../../tokens.js';
+import { RateLimiter } from '../auth/rate-limiter.js';
 import { SessionGuard, SessionModule } from '../auth/session.guard.js';
+import { LedgerViewService } from './ledger-view.service.js';
 import { MarketDataModule } from '../market-data/market-data.module.js';
 import { HistoryService } from './history.service.js';
 import { PortfolioService } from './portfolio.service.js';
@@ -71,10 +83,63 @@ export class HistoryController {
   }
 }
 
+/** Reconciliation reads every row of the account, so each user may run it this often. */
+export const RECONCILE_PER_MINUTE = 10;
+const RECONCILE_LIMITER = Symbol('RECONCILE_LIMITER');
+
+/** The ledger screen (D-126). GET only. */
+@Controller('v1/ledger')
+@UseGuards(SessionGuard)
+export class LedgerViewController {
+  constructor(
+    @Inject(LedgerViewService) private readonly ledger: LedgerViewService,
+    @Inject(RECONCILE_LIMITER) private readonly limiter: RateLimiter,
+  ) {}
+
+  @Get('journal')
+  async journal(
+    @Query(new ZodValidationPipe(ListJournalQuery)) query: ListJournalQuery,
+    @Req() req: AppRequest,
+  ): Promise<ListJournalResponse> {
+    return this.ledger.journal(userOf(req), query);
+  }
+
+  @Get('balances')
+  async balances(@Req() req: AppRequest): Promise<LedgerBalancesResponse> {
+    return this.ledger.balances(userOf(req));
+  }
+
+  @Get('reconciliation')
+  async reconciliation(@Req() req: AppRequest): Promise<ReconciliationResponse> {
+    const userId = userOf(req);
+    if (!this.limiter.tryConsume(userId))
+      throw new AppError(429, 'RATE_LIMITED', 'Too many checks. Try again shortly.', {
+        'Retry-After': String(this.limiter.retryAfterSeconds(userId)),
+      });
+    return this.ledger.reconciliation(userId);
+  }
+}
+
 @Module({
   imports: [SessionModule, MarketDataModule],
-  controllers: [PortfolioController, HistoryController],
-  providers: [PortfolioService, HistoryService, SnapshotService, SnapshotScheduler],
+  controllers: [PortfolioController, HistoryController, LedgerViewController],
+  providers: [
+    PortfolioService,
+    HistoryService,
+    SnapshotService,
+    SnapshotScheduler,
+    LedgerViewService,
+    {
+      provide: RECONCILE_LIMITER,
+      inject: [CLOCK],
+      useFactory: (clock: Clock) =>
+        new RateLimiter({
+          limit: RECONCILE_PER_MINUTE,
+          windowMs: 60_000,
+          now: () => clock.now().getTime(),
+        }),
+    },
+  ],
   exports: [PortfolioService, SnapshotService],
 })
 export class PortfolioModule {}

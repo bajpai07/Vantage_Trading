@@ -266,3 +266,91 @@ export const ListActivityResponse = z.strictObject({
   nextCursor: z.string().nullable(),
 });
 export type ListActivityResponse = z.output<typeof ListActivityResponse>;
+
+// ---- the ledger screen (D-126): the journal with its lines, the balances and an on-demand reconciliation -----------
+
+export const JOURNAL_FILTERS = ['all', 'fills', 'fees', 'reservations', 'grants'] as const;
+export type JournalFilter = (typeof JOURNAL_FILTERS)[number];
+
+export const ListJournalQuery = z.strictObject({
+  ...pageQuery,
+  filter: z.enum(JOURNAL_FILTERS).optional(),
+});
+export type ListJournalQuery = z.output<typeof ListJournalQuery>;
+
+/** One ledger line. Exactly one of debit and credit is set; both are unsigned. */
+export const JournalLine = z.strictObject({
+  account: z.string(),
+  currency: z.string(),
+  debit: MoneyString.nullable(),
+  credit: MoneyString.nullable(),
+});
+
+export const JournalTotal = z.strictObject({
+  currency: z.string(),
+  debit: MoneyString,
+  credit: MoneyString,
+  /** debit equals credit, compared exactly by the database */
+  balanced: z.boolean(),
+});
+
+export const JournalEntry = z.strictObject({
+  id: z.uuid(),
+  kind: z.enum(ACTIVITY_KINDS),
+  title: z.string(),
+  memo: z.string().nullable(),
+  createdAt: z.iso.datetime(),
+  lines: z.array(JournalLine),
+  totals: z.array(JournalTotal),
+});
+export type JournalEntry = z.output<typeof JournalEntry>;
+
+export const ListJournalResponse = z.strictObject({
+  entries: z.array(JournalEntry).max(PAGE.maxLimit),
+  nextCursor: z.string().nullable(),
+  /** Everything the filter matches, not only this page. */
+  all: z.strictObject({
+    entryCount: z.number().int().nonnegative(),
+    lineCount: z.number().int().nonnegative(),
+    totals: z.array(JournalTotal),
+  }),
+});
+export type ListJournalResponse = z.output<typeof ListJournalResponse>;
+
+export const LedgerBalancesResponse = z.strictObject({
+  asOf: z.iso.datetime(),
+  /** Signed: positive is a debit balance, negative a credit balance. */
+  balances: z.array(
+    z.strictObject({ account: z.string(), currency: z.string(), balance: MoneyString }),
+  ),
+});
+export type LedgerBalancesResponse = z.output<typeof LedgerBalancesResponse>;
+
+/** What reconcileAccount really checks, in the order it is shown. I8 and I9 are not implemented and not listed. */
+export const RECONCILE_CHECKS = [
+  'I1',
+  'I2',
+  'I3',
+  'I4',
+  'I5',
+  'I6',
+  'I7',
+  'I10',
+  'POSITION_COST',
+  'REALIZED_PNL',
+] as const;
+export type ReconcileCheckId = (typeof RECONCILE_CHECKS)[number];
+
+export const ReconciliationResponse = z.strictObject({
+  /** Server time of this run. Nothing is stored. */
+  checkedAt: z.iso.datetime(),
+  balanced: z.boolean(),
+  checks: z.array(
+    z.strictObject({
+      id: z.enum(RECONCILE_CHECKS),
+      passed: z.boolean(),
+      violations: z.number().int().nonnegative(),
+    }),
+  ),
+});
+export type ReconciliationResponse = z.output<typeof ReconciliationResponse>;

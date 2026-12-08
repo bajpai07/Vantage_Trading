@@ -66,7 +66,7 @@ export function useKeyboard(shell: RefObject<HTMLElement | null>) {
       else if (key === 'F2') router.push(MARKETS_HREF);
       else if (key === 'F3')
         router.push(pathname.startsWith('/instruments/') ? pathname : DEFAULT_CHART);
-      else router.push(key === 'F4' ? '/orders' : '/portfolio');
+      else router.push(key === 'F4' ? '/orders' : key === 'F5' ? '/portfolio' : '/ledger');
     };
     const offerHint = (key: HintKey): void => {
       const text = claimKeyHint(key, browserStorageOrNull());

@@ -13,16 +13,13 @@ describe('parseCommand', () => {
     });
     expect(parseCommand('/chart', '/orders')).toEqual({ type: 'goto', href: '/instruments/AAPL' });
   });
-  it('explains an unknown command and the ledger that is not there yet', () => {
+  it('opens the ledger and explains an unknown command', () => {
     expect(parseCommand('/nope', '/')).toMatchObject({ type: 'error' });
-    expect(parseCommand('/ledger', '/')).toEqual({
-      type: 'error',
-      message: 'The ledger screen is not built yet.',
-    });
+    expect(parseCommand('/ledger', '/')).toEqual({ type: 'goto', href: '/ledger' });
   });
   it('points from a bare command word to the command', () => {
     expect(commandHint('Orders')).toBe(' For the screen, type /orders.');
-    expect(commandHint('ledger')).toBe('');
+    expect(commandHint('ledger')).toBe(' For the screen, type /ledger.');
     expect(commandHint('bitcoin')).toBe('');
   });
   it('anything else is a search; blank is nothing', () => {

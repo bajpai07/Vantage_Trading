@@ -1,6 +1,6 @@
-# M13 Terminal Pro: report (in progress, waiting for the S4 review)
+# M13 Terminal Pro: report (in progress, waiting for the S5 review)
 
-Stages S1, S2 and S2b are built. S3 has not been started. Branch `phase/m13-terminal`, not pushed.
+Stages S1 to S5 are built. S6 and S7 have not been started. Branch `phase/m13-terminal`, not pushed.
 
 ## S2 review fixes
 
@@ -122,14 +122,16 @@ Checks: `e2e/portfolio-terminal.spec.ts` covers the panel figures, a round lot c
 
 To check, or differences:
 
-- **Plain F1, F3, F5, F6 and Ctrl+K have browser meanings.** The spec asks for them, so VANTAGE takes F1, F3, F5 and Ctrl+K while shortcuts are on (F6 is not taken yet). Ctrl+R and Shift or Ctrl+F5 still reload (D-133).
-- F6 and `/ledger` wait for S5; `/ledger` says the screen is not built.
+- **Plain F1, F3, F5, F6 and Ctrl+K have browser meanings.** The spec asks for them, so VANTAGE takes F1, F3, F5 and Ctrl+K while shortcuts are on (and F6 since S5). Ctrl+R and Shift or Ctrl+F5 still reload (D-133).
+- F6 and `/ledger` came with S5 (below).
 - F2 opens the Markets panel of the portfolio; F9 opens a small settings dialog, since there is no settings screen.
 - The dialogs are native modal `<dialog>`: Tab never reaches the page behind them, but can pass to the browser's own controls.
 - The `/` key now obeys the shortcuts off switch.
 - **Typing a command:** `/` from the page only moves to the command line, so type the slash again for a command. A bare "orders", "chart" or "portfolio" that matches nothing says which command to type. A `/` typed in the line is part of the text.
 - Changed in an existing test (`change.spec.ts`): after Escape the test no longer presses `/` again, which now types a slash.
 - Not checked with a screen reader.
+
+After the S4 review (D-133 approved): the first press of F5, F3 or Ctrl+K shows a one-time hint under the command line ("F5 opens Portfolio. Use Ctrl+R to reload."). It is remembered in the browser. With shortcuts off, every browser key works as usual.
 
 ## Automatic density
 
@@ -155,10 +157,33 @@ Choices to check: phones are left out (their touch sizes are their own and they 
 
 ![empty equity](s3-equity-empty-1440x900.png)
 
+## S5: Ledger
+
+F6, `/ledger` and the phone's More menu open it. It has three panels: the journal (filters, debit and credit lines, totals), reconciliation, and balances.
+
+**What the API had:** history titles only; no journal lines, no balances by ledger account, and no way for a user to run a reconciliation. I added three read-only routes (D-126, **proposed**; the instructions say D-123, which was already taken): `GET /v1/ledger/journal` (paginated), `/balances` and `/reconciliation`. They need a session, read only that user's account, and run in a read-only database transaction. No write path, trigger, migration, matching or fee logic changed. The database does every sum.
+
+**Reconciliation:** the existing `reconcileAccount` runs when the user presses the button. Nothing is stored, so each visit starts at "NOT RUN", and the time shown is that run's time. Limit: 10 runs a minute per user.
+
+![ledger](s5-ledger-1440x900.png)
+
+[1280x800](s5-ledger-1280x800.png), [1024x768](s5-ledger-1024x768.png), [390x844](s5-ledger-390x844.png). The journal times in these screenshots come from the database clock and "Run at" from the tests' fixed clock; in the demo both are real time.
+
+To check:
+
+- **The check names say only what is checked**, so some are shorter than the spec statement. Not checked by `reconcileAccount`: I5's "never more than the order quantity", and I6's duplicate (order, sequence) and quote-time clauses.
+- Two checks have no invariant number in the spec ("Cost" and "P&L"). They are shown because the function runs them.
+- A failed check shows how many violations, not their messages.
+- I8 and I9 are not implemented and not shown.
+
+Differences from the mock: the real account types and short transaction ids instead of the mock's names and entry numbers; balances are signed (positive is debit); no "RECONCILED hh:mm:ss" in a status bar; below 640 px the entry id and time move into each entry's title row so that debit and credit fit.
+
+F6 is also a browser key (address bar). It is taken while shortcuts are on; the one-time hint covers only F5, F3 and Ctrl+K, as asked.
+
 ## Deliberate differences from the mock
 
 - Command line 24 px, not 22 (tap-target rule, approved).
-- Only function keys that do something: F3, F4, F5 so far. F1, F2, F9 come with S4, F6 with S5. F7 and F8 are left out (D-127).
+- Only function keys that do something: F1 to F6 and F9. F7 and F8 are left out (D-127).
 - Interactive rows are 24 px (tap-target rule).
 - No CUM column in Depth and no "Cash" total in Account: the server sends neither and the browser does no money or quantity arithmetic.
 - "Quote ticks" instead of Time & Sales: there are no trade prints.
@@ -177,6 +202,8 @@ Choices to check: phones are left out (their touch sizes are their own and they 
 
 - S3: the equity chart is columns, so `<polyline` became `<rect` and "Hollow points" became "Hollow columns" in the display test.
 - Four fixes: "REAL-TIME" became "SIM STREAM" in label tests; an untouched ticket no longer shows a reason; the browser-side 24h high/low test was replaced by engine and endpoint tests.
+
+- S5: `/ledger` now opens the screen (it said "not built"); F6 moved from the keys left to the browser to the keys taken.
 
 ## Test results
 
@@ -239,3 +266,23 @@ On commit `624fa41`, 2026-12-05. **Not one uninterrupted run:** the laptop slept
 In the full run the integration step contained the sleep (12:07 to 12:59) and one benchmark exceeded its 600 s limit; that step's result is replaced by the rerun. An earlier run on `13e8bd5` is not counted (slept overnight); it also caught a real fault from S4, the `change.spec.ts` step described above, which my targeted runs had missed.
 
 Lighthouse, the final axe pass over every screen and the five-times repeat are still to do at the end of M13.
+
+## S5: test results
+
+One run from a clean build on 2026-12-05 (22:08 to 22:40, no sleep or clock events), on the S5 code as committed. **It did not pass:** drive C: filled up during it.
+
+| Step                                  | Result                                             |
+| ------------------------------------- | -------------------------------------------------- |
+| Format, lint, typecheck, build        | pass                                               |
+| Unit                                  | 1,521 passed (70 files)                            |
+| Integration                           | 573 passed, 5 skipped (46 files passed, 4 skipped) |
+| End to end                            | **219 of 221 passed, 2 failed**                    |
+| End to end, always-open configuration | 3 of 3 passed                                      |
+
+Both failures reported `ENOSPC: no space left on device`: "no sideways overflow at 1280x800" (ledger) and the stale-quote chart test.
+
+Rerun afterwards with the disk still nearly full (about 256 MB free): the stale-quote test passed; the ledger 1280x800 test did not run to completion (the test worker crashed, exit code 134). A third test caught by the same filter (portfolio, 1280x800) timed out while typing into the sign-up form; it had not failed in the full run.
+
+The ledger 1280x800 test passed in the ledger spec run alone (4 of 4, 22:08) just before the full run. That does not replace a clean run: **the suite has to be repeated once there is disk space.**
+
+**Repeated with disk space, and passed:** one uninterrupted run from a clean build on 2026-12-08 (22:01 to 22:39, no sleep or clock events): format, lint, typecheck and build pass; unit 1,521 passed (70 files); integration 573 passed, 5 skipped (46 files passed, 4 skipped); end to end 221 of 221, plus 3 of 3 in the always-open configuration.

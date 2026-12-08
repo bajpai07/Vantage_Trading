@@ -12,7 +12,7 @@ const canonicalOrNull = (v: string | null): string | null => (v === null ? null 
 const plain = (v: string): string => parse(v).toString();
 
 /** Plain-language labels for the ledger transaction kinds. */
-const TITLES: Readonly<Record<string, string>> = {
+export const LEDGER_TITLES: Readonly<Record<string, string>> = {
   GRANT: 'Starting capital',
   COMPETITION_GRANT: 'Competition capital',
   FILL: 'Trade',
@@ -146,7 +146,7 @@ export class HistoryService {
       activity: page.map((x) => ({
         id: x.id,
         kind: x.kind,
-        title: TITLES[x.kind] ?? x.kind,
+        title: LEDGER_TITLES[x.kind] ?? x.kind,
         description: x.description,
         createdAt: x.created_at.toISOString(),
         cashEffect: roundDisplay(x.cash_effect),
