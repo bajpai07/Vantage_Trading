@@ -3,7 +3,16 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { BUY_AAPL_10, control, placeOrder, register, setQuote, shotPath } from './helpers';
+import {
+  API_ORIGIN,
+  BUY_AAPL_10,
+  WEB_ORIGIN,
+  control,
+  placeOrder,
+  register,
+  setQuote,
+  shotPath,
+} from './helpers';
 
 const SHOTS = '../../docs/phase-reports/m13';
 
@@ -62,7 +71,15 @@ test('F6 and /ledger open it; the journal balances; the badge needs a real run',
   await expect(badge).toHaveText('NOT RUN');
   await page.getByTestId('reconcile-run').click();
   await expect(badge).toHaveText('BALANCED');
-  await expect(page.getByTestId('reconcile-time')).toHaveText('Run at 2026-11-10 15:00:00 UTC');
+  // the run and the balances are on the same clock as the journal (the database's), not the test's frozen one
+  const time = page.getByTestId('reconcile-time');
+  await expect(time).toHaveText(/^Run at \d{4}-\d\d-\d\d \d\d:\d\d:\d\d UTC$/);
+  const newest = await page.getByTestId('journal-entry').first().locator('td').first().innerText();
+  expect((await time.innerText()).slice(7, 17)).toBe(newest.slice(0, 10));
+  await expect(page.getByTestId('balances-panel')).toContainText(`As of ${newest.slice(0, 10)}`);
+  await expect(page.getByTestId('reconcile-footnote')).toHaveText(
+    'I8, I9 specified, not yet implemented.',
+  );
   await expect(page.getByTestId('reconcile-row')).toHaveCount(10);
   await expect(page.getByTestId('balances-table')).toContainText('CAPITAL · USD');
 
@@ -109,5 +126,100 @@ for (const [width, height] of [
     await page.screenshot({
       path: shotPath(`${SHOTS}/s5-ledger-${String(width)}x${String(height)}.png`),
     });
+  });
+}
+
+test('an entry made after the run turns the badge STALE until it is run again', async ({
+  page,
+  context,
+}) => {
+  await register(page);
+  await placeOrder(context, BUY_AAPL_10);
+  await page.goto('/ledger');
+  const badge = page.getByTestId('reconcile-badge');
+  await page.getByTestId('reconcile-run').click();
+  await expect(badge).toHaveText('BALANCED');
+  await placeOrder(context, BUY_AAPL_10);
+  await expect(badge).toHaveText('STALE', { timeout: 20_000 });
+  await expect(page.getByTestId('reconcile-run')).toHaveText('Run again');
+  // the journal and the balances moved on together
+  await expect(page.getByTestId('journal-entry')).toHaveCount(3);
+  await page.getByTestId('reconcile-run').click();
+  await expect(badge).toHaveText('BALANCED');
+});
+
+for (const [width, height] of [
+  [1280, 800],
+  [1024, 768],
+] as const) {
+  test(`balances and the immutability note are on the first screen at ${String(width)}x${String(height)}`, async ({
+    page,
+    context,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await register(page);
+    for (let i = 0; i < 6; i += 1) await placeOrder(context, { ...BUY_AAPL_10, qty: '1' });
+    await page.goto('/ledger');
+    await page.getByTestId('reconcile-run').click();
+    await expect(page.getByTestId('reconcile-badge')).toHaveText('BALANCED');
+    await page.evaluate(() => window.scrollTo(0, 0));
+    const panel = page.getByTestId('balances-panel');
+    for (const part of [panel.getByTestId('balance-row').last(), panel.locator('p').last()]) {
+      const box = await part.boundingBox();
+      expect((box?.y ?? height) + (box?.height ?? height)).toBeLessThanOrEqual(height);
+    }
+    // every check name is one line
+    const heights = await page
+      .getByTestId('reconcile-row')
+      .evaluateAll((rows) => rows.map((r) => r.getBoundingClientRect().height));
+    for (const h of heights) expect(h).toBeLessThanOrEqual(25);
+  });
+}
+
+for (const [width, height] of [
+  [1440, 900],
+  [1280, 800],
+  [1024, 768],
+  [390, 844],
+] as const) {
+  test(`long memos and 8-decimal amounts never push a column out of sight at ${String(width)}x${String(height)}`, async ({
+    page,
+    context,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await register(page);
+    await placeOrder(context, {
+      symbol: 'BTC-USD',
+      side: 'BUY',
+      type: 'MARKET',
+      qty: '0.013457',
+      referencePrice: '90010.00',
+    });
+    // a cancelled limit buy leaves a release entry whose memo carries the order's whole id
+    const resting = await placeOrder(context, {
+      symbol: 'BTC-USD',
+      side: 'BUY',
+      type: 'LIMIT',
+      qty: '0.005',
+      limitPrice: '80000.00',
+      tif: 'GTC',
+    });
+    const cancelled = await context.request.post(
+      `${API_ORIGIN}/v1/orders/${String(resting.id)}/cancel`,
+      {
+        headers: {
+          Origin: WEB_ORIGIN,
+          'Idempotency-Key': `e2e-cancel-${String(resting.id)}`,
+          'Content-Type': 'application/json',
+        },
+        data: {},
+      },
+    );
+    expect(cancelled.status(), await cancelled.text()).toBeLessThan(300);
+    await page.goto('/ledger');
+    await expect(page.getByTestId('journal-entry')).toHaveCount(4);
+    const region = page.getByRole('region', { name: 'Journal table' });
+    const spare = await region.evaluate((el) => el.scrollWidth - el.clientWidth);
+    expect(spare).toBeLessThanOrEqual(0);
   });
 }

@@ -943,6 +943,36 @@
       grid-template-columns: minmax(0, 1fr) 420px;
     }
   }
+  /* a memo can carry a whole order id: it wraps, so it never widens the table and pushes Credit out of sight */
+  .grid-table td.lg-memo {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  /* phones: eight-decimal amounts in both columns still fit */
+  @media (max-width: 639px) {
+    .lg-journal .grid-table th,
+    .lg-journal .grid-table td {
+      padding: 0 4px;
+      font-size: 11px;
+    }
+  }
+  /* S5b: between 900 and 1100 px the journal scrolls in itself, and reconciliation and balances sit side by side */
+  @media (min-width: 900px) and (max-width: 1100px) {
+    .lg-journal {
+      max-height: 200px;
+      overflow: auto;
+    }
+    .lg-journal tfoot th,
+    .lg-journal tfoot td {
+      position: sticky;
+      bottom: 0;
+      background: var(--bg-1);
+    }
+    .lg-side.term-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
   .term-col {
     display: flex;
     flex-direction: column;

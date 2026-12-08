@@ -1,4 +1,4 @@
-# M13 Terminal Pro: report (in progress, waiting for the S3b and S5 reviews)
+# M13 Terminal Pro: report (in progress, waiting for the S3b and S5b reviews)
 
 Stages S1 to S5 and S3b are built. S6 and S7 have not been started. Branch `phase/m13-terminal`, not pushed.
 
@@ -215,6 +215,26 @@ To check:
 Differences from the mock: the real account types and short transaction ids instead of the mock's names and entry numbers; balances are signed (positive is debit); no "RECONCILED hh:mm:ss" in a status bar; below 640 px the entry id and time move into each entry's title row so that debit and credit fit.
 
 F6 is also a browser key (address bar). It is taken while shortcuts are on; the one-time hint covers only F5, F3 and Ctrl+K, as asked.
+
+## S5b: Ledger review fixes
+
+**Was the "BALANCED" badge from a real run?** Yes, `reconcileAccount` really ran. The two dates came from two clocks: journal times are the database's, while "Run at" and "As of" were the application's, which the end-to-end tests freeze at 2026-11-10. In the demo both were real time, but the screen should not depend on that, and it had no way to say a run was out of date.
+
+- "Run at" and "As of" are now the database's time, the same clock as the journal.
+- **STALE** replaces BALANCED (or NOT BALANCED) once the ledger has more transactions than the run saw. The count is compared, not times: the ledger only grows, and a count is not misled by clocks or commit order. The screen looks again on the portfolio's refresh interval while the tab is visible, and journal and balances move together.
+- Footnote under the checks: "I8, I9 specified, not yet implemented."
+- One-line check names, with the full statement as a tooltip and for screen readers. A phone has no tooltip.
+- Between 900 and 1100 px the journal scrolls inside itself and reconciliation and balances sit side by side. At 1280x800 and 1024x768 the balances and the immutability note are on the first screen.
+- One spelling: "Realised". The terminal panels said "Realized"; the ledger account `REALIZED_PNL` is shown as `REALISED_PNL` (the stored code is unchanged).
+- Found with real demo data and fixed: a long memo pushed the Credit column out of sight, and eight-decimal amounts were clipped at 390 px.
+
+Not covered by STALE: a change that adds no ledger transaction (for example reserving shares for a resting sell). A new run checks it.
+
+Screenshots from a demo account with sample activity, after a real run in the local demo: [1440x900](s5b-ledger-demo-1440x900.png), [1280x800](s5b-ledger-demo-1280x800.png), [1024x768](s5b-ledger-demo-1024x768.png), [390x844](s5b-ledger-demo-390x844.png), and [STALE after cancelling the resting orders](s5b-ledger-demo-stale-1440x900.png). The pictures under S5 above are from before these fixes.
+
+Assertions changed: "Run at" is no longer the frozen test time; the ledger answers carry `ledgerEntryCount`.
+
+**Full suite:** one uninterrupted run from a clean build on 2026-12-09 (00:13 to 00:42, no sleep or clock events): format, lint, typecheck and build pass; unit 1,523 passed (70 files); integration 574 passed, 5 skipped (46 files passed, 4 skipped); end to end 232 of 232, plus 3 of 3 in the always-open configuration.
 
 ## Deliberate differences from the mock
 

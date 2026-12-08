@@ -1,13 +1,18 @@
 'use client';
 
 // The ledger screen (M13 S5, D-126): journal, reconciliation and balances. All of it is read only.
-import { useRef, useState } from 'react';
-import { JOURNAL_FILTERS, ListJournalResponse, ReconciliationResponse } from '@vantage/contracts';
-import type { JournalFilter, LedgerBalancesResponse } from '@vantage/contracts';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  JOURNAL_FILTERS,
+  LedgerBalancesResponse,
+  ListJournalResponse,
+  ReconciliationResponse,
+} from '@vantage/contracts';
+import type { JournalFilter } from '@vantage/contracts';
 import { clientGet } from '../../lib/client-api';
 import { describeFailure } from '../../lib/errors';
 import { formatUtc } from '../../lib/format';
-import { FILTER_LABELS } from '../../lib/ledger';
+import { FILTER_LABELS, accountLabel } from '../../lib/ledger';
 import { formatMoney } from '../../lib/money';
 import { PfPanel } from '../pf-panel';
 import { secondaryButtonClass } from '../ui';
@@ -17,6 +22,8 @@ import { Reconciliation } from './reconciliation';
 export function LedgerView(props: {
   initial: ListJournalResponse;
   balances: LedgerBalancesResponse | null;
+  /** How often to look for newer entries while the tab is visible. */
+  pollMs: number;
 }) {
   const [filter, setFilter] = useState<JournalFilter>('all');
   const [journal, setJournal] = useState<ListJournalResponse>(props.initial);
@@ -25,9 +32,14 @@ export function LedgerView(props: {
   const [result, setResult] = useState<ReconciliationResponse | null>(null);
   const [running, setRunning] = useState(false);
   const [runError, setRunError] = useState<string | null>(null);
+  const [balances, setBalances] = useState<LedgerBalancesResponse | null>(props.balances);
+  const [refreshFailed, setRefreshFailed] = useState(false);
   const latest = useRef(0); // only the newest journal request may update the screen
+  const wanted = useRef<JournalFilter>('all'); // the filter last asked for
+  const seen = useRef(props.initial.ledgerEntryCount); // what the journal on screen was read from
 
-  async function load(next: JournalFilter, cursor: string | null): Promise<void> {
+  const load = useCallback(async (next: JournalFilter, cursor: string | null): Promise<void> => {
+    wanted.current = next;
     const id = (latest.current += 1);
     setLoading(true);
     setJournalError(null);
@@ -37,22 +49,47 @@ export function LedgerView(props: {
     setLoading(false);
     if (!r.ok) return setJournalError(describeFailure(r, 'load').message);
     setFilter(next);
+    if (cursor === null) seen.current = r.data.ledgerEntryCount;
     setJournal((old) =>
       cursor === null ? r.data : { ...r.data, entries: [...old.entries, ...r.data.entries] },
     );
-  }
+  }, []);
+
+  // balances carry the time they were read and the ledger's size; a changed size also reloads the journal, so the two
+  // panels show the same data
+  const refresh = useCallback(async (): Promise<void> => {
+    const r = await clientGet('/v1/ledger/balances', LedgerBalancesResponse);
+    setRefreshFailed(!r.ok);
+    if (!r.ok) return;
+    setBalances(r.data);
+    if (r.data.ledgerEntryCount !== seen.current) await load(wanted.current, null);
+  }, [load]);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      if (!document.hidden) void refresh();
+    }, props.pollMs);
+    return () => clearInterval(timer);
+  }, [props.pollMs, refresh]);
 
   async function run(): Promise<void> {
     setRunning(true);
     setRunError(null);
     const r = await clientGet('/v1/ledger/reconciliation', ReconciliationResponse);
     setRunning(false);
-    if (r.ok) setResult(r.data);
-    else {
+    if (r.ok) {
+      setResult(r.data);
+      await refresh();
+    } else {
       setResult(null); // an old pass must not stand in for a check that failed to run
       setRunError(describeFailure(r, 'load').message);
     }
   }
+
+  const stale =
+    result !== null &&
+    (journal.ledgerEntryCount > result.ledgerEntryCount ||
+      (balances?.ledgerEntryCount ?? 0) > result.ledgerEntryCount);
 
   return (
     <div className="lg-grid" data-testid="ledger">
@@ -105,7 +142,7 @@ export function LedgerView(props: {
           </p>
         ) : (
           <div
-            className="overflow-x-auto"
+            className="lg-journal overflow-x-auto"
             role="region"
             aria-label="Journal table"
             tabIndex={0}
@@ -128,12 +165,13 @@ export function LedgerView(props: {
           </div>
         )}
       </PfPanel>
-      <div className="term-col">
+      <div className="term-col lg-side">
         <PfPanel n={2} id="reconciliation" title="Reconciliation" testId="reconcile-panel">
           <Reconciliation
             result={result}
             running={running}
             error={runError}
+            stale={stale}
             onRun={() => void run()}
           />
         </PfPanel>
@@ -144,7 +182,7 @@ export function LedgerView(props: {
           meta="From the ledger"
           testId="balances-panel"
         >
-          {props.balances === null ? (
+          {balances === null ? (
             <p className="px-2 py-2 text-text-2" data-testid="balances-error">
               The balances are not available right now.
             </p>
@@ -161,10 +199,10 @@ export function LedgerView(props: {
                   </tr>
                 </thead>
                 <tbody>
-                  {props.balances.balances.map((b) => (
+                  {balances.balances.map((b) => (
                     <tr key={`${b.account}-${b.currency}`} data-testid="balance-row">
                       <th scope="row" className="text-text-1">
-                        {b.account} · {b.currency}
+                        {accountLabel(b.account)} · {b.currency}
                       </th>
                       <td className="r num text-text-0">{formatMoney(b.balance)}</td>
                     </tr>
@@ -173,7 +211,7 @@ export function LedgerView(props: {
               </table>
               <p className="px-2 py-1 text-[length:var(--fs-label)] text-text-2">
                 Positive is a debit balance, negative a credit balance. As of{' '}
-                {formatUtc(props.balances.asOf)}; reload for newer figures.
+                {formatUtc(balances.asOf)}.{refreshFailed ? ' Could not refresh since then.' : ''}
               </p>
             </>
           )}

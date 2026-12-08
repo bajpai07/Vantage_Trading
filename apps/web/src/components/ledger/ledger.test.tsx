@@ -44,9 +44,15 @@ describe('JournalTable', () => {
 });
 
 describe('Reconciliation', () => {
-  const render = (result: ReconciliationResponse | null): string =>
+  const render = (result: ReconciliationResponse | null, stale = false): string =>
     renderToStaticMarkup(
-      <Reconciliation result={result} running={false} error={null} onRun={() => undefined} />,
+      <Reconciliation
+        result={result}
+        running={false}
+        error={null}
+        stale={stale}
+        onRun={() => undefined}
+      />,
     );
   const checks = RECONCILE_CHECKS.map((id) => ({ id, passed: true, violations: 0 }));
 
@@ -58,13 +64,36 @@ describe('Reconciliation', () => {
     expect(html).not.toMatch(/data-check="I[89]"/);
   });
   it('shows BALANCED with the run time only for a passing run', () => {
-    const html = render({ checkedAt: '2026-11-10T15:00:00.000Z', balanced: true, checks });
+    const html = render({
+      checkedAt: '2026-11-10T15:00:00.000Z',
+      ledgerEntryCount: 3,
+      balanced: true,
+      checks,
+    });
     expect(html).toContain('>BALANCED</span>');
     expect(html).toContain('Run at 2026-11-10 15:00:00 UTC');
+  });
+  it('is STALE, not BALANCED, once the ledger has newer entries than the run saw', () => {
+    const html = render(
+      { checkedAt: '2026-11-10T15:00:00.000Z', ledgerEntryCount: 3, balanced: true, checks },
+      true,
+    );
+    expect(html).toContain('>STALE</span>');
+    expect(html).not.toContain('>BALANCED</span>');
+    expect(html).toContain('newer entries since');
+    expect(html).toContain('Run again');
+    expect(html).not.toContain('text-up');
+  });
+  it('names each check on one line, with the full statement for the tooltip, and says what is missing', () => {
+    const html = render(null);
+    expect(html).toContain('title="Every ledger transaction balances to zero per currency"');
+    expect(html).toContain('>Transactions balance</span>');
+    expect(html).toContain('I8, I9 specified, not yet implemented.');
   });
   it('shows NOT BALANCED and which check failed', () => {
     const html = render({
       checkedAt: '2026-11-10T15:00:00.000Z',
+      ledgerEntryCount: 3,
       balanced: false,
       checks: checks.map((c) => (c.id === 'I4' ? { ...c, passed: false, violations: 2 } : c)),
     });

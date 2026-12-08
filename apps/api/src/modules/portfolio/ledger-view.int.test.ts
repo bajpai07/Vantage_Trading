@@ -91,6 +91,22 @@ describe('GET /v1/ledger/journal', () => {
 });
 
 describe('balances and reconciliation', () => {
+  it("stamps every answer with the database's clock and the number of transactions", async () => {
+    const j = await journal(alice, '?filter=grants');
+    const b = LedgerBalancesResponse.parse(
+      (await get(alice, '/v1/ledger/balances').expect(200)).body,
+    );
+    const r = ReconciliationResponse.parse(
+      (await get(alice, '/v1/ledger/reconciliation').expect(200)).body,
+    );
+    // the count is of the whole account, not of the filter
+    expect([j.ledgerEntryCount, b.ledgerEntryCount, r.ledgerEntryCount]).toEqual([2, 2, 2]);
+    // never older than the newest entry, although the app's injected clock is somewhere else
+    const newest = (await journal(alice)).entries[0]?.createdAt ?? '';
+    expect(Date.parse(b.asOf)).toBeGreaterThanOrEqual(Date.parse(newest));
+    expect(Date.parse(r.checkedAt)).toBeGreaterThanOrEqual(Date.parse(newest));
+  });
+
   it('gives the stored balances, signed so that they sum to zero', async () => {
     const b = LedgerBalancesResponse.parse(
       (await get(alice, '/v1/ledger/balances').expect(200)).body,

@@ -43,7 +43,7 @@ export function PositionStrip({
       <Figure label="Mkt value" id="strip-value">
         {position.marketValue === null ? DASH : formatMoney(position.marketValue)}
       </Figure>
-      <Figure label="Unrealized P&L" id="strip-pnl">
+      <Figure label="Unrealised P&L" id="strip-pnl">
         <span className={TONE_CLASS[pnlTone(position.unrealisedPnl)]}>
           {pnlText(position.unrealisedPnl, position.unrealisedPct)}
         </span>

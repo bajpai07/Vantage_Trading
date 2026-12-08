@@ -46,10 +46,10 @@ export function AccountFigures({ p, failed }: { p: PortfolioResponse | null; fai
           <span className="text-accent">{money(p?.reservedUsd)}</span>
         </Line>
         <Line label="Positions MV">{money(p?.positionsValue)}</Line>
-        <Line label="Unrealized">
+        <Line label="Unrealised">
           <Signed value={p?.unrealisedPnl ?? null} pct={p?.unrealisedPct} />
         </Line>
-        <Line label="Realized">
+        <Line label="Realised">
           <Signed value={p?.realisedPnl ?? null} />
         </Line>
         <Line label="Fees paid">{money(p?.fees)}</Line>

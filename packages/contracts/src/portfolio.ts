@@ -308,6 +308,8 @@ export type JournalEntry = z.output<typeof JournalEntry>;
 export const ListJournalResponse = z.strictObject({
   entries: z.array(JournalEntry).max(PAGE.maxLimit),
   nextCursor: z.string().nullable(),
+  /** All ledger transactions of the account, whatever the filter. The ledger only grows, so a larger number is newer data. */
+  ledgerEntryCount: z.number().int().nonnegative(),
   /** Everything the filter matches, not only this page. */
   all: z.strictObject({
     entryCount: z.number().int().nonnegative(),
@@ -318,7 +320,9 @@ export const ListJournalResponse = z.strictObject({
 export type ListJournalResponse = z.output<typeof ListJournalResponse>;
 
 export const LedgerBalancesResponse = z.strictObject({
+  /** The database's time of this read: the same clock as a journal entry's createdAt. */
   asOf: z.iso.datetime(),
+  ledgerEntryCount: z.number().int().nonnegative(),
   /** Signed: positive is a debit balance, negative a credit balance. */
   balances: z.array(
     z.strictObject({ account: z.string(), currency: z.string(), balance: MoneyString }),
@@ -342,8 +346,10 @@ export const RECONCILE_CHECKS = [
 export type ReconcileCheckId = (typeof RECONCILE_CHECKS)[number];
 
 export const ReconciliationResponse = z.strictObject({
-  /** Server time of this run. Nothing is stored. */
+  /** The database's time of this run (the same clock as createdAt). Nothing is stored. */
   checkedAt: z.iso.datetime(),
+  /** How many ledger transactions the run saw. */
+  ledgerEntryCount: z.number().int().nonnegative(),
   balanced: z.boolean(),
   checks: z.array(
     z.strictObject({

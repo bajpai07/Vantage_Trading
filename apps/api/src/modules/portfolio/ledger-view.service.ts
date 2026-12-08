@@ -10,8 +10,7 @@ import {
 import type { JournalFilter, ListJournalQuery } from '@vantage/contracts';
 import { parse } from '@vantage/money';
 import { cursorTimeSql, decodeCursor, encodeCursor } from '../../common/cursor.js';
-import { CLOCK, POOL } from '../../tokens.js';
-import type { Clock } from '../../tokens.js';
+import { POOL } from '../../tokens.js';
 import { reconcileAccount } from '../ledger/index.js';
 import { LEDGER_TITLES } from './history.service.js';
 
@@ -40,6 +39,25 @@ const MATCHING = `
 const DEBIT = 'COALESCE(SUM(e.amount) FILTER (WHERE e.amount > 0), 0)';
 const CREDIT = 'COALESCE(-SUM(e.amount) FILTER (WHERE e.amount < 0), 0)';
 
+/**
+ * The database's time and how many transactions the account has, inside the read's own snapshot. The time comes from the
+ * database because the journal's createdAt does; the count tells newer data from older without comparing clocks.
+ */
+async function stamp(
+  client: pg.PoolClient,
+  userId: string,
+): Promise<{ at: string; ledgerEntryCount: number }> {
+  const r = await client.query<{ at: Date; n: string }>(
+    `SELECT now() AS at, COUNT(t.id) AS n
+       FROM accounts a LEFT JOIN ledger_transactions t ON t.account_id = a.id
+      WHERE a.user_id = $1::uuid AND a.kind = 'MAIN'`,
+    [userId],
+  );
+  const row = r.rows[0];
+  if (row === undefined) throw new Error('no stamp row');
+  return { at: row.at.toISOString(), ledgerEntryCount: Number.parseInt(row.n, 10) };
+}
+
 interface TotalRow {
   currency: string;
   debit: string;
@@ -59,10 +77,7 @@ const total = (r: TotalRow) => ({
  */
 @Injectable()
 export class LedgerViewService {
-  constructor(
-    @Inject(POOL) private readonly pool: pg.Pool,
-    @Inject(CLOCK) private readonly clock: Clock,
-  ) {}
+  constructor(@Inject(POOL) private readonly pool: pg.Pool) {}
 
   private async read<T>(work: (client: pg.PoolClient) => Promise<T>): Promise<T> {
     const client = await this.pool.connect();
@@ -81,6 +96,7 @@ export class LedgerViewService {
     const filter = q.filter ?? 'all';
     const scope = [userId, KINDS[filter], filter === 'fees'];
     return this.read(async (client) => {
+      const { ledgerEntryCount } = await stamp(client, userId);
       const found = await client.query<{
         id: string;
         kind: string;
@@ -152,6 +168,7 @@ export class LedgerViewService {
           found.rows.length > limit && last !== undefined
             ? encodeCursor({ t: last.ckey, id: last.id })
             : null,
+        ledgerEntryCount,
         all: {
           entryCount: Number.parseInt(counts.rows[0]?.entries ?? '0', 10),
           lineCount: Number.parseInt(counts.rows[0]?.lines ?? '0', 10),
@@ -162,16 +179,20 @@ export class LedgerViewService {
   }
 
   async balances(userId: string): Promise<LedgerBalancesResponse> {
-    const r = await this.pool.query<{ account: string; currency: string; balance: string }>(
-      `SELECT la.type::text AS account, la.currency, la.balance
-         FROM ledger_accounts la JOIN accounts a ON a.id = la.account_id
-        WHERE a.user_id = $1::uuid AND a.kind = 'MAIN'
-        ORDER BY la.type, la.currency`,
-      [userId],
-    );
-    return LedgerBalancesResponse.parse({
-      asOf: this.clock.now().toISOString(),
-      balances: r.rows.map((x) => ({ ...x, balance: canonical(x.balance) })),
+    return this.read(async (client) => {
+      const { at, ledgerEntryCount } = await stamp(client, userId);
+      const r = await client.query<{ account: string; currency: string; balance: string }>(
+        `SELECT la.type::text AS account, la.currency, la.balance
+           FROM ledger_accounts la JOIN accounts a ON a.id = la.account_id
+          WHERE a.user_id = $1::uuid AND a.kind = 'MAIN'
+          ORDER BY la.type, la.currency`,
+        [userId],
+      );
+      return LedgerBalancesResponse.parse({
+        asOf: at,
+        ledgerEntryCount,
+        balances: r.rows.map((x) => ({ ...x, balance: canonical(x.balance) })),
+      });
     });
   }
 
@@ -184,13 +205,15 @@ export class LedgerViewService {
       );
       const id = account.rows[0]?.id;
       if (id === undefined) throw new Error('the user has no account');
+      const { at, ledgerEntryCount } = await stamp(client, userId);
       const found = await reconcileAccount(client, id);
       const checks = RECONCILE_CHECKS.map((check) => {
         const violations = found.filter((v) => v.invariant === check).length;
         return { id: check, passed: violations === 0, violations };
       });
       return ReconciliationResponse.parse({
-        checkedAt: this.clock.now().toISOString(),
+        checkedAt: at,
+        ledgerEntryCount,
         balanced: found.length === 0,
         checks,
       });

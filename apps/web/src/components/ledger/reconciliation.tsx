@@ -1,4 +1,5 @@
-// Panel 2. The badge comes only from a run made now: NOT RUN until the user runs it, then the server's answer and time.
+// Panel 2. The badge comes only from a run made on this screen: NOT RUN until the user runs it, then the server's answer and
+// time. Once the ledger has newer entries than the run saw, the badge is STALE, whatever the run said.
 import { RECONCILE_CHECKS } from '@vantage/contracts';
 import type { ReconciliationResponse } from '@vantage/contracts';
 import { formatUtc } from '../../lib/format';
@@ -9,16 +10,22 @@ export function Reconciliation(props: {
   result: ReconciliationResponse | null;
   running: boolean;
   error: string | null;
+  /** The ledger has more transactions than the run saw. */
+  stale?: boolean;
   onRun: () => void;
 }) {
   const { result } = props;
-  const badge = result === null ? 'NOT RUN' : result.balanced ? 'BALANCED' : 'NOT BALANCED';
+  const stale = result !== null && props.stale === true;
+  const badge =
+    result === null ? 'NOT RUN' : stale ? 'STALE' : result.balanced ? 'BALANCED' : 'NOT BALANCED';
   const tone =
     result === null
       ? 'border-line-strong text-text-1'
-      : result.balanced
-        ? 'border-gain bg-gain text-ink'
-        : 'border-down bg-loss text-ink';
+      : stale
+        ? 'border-stale text-stale'
+        : result.balanced
+          ? 'border-gain bg-gain text-ink'
+          : 'border-down bg-loss text-ink';
   return (
     <>
       <div className="flex flex-wrap items-center gap-3 px-2 py-2">
@@ -37,7 +44,7 @@ export function Reconciliation(props: {
         <span className="text-[length:var(--fs-label)] text-text-2" data-testid="reconcile-time">
           {result === null
             ? 'Checks your account now. Nothing is changed or saved.'
-            : `Run at ${formatUtc(result.checkedAt)}`}
+            : `Run at ${formatUtc(result.checkedAt)}${stale ? ' · newer entries since' : ''}`}
         </span>
       </div>
       <p role="status" className="px-2 text-down" data-testid="reconcile-error">
@@ -62,9 +69,12 @@ export function Reconciliation(props: {
                 <th scope="row" className="text-accent">
                   {checkLabel(id)}
                 </th>
-                <td className="!whitespace-normal text-text-1">{CHECK_NAMES[id]}</td>
+                <td className="text-text-1" title={CHECK_NAMES[id].full}>
+                  <span aria-hidden="true">{CHECK_NAMES[id].short}</span>
+                  <span className="sr-only">{CHECK_NAMES[id].full}</span>
+                </td>
                 <td
-                  className={`r ${c === undefined ? 'text-text-2' : c.passed ? 'text-up' : 'text-down'}`}
+                  className={`r ${c === undefined || stale ? 'text-text-2' : c.passed ? 'text-up' : 'text-down'}`}
                 >
                   {c === undefined
                     ? 'NOT RUN'
@@ -77,6 +87,12 @@ export function Reconciliation(props: {
           })}
         </tbody>
       </table>
+      <p
+        className="px-2 py-1 text-[length:var(--fs-label)] text-text-2"
+        data-testid="reconcile-footnote"
+      >
+        I8, I9 specified, not yet implemented.
+      </p>
     </>
   );
 }
