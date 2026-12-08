@@ -3,6 +3,7 @@
 // "Add sample activity" (M11 T5, D-118): a clearly labelled SECONDARY action for a temporary demo account, shown only when the
 // server turned the demo on (DEMO_ACCOUNTS=on) and the account is a demo account. Progress is shown per order, a rejection is shown
 // honestly, and a second click is impossible (the button is replaced) and harmless (the checks refuse and the keys replay).
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { runSampleActivity, sampleFlagKey } from '../lib/sample-activity';
@@ -33,7 +34,11 @@ function writeFlag(accountId: string): void {
   }
 }
 
-export function SampleActivity({ accountId }: { accountId: string }) {
+const ABOUT_SAMPLE =
+  'Add a few small orders to this demo account: a fractional BTC-USD buy, a partial sell, a resting limit buy below the market and a resting limit sell above your cost (and a stock buy when the stock market is open). They are placed with your own session through the normal order API, so they are real orders in this account with real timestamps.';
+
+/** The demo account's first-run bar: one line and its actions. Rendered on the server so nothing moves when it loads. */
+export function SampleActivity({ accountId, welcome }: { accountId: string; welcome: boolean }) {
   const router = useRouter();
   const [ready, setReady] = useState(false);
   const [created, setCreated] = useState(false);
@@ -60,46 +65,70 @@ export function SampleActivity({ accountId }: { accountId: string }) {
     }
   }
 
-  if (!ready) return null;
-  return (
-    <section
-      aria-labelledby="sample-title"
-      data-testid="sample-activity"
-      // once created it is only a label: a slim line, not a card
-      className={created ? 'mb-0' : 'card p-4'}
-    >
-      {created ? (
+  if (ready && created && !welcome && steps.length === 0 && outcome === null)
+    return (
+      <section aria-label="Sample activity" data-testid="sample-activity">
         <p data-testid="sample-label" className="pill pill-neutral">
           Sample activity created by the demo button
         </p>
-      ) : (
-        <>
-          <h2 id="sample-title" className="mb-1 text-[14px] font-semibold text-text-0">
-            Want something to look at?
-          </h2>
-          <p className="mb-3 text-[12px] leading-5 text-text-3">
-            Add a few small orders to this demo account: a fractional BTC-USD buy, a partial sell, a
-            resting limit buy below the market and a resting limit sell above your cost (and a stock
-            buy when the stock market is open). They are placed with your own session through the
-            normal order API, so they are real orders in this account with real timestamps.
+      </section>
+    );
+  return (
+    <section aria-label="Welcome" data-testid="sample-activity" className="pn">
+      <div
+        className="flex flex-wrap items-center gap-x-3 gap-y-1 border-l-2 border-l-accent px-3 py-1"
+        data-testid={welcome ? 'demo-welcome' : undefined}
+      >
+        {welcome ? (
+          <p className="mr-auto text-text-0">
+            Welcome to your demo account. It holds $10,000 of virtual money.
           </p>
-          <button
-            type="button"
-            data-testid="sample-activity-button"
-            disabled={busy}
-            aria-busy={busy}
-            onClick={() => void go()}
-            className="btn btn-ghost btn-sm"
+        ) : (
+          <span className="mr-auto" />
+        )}
+        {welcome ? (
+          <Link
+            href="/instruments/AAPL"
+            data-testid="demo-welcome-watchlist"
+            className="btn btn-primary btn-sm"
           >
-            {busy ? 'Adding sample activity…' : 'Add sample activity'}
-          </button>
-        </>
-      )}
+            Start trading
+          </Link>
+        ) : null}
+        {created ? (
+          <p data-testid="sample-label" className="pill pill-neutral">
+            Sample activity created by the demo button
+          </p>
+        ) : (
+          <>
+            <button
+              type="button"
+              data-testid="sample-activity-button"
+              disabled={busy || !ready}
+              aria-busy={busy}
+              aria-describedby="sample-about"
+              title={ABOUT_SAMPLE}
+              onClick={() => void go()}
+              className="btn btn-ghost btn-sm"
+            >
+              {busy ? 'Adding sample activity…' : 'Add sample activity'}
+            </button>
+            <span id="sample-about" className="sr-only">
+              {ABOUT_SAMPLE}
+            </span>
+          </>
+        )}
+        {welcome ? (
+          <Link href="/about" data-testid="demo-welcome-about" className="btn btn-ghost btn-sm">
+            How it works
+          </Link>
+        ) : null}
+      </div>
       {steps.length === 0 ? null : (
         <ol
           data-testid="sample-progress"
           aria-label="Sample activity progress"
-          className="mt-3 space-y-1 text-[13px]"
+          className="space-y-1 px-3 py-2 text-[13px]"
         >
           {steps.map((s) => (
             <li key={s.id} data-step={s.id} data-state={s.state} className="text-text-1">
@@ -113,7 +142,7 @@ export function SampleActivity({ accountId }: { accountId: string }) {
         </ol>
       )}
       {outcome === null ? null : (
-        <div className="mt-3" data-testid="sample-message">
+        <div className="px-3 pb-2" data-testid="sample-message">
           <Alert kind={outcome.kind === 'done' ? 'info' : 'error'}>{outcome.message}</Alert>
         </div>
       )}

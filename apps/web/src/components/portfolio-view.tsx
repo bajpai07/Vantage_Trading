@@ -11,14 +11,14 @@ import { useIsPhone } from '../lib/use-is-phone';
 import { describeFailure } from '../lib/errors';
 import type { FailureMessage } from '../lib/errors';
 import { formatUtc, formatUtcShort } from '../lib/format';
-import { DASH, formatPrice, formatQty, isZeroDecimal } from '../lib/money';
+import { DASH, formatMoney, formatPrice, formatQty, isZeroDecimal } from '../lib/money';
 import { AllocationPanel } from './allocation-panel';
 import { ContributionPanel } from './contribution-panel';
 import { EquityPanel } from './equity-panel';
 import { LotsPanel } from './lots-panel';
 import { PerformancePanel } from './performance-panel';
 import { PfPanel } from './pf-panel';
-import { AccountSummary } from './account-summary';
+import { AccountHero, StatsStrip } from './account-summary';
 import { MarketList } from './market-list';
 import { FreshnessBadge } from './freshness-badge';
 import { Money, PnlCell } from './money';
@@ -94,7 +94,7 @@ export function PortfolioView(props: {
       aria-labelledby="portfolio-title"
       data-testid="portfolio"
       data-generated-at={p.generatedAt}
-      className="flex flex-col gap-2"
+      className="pf-wide flex flex-col gap-2"
     >
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
@@ -147,12 +147,15 @@ export function PortfolioView(props: {
         </div>
       ) : null}
 
-      <AccountSummary p={p} />
+      <div className="pf-hero-row">
+        <AccountHero p={p} />
+        <EquityPanel p={p} history={props.history} />
+      </div>
+      <StatsStrip p={p} />
       {props.intro}
 
       <div className="pf-grid">
         <div className="pf-top">
-          <EquityPanel p={p} history={props.history} />
           <AllocationPanel p={p} />
           <PerformancePanel p={p} />
         </div>
@@ -226,6 +229,10 @@ export function PortfolioView(props: {
           </div>
         </div>
       </div>
+      <p className="text-[length:var(--fs-label)] text-text-2" data-testid="virtual-note">
+        Virtual money. Starting balance{' '}
+        <span className="num">${formatMoney(p.initialCapital)}</span>. Prices are simulated.
+      </p>
     </section>
   );
 }
@@ -341,11 +348,21 @@ function PositionsTable({ positions }: { positions: readonly PortfolioPosition[]
         <thead>
           <tr>
             <th scope="col">Asset</th>
-            <th scope="col">Qty</th>
-            <th scope="col">Avg cost</th>
-            <th scope="col">Mark</th>
-            <th scope="col">Market value</th>
-            <th scope="col">Unrealised P&amp;L</th>
+            <th scope="col" className="r">
+              Qty
+            </th>
+            <th scope="col" className="r">
+              Avg cost
+            </th>
+            <th scope="col" className="r">
+              Mark
+            </th>
+            <th scope="col" className="r">
+              Market value
+            </th>
+            <th scope="col" className="r">
+              Unrealised P&amp;L
+            </th>
             <th scope="col" className="!text-left">
               Price status
             </th>
@@ -372,20 +389,20 @@ function PositionsTable({ positions }: { positions: readonly PortfolioPosition[]
                     </div>
                   ) : null}
                 </th>
-                <td className="num">
+                <td className="r num">
                   {formatQty(pos.qty)}
                   {isZeroDecimal(pos.qtyReserved) ? null : (
-                    <div className="text-[11px] text-text-2" data-testid="qty-reserved">
+                    <span className="ml-1 text-[11px] text-text-2" data-testid="qty-reserved">
                       {formatQty(pos.qtyReserved)} reserved
-                    </div>
+                    </span>
                   )}
                 </td>
-                <td className="num">
+                <td className="r num">
                   <span title={`Cost basis ${pos.exact.costBasis}`}>
                     {formatPrice(pos.avgCost)}
                   </span>
                 </td>
-                <td className="num whitespace-nowrap" data-testid="mark">
+                <td className="r num whitespace-nowrap" data-testid="mark">
                   {pos.mark === null ? (
                     <>
                       {DASH}
@@ -400,15 +417,14 @@ function PositionsTable({ positions }: { positions: readonly PortfolioPosition[]
                     </>
                   )}
                 </td>
-                <td data-testid="market-value">
+                <td className="r" data-testid="market-value">
                   <Money value={pos.marketValue} exact={pos.exact.marketValue} />
                 </td>
-                <td className="whitespace-nowrap">
+                <td className="r whitespace-nowrap">
                   <PnlCell
                     value={pos.unrealisedPnl}
                     exact={pos.exact.unrealisedPnl}
                     testId="unrealised"
-                    pill
                   />
                 </td>
                 <td className="al whitespace-nowrap">
@@ -417,9 +433,9 @@ function PositionsTable({ positions }: { positions: readonly PortfolioPosition[]
                     source={pos.quote.source}
                     asOf={pos.quote.asOf}
                   />
-                  <div className="num mt-0.5 text-[11px] text-text-2" data-testid="as-of">
+                  <span className="num ml-2 text-[11px] text-text-2" data-testid="as-of">
                     {pos.quote.asOf === null ? 'No quote' : formatUtcShort(pos.quote.asOf)}
-                  </div>
+                  </span>
                 </td>
               </tr>
             );

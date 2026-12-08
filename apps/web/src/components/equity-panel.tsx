@@ -1,14 +1,17 @@
 'use client';
 
-// Panel 1 of the portfolio: equity now, total P&L and the stored daily snapshots as amber columns.
+// Panel 1 of the portfolio, beside the hero: the stored daily snapshots as a curve. With fewer than two there is no curve:
+// the chart area keeps its size with a dashed line at the starting balance.
+import dynamic from 'next/dynamic';
 import { useState } from 'react';
 import type { EquitySnapshot, PortfolioResponse } from '@vantage/contracts';
-import { formatMoney, formatSigned } from '../lib/money';
+import { formatMoney } from '../lib/money';
 import { EQUITY_RANGES, snapshotsIn } from '../lib/portfolio-view-data';
 import type { EquityRange } from '../lib/portfolio-view-data';
-import { EquityLine } from './equity-line';
-import { PnlCell } from './money';
+import { EquityDetails, equitySummary } from './equity-details';
 import { PfPanel } from './pf-panel';
+
+const EquityChart = dynamic(() => import('./equity-chart'), { ssr: false });
 
 export function EquityPanel({
   p,
@@ -19,90 +22,63 @@ export function EquityPanel({
 }) {
   const [range, setRange] = useState<EquityRange>('3M');
   const first = history?.[0];
-  // under two snapshots there is no chart to draw: a low panel with the two figures and why
-  if (history === null || history.length < 2)
-    return (
-      <PfPanel
-        n={1}
-        id="equity"
-        title="Equity curve"
-        meta="USD · SIM · daily"
-        testId="equity-panel"
-        className="pf-compact"
-      >
-        <div className="px-3 py-1">
-          <p className="num text-text-0" data-testid="equity-start-now">
-            Start {formatMoney(p.initialCapital)}
-            {/* at 1100 px and below the equity figure is already in the strip above */}
-            <span className="max-[1100px]:hidden"> · Now {formatMoney(p.equity)}</span>
-          </p>
-          {history === null ? (
-            <p className="text-text-2" data-testid="history-error">
-              The equity history is not available right now.
-            </p>
-          ) : (
-            <p className="text-text-2" data-testid="equity-curve-empty">
-              The equity curve appears once there are two daily snapshots (one is saved after each
-              market close).
-            </p>
-          )}
-        </div>
-      </PfPanel>
-    );
+  const shown = history === null ? [] : snapshotsIn(history, range);
+  const drawable = history !== null && history.length >= 2;
   return (
     <PfPanel
       n={1}
       id="equity"
       title="Equity curve"
-      meta={`USD · SIM · daily${first === undefined ? '' : ` · since ${first.date}`}`}
+      meta={`USD · SIM · daily${first === undefined || !drawable ? '' : ` · since ${first.date}`}`}
       testId="equity-panel"
     >
-      <div className="term-toolbar">
-        <div role="group" aria-label="Equity range" className="flex">
-          {EQUITY_RANGES.map((r) => (
-            <button
-              key={r.key}
-              type="button"
-              className="term-tool"
-              aria-pressed={range === r.key}
-              onClick={() => setRange(r.key)}
-              data-testid={`equity-range-${r.key}`}
-            >
-              {r.key}
-            </button>
-          ))}
-        </div>
-        <span className="num ml-auto text-[length:var(--fs-label)] text-text-2">
-          START {formatMoney(p.initialCapital)}
-          <span className="max-[1100px]:hidden"> · NOW {formatMoney(p.equity)}</span>
-        </span>
-      </div>
-      {/* hidden at 1100 px and below: the strip above shows the same two figures */}
-      <div
-        className="flex flex-wrap items-end gap-x-7 gap-y-1 px-3 pt-2 max-[1100px]:hidden"
-        data-testid="equity-figures"
-      >
-        <div>
-          <div className="text-[length:var(--fs-label)] tracking-[0.08em] text-text-2">EQUITY</div>
-          <div className="num text-[30px] font-semibold leading-8 text-text-0">
-            {formatMoney(p.equity)}
+      {drawable ? (
+        <div className="term-toolbar">
+          <div role="group" aria-label="Equity range" className="flex">
+            {EQUITY_RANGES.map((r) => (
+              <button
+                key={r.key}
+                type="button"
+                className="term-tool"
+                aria-pressed={range === r.key}
+                onClick={() => setRange(r.key)}
+                data-testid={`equity-range-${r.key}`}
+              >
+                {r.key}
+              </button>
+            ))}
           </div>
         </div>
-        <div>
-          <div className="text-[length:var(--fs-label)] tracking-[0.08em] text-text-2">
-            TOTAL P&amp;L
+      ) : null}
+      {drawable && shown.length >= 2 ? (
+        <>
+          <div className="pf-chart" data-testid="equity-curve">
+            <EquityChart snapshots={shown} start={p.initialCapital} label={equitySummary(shown)} />
           </div>
-          <div className="text-[18px] font-semibold leading-6">
-            <PnlCell value={p.totalReturn} />
-            {p.totalReturnPct === null || p.totalReturnPct === undefined ? null : (
-              <span className="num ml-3 text-text-1">{formatSigned(p.totalReturnPct)}%</span>
-            )}
-          </div>
+          <EquityDetails snapshots={shown} />
+        </>
+      ) : (
+        <div className="pf-chart relative" data-testid="equity-baseline">
+          <div
+            aria-hidden="true"
+            className="absolute inset-x-2 top-1/2 border-t border-dashed border-text-3"
+          />
+          <p
+            className="num absolute left-2 top-1/2 -translate-y-full pb-1 text-text-2"
+            data-testid="equity-start"
+          >
+            Start {formatMoney(p.initialCapital)}
+          </p>
+          <p
+            className="absolute inset-x-2 top-1/2 pt-2 text-center text-[length:var(--fs-label)] uppercase tracking-[0.08em] text-text-2"
+            data-testid={history === null ? 'history-error' : 'equity-curve-empty'}
+          >
+            {history === null
+              ? 'The equity history is not available right now.'
+              : 'Awaiting first daily snapshot'}
+          </p>
         </div>
-      </div>
-      <div className="px-3 py-2">
-        <EquityLine snapshots={snapshotsIn(history, range)} />
-      </div>
+      )}
     </PfPanel>
   );
 }

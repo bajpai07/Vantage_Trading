@@ -1,4 +1,4 @@
-// M13 S3 end to end: the portfolio panels against the real API and database: equity columns, allocation, performance,
+// M13 S3 end to end: the portfolio panels against the real API and database: equity curve, allocation, performance,
 // open lots (FIFO), P&L contribution; no overflow at three widths; no accessibility violations.
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
@@ -69,15 +69,13 @@ test('the panels show the server figures; a sale consumes the oldest lot', async
   await expect(page.getByTestId('contribution-row')).toHaveCount(4); // two positions, realised, fees
   await expect(page.getByTestId('contribution-net')).toContainText('NET');
 
-  const columns = page.getByTestId('equity-curve').locator('g[data-complete]');
-  await expect(columns).toHaveCount(8);
+  const chart = page.getByTestId('equity-chart');
+  await expect(chart).toHaveAttribute('data-points', '8');
+  await expect(chart.locator('canvas').first()).toBeVisible();
   await page.getByTestId('equity-range-1W').click();
-  await expect(columns).toHaveCount(4); // 11-03, 11-04, 11-05, 11-09
+  await expect(chart).toHaveAttribute('data-points', '4'); // 11-03, 11-04, 11-05, 11-09
   await page.getByTestId('equity-range-3M').click();
-  await page.setViewportSize({ width: 1024, height: 768 });
-  await expect(page.getByTestId('equity-figures')).toBeHidden();
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await expect(page.getByTestId('equity-figures')).toBeVisible();
+  await expect(chart).toHaveAttribute('data-points', '8');
   await page.mouse.move(0, 0);
   await page.screenshot({ path: shotPath(`${SHOTS}/s3-portfolio-1440x900.png`) });
   await page.screenshot({
@@ -123,7 +121,7 @@ test('allocation: cash is neutral, five positions have their own colour, the res
     return {
       bar: [...root.querySelectorAll('[data-segment]')].map((e) => [
         e.getAttribute('data-segment'),
-        fill(e),
+        getComputedStyle(e).stroke,
       ]),
       legend: [...root.querySelectorAll('[data-asset]')].map((e) => [
         e.getAttribute('data-asset'),
@@ -144,27 +142,21 @@ test('allocation: cash is neutral, five positions have their own colour, the res
   expect(await violations(page)).toEqual([]);
 });
 
-test('with no history the equity panel is low; the header gives both times; one equity figure when narrow', async ({
+test('with no history the chart area keeps its size, with the starting balance as a baseline', async ({
   page,
   context,
 }) => {
   await register(page);
   await placeOrder(context, BUY_AAPL_10);
   await page.reload();
-  const panel = page.getByTestId('equity-panel');
-  await expect(panel.getByTestId('equity-start-now')).toHaveText(
-    /^Start 10,000\.00 · Now [\d,]+\.\d{2}$/,
-  );
-  await expect(page.getByTestId('equity-curve-empty')).toBeVisible();
-  expect((await panel.boundingBox())?.height).toBeLessThanOrEqual(90);
+  const area = page.getByTestId('equity-baseline');
+  await expect(area.getByTestId('equity-start')).toHaveText('Start 10,000.00');
+  await expect(page.getByTestId('equity-curve-empty')).toHaveText('Awaiting first daily snapshot');
+  expect((await area.boundingBox())?.height).toBe(176);
   await expect(page.getByTestId('updated-at')).toHaveText(
     /^Updated 2026-11-10 15:00:00 UTC · oldest price 2026-11-10 \d\d:\d\d:\d\d UTC$/,
   );
-  await page.screenshot({ path: shotPath(`${SHOTS}/s3-equity-empty-1440x900.png`) });
-
-  // narrow, with history: the strip keeps the figure, panel 1 does not repeat it
   await page.setViewportSize({ width: 1024, height: 768 });
-  await expect(panel.getByTestId('equity-start-now').locator('span')).toBeHidden();
   await expect(page.getByTestId('metric-equity')).toBeVisible();
   expect(await violations(page)).toEqual([]);
 });

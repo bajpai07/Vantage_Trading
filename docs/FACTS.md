@@ -252,6 +252,7 @@ Every decision in [specs/DECISIONS.md](specs/DECISIONS.md), one line each. Gener
 | D-132       | Read-only open lots for the portfolio screen                                                                   | APPROVED by founder (M13 S3 scope)                                                    |
 | D-133       | Command line and keyboard (amends D-106 and D-127)                                                             | APPROVED by founder (M13 S4 review). The first F3, F5 or Ctrl+K shows a one-time hint |
 | D-134       | Automatic density, remembered in a cookie                                                                      | APPROVED by founder (M13)                                                             |
+| D-135       | Portfolio hero and equity curve (amends D-103 and D-132)                                                       | PROPOSED (M13 S3b review); the founder chose total return over day P&L                |
 
 <!-- decisions:end -->
 

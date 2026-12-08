@@ -9,7 +9,7 @@
 //      chart components), and they are never shown as text except as the rounded tick labels of the price axis;
 //   3. everything displayed as text (legend, last price, header) is the exact server string, found again by candle time.
 // The axis note on the chart says: "axis labels are rounded; exact prices in the legend".
-import type { CandleItem } from '@vantage/contracts';
+import type { CandleItem, EquitySnapshot } from '@vantage/contracts';
 
 /** A candle for the chart: time in whole seconds (UTC) and plotted numbers. */
 export interface PlotCandle {
@@ -133,6 +133,17 @@ export function candleTimeFor(
     return i < times.length - 1 || at < open + intervalSeconds ? open : null;
   }
   return null;
+}
+
+/** The daily snapshots as plot points (S3b), pixels only. `time` is the trading day as the server sent it. */
+export function toEquityPoints(
+  snapshots: readonly EquitySnapshot[],
+): Array<{ time: string; value: number; complete: boolean }> {
+  return snapshots.map((s) => ({
+    time: s.date,
+    value: plotNumber(s.equity),
+    complete: s.valuedComplete,
+  }));
 }
 
 export const INTERVAL_SECONDS = {

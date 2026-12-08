@@ -225,7 +225,6 @@ export default tseslint.config(
     ignores: [
       '**/*.test.{ts,tsx}',
       'apps/web/src/lib/chart-data.ts',
-      'apps/web/src/components/equity-line.tsx', // SVG geometry of the equity line (M6a)
       'apps/web/src/lib/chart.ts', // equity line scaling (M6a)
       'apps/web/src/components/feed-banner.tsx', // minutes of a feed delay (a duration)
       'apps/web/src/components/quote-panel.tsx', // seconds of a quote age (a duration)
@@ -280,6 +279,7 @@ export default tseslint.config(
       'apps/web/src/lib/chart-data.ts',
       'apps/web/src/components/price-chart.tsx',
       'apps/web/src/components/chart-panel.tsx',
+      'apps/web/src/components/equity-chart.tsx',
     ],
     rules: {
       'no-restricted-imports': [

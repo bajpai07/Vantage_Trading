@@ -862,7 +862,7 @@
   }
   @media (min-width: 1101px) {
     .pf-top {
-      grid-template-columns: minmax(0, 1fr) 300px 260px;
+      grid-template-columns: minmax(0, 1fr) 360px;
     }
     .pf-mid {
       grid-template-columns: minmax(0, 1fr) 360px;
@@ -870,21 +870,65 @@
     }
   }
   @media (min-width: 1360px) {
-    .pf-top {
-      grid-template-columns: minmax(0, 1fr) 340px 300px;
-    }
     .pf-mid {
       grid-template-columns: minmax(0, 1fr) 420px;
     }
+    .pf-top {
+      grid-template-columns: minmax(0, 1fr) 420px;
+    }
   }
-  /* no equity history yet: the low panel takes its own row, allocation and performance share the next */
-  @media (min-width: 1101px) {
-    .pf-top:has(> .pf-compact) {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* S3b: total equity beside the curve, then the thin strip */
+  .pf-hero-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+    background: var(--gap);
+  }
+  @media (min-width: 900px) {
+    .pf-hero-row {
+      grid-template-columns: 380px minmax(0, 1fr);
     }
-    .pf-top > .pf-compact {
-      grid-column: 1 / -1;
+  }
+  .pf-hero {
+    color: var(--text-0);
+    font-size: 36px;
+    font-weight: 600;
+    line-height: 44px;
+    white-space: nowrap;
+  }
+  @media (min-width: 900px) {
+    .pf-hero {
+      font-size: 48px;
+      line-height: 56px;
     }
+  }
+  .pf-label {
+    color: var(--text-label);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .pf-strip {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 24px;
+    padding: 2px 12px;
+    border-block: 1px solid var(--line);
+    background: var(--bg-1);
+  }
+  /* the chart area keeps one height, with or without a curve, so nothing moves when it loads */
+  .pf-chart {
+    height: 176px;
+    flex: none;
+  }
+  .pf-dim > dt,
+  .pf-dim > dd,
+  .pf-dim > dd * {
+    color: var(--text-3);
+  }
+  .pf-grid .grid-table td,
+  .pf-grid .grid-table tbody th {
+    height: 24px;
   }
   /* the ledger screen (M13 S5): journal beside reconciliation and balances; stacked below 1101 px */
   .lg-grid {

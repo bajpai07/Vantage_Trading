@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { FreshnessState } from '@vantage/contracts';
 import type { EquitySnapshot } from '@vantage/contracts';
-import { EquityLine } from './equity-line';
+import { EquityDetails, equitySummary } from './equity-details';
 import { FreshnessBadge } from './freshness-badge';
 import { Money, PnlCell } from './money';
 
@@ -85,45 +85,26 @@ const snap = (date: string, equity: string, valuedComplete = true): EquitySnapsh
   exact: { cash: equity, positionsValue: '0.00', equity },
 });
 
-describe('EquityLine', () => {
-  it('hides the chart below two points and says why (control: two points draw it)', () => {
-    expect(html(<EquityLine snapshots={[]} />)).toContain('equity-curve-empty');
-    expect(html(<EquityLine snapshots={[snap('2026-11-09', '10000.00')]} />)).toContain(
-      'equity-curve-empty',
-    );
-    const two = html(
-      <EquityLine snapshots={[snap('2026-11-09', '10000.00'), snap('2026-11-10', '10049.60')]} />,
-    );
-    expect(two).toContain('data-testid="equity-curve"');
-    expect(two).not.toContain('equity-curve-empty');
-    expect(two).toContain('<rect');
-  });
+describe('EquityDetails', () => {
+  const two = [snap('2026-11-09', '10000.00'), snap('2026-11-10', '10049.60')];
 
-  it('is accessible: an image role with a text summary, labels as received, and a data table alternative', () => {
-    const out = html(
-      <EquityLine snapshots={[snap('2026-11-09', '10000.00'), snap('2026-11-10', '10049.60')]} />,
-    );
-    expect(out).toContain('role="img"');
-    expect(out).toContain(
-      'aria-label="Equity from 2026-11-09: 10,000.00 to 2026-11-10: 10,049.60"',
-    );
+  it('gives the chart a text summary and a data table with the figures as received', () => {
+    expect(equitySummary(two)).toBe('Equity from 2026-11-09: 10,000.00 to 2026-11-10: 10,049.60');
+    const out = html(<EquityDetails snapshots={two} />);
     expect(out).toContain('Open data table');
-    expect(out).toContain('<table');
+    expect(out).toContain('10,049.60');
+    expect(out).toContain('Charts by TradingView');
   });
 
-  it('marks an incomplete day with a hollow point and says what it means (not colour alone)', () => {
+  it('says what a marked day means, in words (control: a complete series has no note)', () => {
     const out = html(
-      <EquityLine
+      <EquityDetails
         snapshots={[snap('2026-11-09', '10000.00'), snap('2026-11-10', '8099.60', false)]}
       />,
     );
     expect(out).toContain('data-complete="false"');
-    expect(out).toContain('Hollow columns');
+    expect(out).toContain('Marked days');
     expect(out).toContain('No: a position had no price');
-    // control: a complete series has no such note
-    const clean = html(
-      <EquityLine snapshots={[snap('2026-11-09', '10000.00'), snap('2026-11-10', '10049.60')]} />,
-    );
-    expect(clean).not.toContain('Hollow points');
+    expect(html(<EquityDetails snapshots={two} />)).not.toContain('Marked days');
   });
 });

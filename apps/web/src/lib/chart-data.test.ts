@@ -122,13 +122,14 @@ describe('lint: the number module is importable by the chart components only (ES
     expect((await lint(IMPORT, file)).length).toBeGreaterThan(0);
   });
 
-  it.each(['apps/web/src/components/price-chart.tsx', 'apps/web/src/components/chart-panel.tsx'])(
-    'allows the import in %s (control)',
-    async (file) => {
-      const found = await lint(IMPORT, file);
-      expect(found.filter((m) => m.ruleId === 'no-restricted-imports')).toEqual([]);
-    },
-  );
+  it.each([
+    'apps/web/src/components/price-chart.tsx',
+    'apps/web/src/components/chart-panel.tsx',
+    'apps/web/src/components/equity-chart.tsx',
+  ])('allows the import in %s (control)', async (file) => {
+    const found = await lint(IMPORT, file);
+    expect(found.filter((m) => m.ruleId === 'no-restricted-imports')).toEqual([]);
+  });
 });
 
 describe('toEma', () => {

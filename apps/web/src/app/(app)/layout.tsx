@@ -17,7 +17,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         feed={await getFeedInfo()}
         demoAccount={me.email.endsWith('@demo.invalid')}
       >
-        <div className="mx-auto w-full max-w-[1440px] px-2 pt-2 md:pb-2">{children}</div>
+        <div className="mx-auto w-full max-w-[1440px] px-2 pt-2 md:pb-2 has-[.pf-wide]:max-w-[2200px]">
+          {children}
+        </div>
       </Shell>
     </>
   );

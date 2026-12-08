@@ -13,7 +13,6 @@ const src = join(repoRoot, 'apps', 'web', 'src');
 
 /** The pinned allow-list: files that use the banned number syntax for time, geometry or configuration only. */
 export const NUMBER_ALLOW_LIST = [
-  'apps/web/src/components/equity-line.tsx', // SVG geometry of the equity line (M6a)
   'apps/web/src/components/feed-banner.tsx', // minutes of a feed delay
   'apps/web/src/components/quote-panel.tsx', // minutes of a delay and ages
   'apps/web/src/lib/api-core.ts', // Retry-After seconds

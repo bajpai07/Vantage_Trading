@@ -1,32 +1,30 @@
-// The account strip at the top of the portfolio: the headline figures on one dense line. Every figure is a string the API
-// sent.
+// The money at the top of the portfolio (S3b): total equity as the hero, then a thin strip of lifetime figures. Every figure
+// is a string the API sent.
 import type { ReactNode } from 'react';
 import type { PortfolioResponse } from '@vantage/contracts';
-import { DASH, formatMoney } from '../lib/money';
+import { DASH, formatSigned } from '../lib/money';
 import { Money, PnlCell } from './money';
 
 function Item({ label, testId, children }: { label: string; testId: string; children: ReactNode }) {
   return (
-    <div data-testid={testId} className="flex flex-wrap items-baseline gap-x-2">
-      <span className="cond uppercase tracking-[0.08em] text-accent">{label}</span>
-      <span className="text-text-0">{children}</span>
+    <div data-testid={testId} className="flex items-baseline justify-between gap-3">
+      <dt className="text-text-2">{label}</dt>
+      <dd className="text-right text-text-0">{children}</dd>
     </div>
   );
 }
 
-export function AccountSummary({ p }: { p: PortfolioResponse }) {
-  const open = p.positions.length;
+export function AccountHero({ p }: { p: PortfolioResponse }) {
   return (
-    <div className="border-y border-line bg-bg-1 px-2 py-1">
-      <div className="flex flex-wrap gap-x-6 gap-y-1">
-        <Item label="Total equity" testId="metric-equity">
-          <span className="num font-semibold" title={`Exact: ${p.exact.equity}`}>
-            $<Money value={p.equity} />
-          </span>
-          {p.incomplete ? (
-            <span className="ml-2 text-stale">Excludes positions without a price</span>
-          ) : null}
-        </Item>
+    <section aria-label="Account" className="pn px-3 py-2">
+      <div data-testid="metric-equity">
+        <h2 className="pf-label">Total equity</h2>
+        <p className="pf-hero num" title={`Exact: ${p.exact.equity}`}>
+          $<Money value={p.equity} />
+        </p>
+        {p.incomplete ? <p className="text-stale">Excludes positions without a price</p> : null}
+      </div>
+      <dl className="mt-2">
         <Item label="Total return" testId="metric-total-return">
           {p.totalReturn === null ? (
             <span data-testid="total-return-unavailable" className="num">
@@ -34,7 +32,12 @@ export function AccountSummary({ p }: { p: PortfolioResponse }) {
               <span className="sr-only">not available</span>
             </span>
           ) : (
-            <PnlCell value={p.totalReturn} exact={p.exact.totalReturn} />
+            <>
+              <PnlCell value={p.totalReturn} exact={p.exact.totalReturn} />
+              {p.totalReturnPct === null || p.totalReturnPct === undefined ? null : (
+                <span className="num ml-2 text-text-1">{formatSigned(p.totalReturnPct)}%</span>
+              )}
+            </>
           )}
         </Item>
         <Item label="Available cash" testId="metric-cash">
@@ -45,29 +48,38 @@ export function AccountSummary({ p }: { p: PortfolioResponse }) {
         </Item>
         <Item label="Invested at cost" testId="metric-invested">
           $<Money value={p.costBasis} exact={p.exact.costBasis} />
-          <span className="ml-2 text-text-2">
-            {String(open)} open position{open === 1 ? '' : 's'}
-          </span>
         </Item>
-        <Item label="Unrealised P&L" testId="metric-unrealised">
-          <PnlCell value={p.unrealisedPnl} exact={p.exact.unrealisedPnl} />
-        </Item>
-        <Item label="Realised P&L" testId="metric-realised">
-          <PnlCell value={p.realisedPnl} exact={p.exact.realisedPnl} />
-        </Item>
-        <Item label="Fees paid" testId="metric-fees">
-          <Money value={p.fees} exact={p.exact.fees} />
-        </Item>
-      </div>
+      </dl>
       {p.totalReturn === null ? (
         <p className="text-text-2">
           Total return is not available while some positions have no price.
         </p>
       ) : null}
-      <p className="text-text-2">
-        Virtual money. Starting balance{' '}
-        <span className="num">${formatMoney(p.initialCapital)}</span>. Prices are simulated.
-      </p>
+    </section>
+  );
+}
+
+function Stat({ label, testId, children }: { label: string; testId: string; children: ReactNode }) {
+  return (
+    <div data-testid={testId} className="flex items-baseline gap-2">
+      <dt className="pf-label">{label}</dt>
+      <dd className="num text-text-0">{children}</dd>
     </div>
+  );
+}
+
+export function StatsStrip({ p }: { p: PortfolioResponse }) {
+  return (
+    <dl className="pf-strip" data-testid="stats-strip">
+      <Stat label="Realised P&L" testId="metric-realised">
+        <PnlCell value={p.realisedPnl} exact={p.exact.realisedPnl} />
+      </Stat>
+      <Stat label="Unrealised P&L" testId="metric-unrealised">
+        <PnlCell value={p.unrealisedPnl} exact={p.exact.unrealisedPnl} />
+      </Stat>
+      <Stat label="Fees paid" testId="metric-fees">
+        <Money value={p.fees} exact={p.exact.fees} />
+      </Stat>
+    </dl>
   );
 }

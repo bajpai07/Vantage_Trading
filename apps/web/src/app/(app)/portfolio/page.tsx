@@ -47,40 +47,7 @@ export default async function PortfolioPage() {
         }
         intro={
           demo ? (
-            // the two first-run cards sit side by side, under the money
-            <div className="flex flex-col gap-3 empty:hidden [&>section]:!mb-0">
-              {portfolio.data.positions.length === 0 ? (
-                <section
-                  aria-label="Welcome"
-                  data-testid="demo-welcome"
-                  className="card border-l-2 !border-l-accent p-4 text-[13px] text-text-2"
-                >
-                  <p className="text-[14px] font-semibold text-text-0">
-                    Welcome to your demo account
-                  </p>
-                  <p className="mt-1 leading-5">
-                    It holds $10,000 of virtual money. Pick a symbol and place your first trade.
-                  </p>
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    <Link
-                      href="/instruments/AAPL"
-                      data-testid="demo-welcome-watchlist"
-                      className="btn btn-primary btn-sm"
-                    >
-                      Start trading
-                    </Link>
-                    <Link
-                      href="/about"
-                      data-testid="demo-welcome-about"
-                      className="btn btn-ghost btn-sm"
-                    >
-                      How it works
-                    </Link>
-                  </div>
-                </section>
-              ) : null}
-              <SampleActivity accountId={me.id} />
-            </div>
+            <SampleActivity accountId={me.id} welcome={portfolio.data.positions.length === 0} />
           ) : null
         }
         openOrders={

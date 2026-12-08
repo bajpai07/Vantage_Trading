@@ -1,6 +1,6 @@
-# M13 Terminal Pro: report (in progress, waiting for the S5 review)
+# M13 Terminal Pro: report (in progress, waiting for the S3b and S5 reviews)
 
-Stages S1 to S5 are built. S6 and S7 have not been started. Branch `phase/m13-terminal`, not pushed.
+Stages S1 to S5 and S3b are built. S6 and S7 have not been started. Branch `phase/m13-terminal`, not pushed.
 
 ## S2 review fixes
 
@@ -110,6 +110,42 @@ Differences from the mock:
 - The page refreshes on its interval, not the instant a fill happens elsewhere.
 
 Checks: `e2e/portfolio-terminal.spec.ts` covers the panel figures, a round lot cost, the ranges, FIFO after a sale, no sideways overflow at 1280, 1024 and 390, and axe with 0 violations at all four sizes.
+
+## S3b: Portfolio, elite pass
+
+| State           | Before                                    | After                                   |
+| --------------- | ----------------------------------------- | --------------------------------------- |
+| Empty account   | ![before](s3b-empty-1440x900-before.png)  | ![after](s3b-empty-1440x900-after.png)  |
+| Sample activity | ![before](s3b-sample-1440x900-before.png) | ![after](s3b-sample-1440x900-after.png) |
+
+Frontend only (D-135, **proposed**). Total equity is the hero beside the equity curve; realised, unrealised and fees are a thin strip; the demo's two cards are one bar; allocation is a ring with its table; position rows are 24 px; the screen is no longer capped at 1440 px (cap 2200).
+
+**Removed or moved, as agreed before the work:** Performance's Start balance, Held for orders and Cash weight; the equity panel's large Equity figure and Start/Now text; the "N open positions" note. Allocation keeps its Value column and Total row.
+
+To check:
+
+- **No day P&L:** the server sends none. The hero shows total return (founder's choice), so total return is not repeated in the strip.
+- The small bar inside each allocation row went; the ring replaces it.
+- The long sample-activity paragraph is now the button's tooltip and screen-reader description. A phone has no tooltip.
+- With exactly one snapshot the label still reads "Awaiting first daily snapshot", as specified.
+- Incomplete days are marked on the curve and named in words and in the data table ("Marked days", was "Hollow columns").
+- #6f7782 labels pass contrast only on the two darkest surfaces, so they are used only there.
+- The request cites D-129 for "no money arithmetic in the browser"; that rule is D-103.
+
+Assertions changed: the equity curve is a canvas chart, so column counts became the chart's point count; the SVG equity-line tests became tests of the summary and data table; the "low empty panel" and "one equity figure when narrow" test now checks the dashed baseline and its fixed height; allocation colours are read from ring strokes.
+
+Lighthouse 13.6.0 on `/portfolio`, signed in to a demo account in the local compose stack, one run each:
+
+| Account         | Preset  | Performance | Accessibility | Best practices | CLS   |
+| --------------- | ------- | ----------- | ------------- | -------------- | ----- |
+| Empty           | desktop | 100         | 100           | 100            | 0.009 |
+| Empty           | mobile  | 100         | 100           | 100            | 0.000 |
+| Sample activity | desktop | 100         | 100           | 100            | 0.023 |
+| Sample activity | mobile  | 99          | 100           | 100            | 0.007 |
+
+These demo accounts have no daily snapshots, so the runs do not include the loaded equity chart. `e2e/portfolio-elite.spec.ts` checks axe, layout shift, overflow and the Alt panel keys at 1440x900, 1280x800 and 1024x768.
+
+**Full suite:** one uninterrupted run from a clean build on 2026-12-08 (22:59 to 23:31, no sleep or clock events): format, lint, typecheck and build pass; unit 1,521 passed (70 files); integration 573 passed, 5 skipped (46 files passed, 4 skipped); end to end 225 of 225, plus 3 of 3 in the always-open configuration.
 
 ## S4: command line and keyboard
 
