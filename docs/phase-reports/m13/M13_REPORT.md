@@ -474,3 +474,39 @@ One uninterrupted run from a clean build on 2026-12-10 (02:03 to 02:34, no sleep
 Runs that are not counted: a first run (format check failed on `polish.spec.ts`; the unit count was 1,524, not the 1,523 first written on the page) and two runs with the one watchlist-star failure described above. The five repeat runs (all green) were made on the code before the changes that followed them: the one test line, the formatting of `polish.spec.ts` and the unit count on the landing page and in FACTS. The final run above covers all of them.
 
 The keep-awake processes were stopped after the final run; a process listing showed none left.
+
+## Close-out
+
+D-135, D-136 and D-137 are approved (statuses and the decision index updated).
+
+### 1. Tabbed blotter up to 959 px high (D-137, amended)
+
+The tabs now apply from 1101 px wide and below 960 px high (was 900), so the Orders panel is no longer cut off at exactly 900 px. Checked by end-to-end tests at 1440x900, 1366x768, 1280x800 and 1280x720: all four tabs, the ticket, BUY and the book are on the first screen, one blotter panel at a time. A 960 px high window keeps the four panels side by side (control test at 1440x960). **Changed assertions:** the control test moved from 1440x900 to 1440x960; `chart-trades.spec.ts` and `terminal.spec.ts` (bottom panel) open the Open orders or Positions tab first, because 1440x900 now has the tabbed blotter.
+
+### 2. Mobile performance
+
+**What I found.** `instrumentation-client.ts` imported zod only to call `z.config({ jitless: true })` (the CSP has no `eval`). That import runs on every page, so the whole library (a 105 KB script, 30 KB gzip) was in the first-load script of every route, the signed-out home page included. Two more imports (the error schema in `api-core`, the sign-up answer schema in the demo button) kept it there. The first guess in the S7 section (zod and the contracts cost most of the blocking time) was only partly right: in the Lighthouse trace the library cost about 80 ms of the terminal's blocking time; most of the rest is React rendering.
+
+**What I changed (D-138, PROPOSED).** The flag is set on `globalThis.__zod_globalConfig` (the object zod reads, and creates only when it is missing), so zod is no longer imported at start-up; a unit test checks that this version of zod reads it and that the file does not import zod. `api-core` loads the error schema when a request fails; the demo button loads its answer schema when clicked. Every response is still validated against the contracts; nothing in the contracts or the API changed.
+
+**JavaScript sent to the browser (production build in Docker, decoded / gzip):**
+
+| Route             | Before          | After               |
+| ----------------- | --------------- | ------------------- |
+| Home (signed out) | 584 KB / 174 KB | **463 KB / 139 KB** |
+| Portfolio         | 686 KB / 206 KB | 687 KB / 206 KB     |
+| Terminal          | 958 KB / 288 KB | 960 KB / 288 KB     |
+| Ledger            | 627 KB / 189 KB | 628 KB / 189 KB     |
+
+The signed-in screens still use the schemas to check every answer, so their size is unchanged (the zod script moved from the start-up bundle into the route's own chunk, 122 KB).
+
+**Lighthouse, mobile (4x CPU slowdown), three runs each, same demo build, before and after:**
+
+| Page              | Before        | After                                                                      | Accessibility, best practices, CLS after |
+| ----------------- | ------------- | -------------------------------------------------------------------------- | ---------------------------------------- |
+| Terminal          | 82, 83, 83    | **90, 99, 97**                                                             | 100, 100, 0 to 0.005                     |
+| Portfolio         | 82, 81, 95    | **100, 100, 98**                                                           | 100, 100, 0.007                          |
+| Landing           | 96, 86, 95    | **89, 94, 100** (nine runs in all: 89, 94, 100, 92, 99, 100, 100, 99, 100) | 100, 100, 0                              |
+| Sign-in (desktop) | 100, 100, 100 | 92, 100, 100                                                               | 100, 100, 0                              |
+
+Total blocking time on the terminal fell from about 700 ms to 110 to 400 ms. **One run is under 90:** the first landing run (89), the first run after the rebuild with a cold server; the other eight landing runs were 92 or higher. (The first sign-in run, 92, is above the target.) I did not tune anything further and did not use any trick to reach the numbers. The cause of why a bundle that size was so slow on the terminal before is not proved: it moved with the removal of the early zod import, but I measured the effect, not the mechanism.

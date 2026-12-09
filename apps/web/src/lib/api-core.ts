@@ -2,7 +2,6 @@
 // against the @vantage/contracts Zod schema before anything can render it; a body that does not match becomes
 // `invalid_response` (a safe error), never unvalidated data. Error bodies are reduced to a kind, a code and a
 // support code (the request id): raw JSON, messages from the API and stack traces never reach the screen.
-import { ErrorEnvelope } from '@vantage/contracts';
 import type { ZodType } from 'zod';
 
 export type ApiFailureKind =
@@ -103,6 +102,8 @@ export async function interpretResponse<T>(
   let supportCode: string | null = headerId;
   let fields: string[] = [];
   try {
+    // loaded only when a request fails, so that a page that never sends one (the home page) does not ship the schema library
+    const { ErrorEnvelope } = await import('@vantage/contracts');
     const env = ErrorEnvelope.safeParse(await res.json());
     if (env.success) {
       code = env.data.error.code;

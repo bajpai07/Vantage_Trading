@@ -7,7 +7,6 @@
 // usual friendly message). The ledger is append-only, so these accounts are never deleted.
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { MeResponse } from '@vantage/contracts';
 import { clientRequest } from '../lib/client-api';
 import { describeFailure } from '../lib/errors';
 import type { FailureMessage } from '../lib/errors';
@@ -52,6 +51,8 @@ export function DemoButton({ enabled, className = '' }: { enabled: boolean; clas
       confirmAdult: true,
       acceptTerms: true,
     };
+    // the answer's schema is loaded on the click, not with the page (the home page ships no schema library)
+    const { MeResponse } = await import('@vantage/contracts');
     const r = await clientRequest('POST', '/v1/auth/register', MeResponse, { body });
     if (r.ok) {
       router.replace('/portfolio');
