@@ -41,9 +41,12 @@ for (const width of [1440, 390]) {
     await expect(second).toHaveAttribute('aria-expanded', 'true');
     await expect(first).toHaveAttribute('aria-expanded', 'false');
     await expect(main).toContainText('idempotency key');
-    // the picture of the terminal is decoration and carries a SIM mark
-    await expect(page.getByTestId('landing-mockup')).toHaveAttribute('aria-hidden', 'true');
-    await expect(page.getByTestId('landing-mockup')).toContainText('SIM');
+    // M13 S6: the picture of the terminal is gone; "Try the demo" is the one primary action, and the page is short
+    await expect(page.getByTestId('landing-mockup')).toHaveCount(0);
+    await expect(page.getByTestId('demo-button')).toBeVisible();
+    await expect(page.getByTestId('demo-button')).toHaveCSS('background-color', 'rgb(255, 176, 0)');
+    const tall = await page.evaluate(() => document.documentElement.scrollHeight);
+    expect(tall).toBeLessThanOrEqual(width === 1440 ? 2000 : 4200);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       width,
     );
@@ -54,6 +57,25 @@ for (const width of [1440, 390]) {
     expect(errors).toEqual([]);
   });
 }
+
+test('one click on the home page creates a demo account and opens the portfolio; the password is not leaked', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.getByTestId('demo-section')).toContainText('adult');
+  await expect(page.getByTestId('demo-section')).toContainText('accept the terms');
+  const bodies: string[] = [];
+  page.on('request', (r) => {
+    if (r.url().includes('/v1/auth/register')) bodies.push(r.postData() ?? '');
+  });
+  await page.getByTestId('demo-button').click();
+  await page.waitForURL('**/portfolio');
+  expect(bodies).toHaveLength(1);
+  const sent = JSON.parse(bodies[0] ?? '{}') as { email: string; password: string };
+  expect(sent.email).toMatch(/@demo\.invalid$/);
+  expect(page.url()).not.toContain(sent.password);
+  expect(await page.content()).not.toContain(sent.password);
+});
 
 test('the sign-in card has tabs that link the two routes', async ({ page }) => {
   await page.goto('/login');

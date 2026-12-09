@@ -77,8 +77,8 @@ test('the footer links to /about from the login page', async ({ page }) => {
 });
 
 test.describe('the demo button (flag on)', () => {
-  test('is present on the login and the register page', async ({ page }) => {
-    for (const path of ['/login', '/register']) {
+  test('is present on the home, login and register pages (M13 S6)', async ({ page }) => {
+    for (const path of ['/', '/login', '/register']) {
       await page.goto(path);
       await expect(page.getByTestId('demo-button'), path).toBeVisible();
       expect(await serious(page), path).toEqual([]);

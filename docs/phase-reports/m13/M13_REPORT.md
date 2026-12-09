@@ -1,6 +1,6 @@
-# M13 Terminal Pro: report (in progress, waiting for the S3b and S5b reviews)
+# M13 Terminal Pro: report (in progress, waiting for the S3b, S5b and S6 reviews)
 
-Stages S1 to S5 and S3b are built. S6 and S7 have not been started. Branch `phase/m13-terminal`, not pushed.
+Stages S1 to S6 and S3b are built. S7 has not been started. Branch `phase/m13-terminal`, not pushed.
 
 ## S2 review fixes
 
@@ -236,6 +236,24 @@ Assertions changed: "Run at" is no longer the frozen test time; the ledger answe
 
 **Full suite:** one uninterrupted run from a clean build on 2026-12-09 (00:13 to 00:42, no sleep or clock events): format, lint, typecheck and build pass; unit 1,523 passed (70 files); integration 574 passed, 5 skipped (46 files passed, 4 skipped); end to end 232 of 232, plus 3 of 3 in the always-open configuration.
 
+## S6: Landing and sign-in alignment
+
+**Deliberate step beyond the brief (D-136, PROPOSED):** the M13 brief said "do not redesign". The founder asked for "Try the demo" as the clear primary action and a short, dense page, and chose a one-click demo on the landing page. That is a larger change than colours and fonts, so it is recorded as D-136 and waits for approval.
+
+- **Primary action.** One amber button "Try the demo · no sign-up" on the landing page, above the fold at 1440x900, 1280x800 and 390x844. One click creates the temporary account through the normal registration endpoint (generated `demo-<hex>@demo.invalid`, random password, never shown, stored or put in a URL) and opens the portfolio. The adult-and-terms line sits under it. On /login and /register the demo button comes first, then "or sign in" / "or create an account"; the email-form buttons are now secondary (ghost). With DEMO_ACCOUNTS off the hero shows Create account and Log in, and no demo button anywhere (control test).
+- **Short and dense.** Landing height at 1440 px: 1,062 px (one screen and a bit); at 1280: 1,100 px; at 390: 2,329 px. Before: 3,639 px at 1440. Removed: the tilted mock terminal, the aurora, stars and grid effects, the repeated closing "Start with $10,000" band, and the duplicate footer link column. Kept as compact terminal panels: how the ledger works (example entry), order types, trust points, the four counted facts, the FAQ (same four questions and answers), and the same copy rules (no "real money" claims, no false numbers).
+- **Same system as the app.** Panels use the `pn` header with a numbered amber tag, square corners, the same tokens and mono font; the sign-in card has a square border and an amber top edge (the old stray rounded ring is gone).
+- **Dead code removed.** CandleBackdrop, Sparkline and Avatar use in the auth pages; CSS for the aurora, stars, grid texture, ring card, mock slot, tilt, feature cards, icon tile and CTA band.
+- **Facts line.** `LANDING_FACTS` still says 1,461 unit and 559 integration tests, as `docs/FACTS.md` does (a test compares them). The suite now has more (1,523 and 574). The numbers are old but true as a lower bound; I did not change FACTS in this stage.
+
+Screenshots (before and after) in `docs/phase-reports/m13/`: `s6-landing-{1440x900,1280x800,390x844}-{before,after}.png`, `s6-landing-1440-fullpage-{before,after}.png`, and the same for `s6-signin-*` and `s6-register-*`. No console errors on any of the nine after pages.
+
+Assertions changed:
+
+- `landing.spec.ts`: the `landing-mockup` checks (aria-hidden, contains SIM) are replaced by: no mock terminal, the demo button is visible and amber, and the page height has a ceiling (2,000 px at 1440, 4,200 at 390). New test: one click on the home page creates a demo account, lands on the portfolio, and the password is in no URL or page.
+- `a11y-security.spec.ts`: the Tab order on /login has one more stop, the demo button, between the tabs and the email field.
+- `demo.spec.ts` and `always-open.spec.ts`: the home page joins /login and /register in the "present" and "absent when the flag is off" checks.
+
 ## Deliberate differences from the mock
 
 - Command line 24 px, not 22 (tap-target rule, approved).
@@ -342,3 +360,7 @@ Rerun afterwards with the disk still nearly full (about 256 MB free): the stale-
 The ledger 1280x800 test passed in the ledger spec run alone (4 of 4, 22:08) just before the full run. That does not replace a clean run: **the suite has to be repeated once there is disk space.**
 
 **Repeated with disk space, and passed:** one uninterrupted run from a clean build on 2026-12-08 (22:01 to 22:39, no sleep or clock events): format, lint, typecheck and build pass; unit 1,521 passed (70 files); integration 573 passed, 5 skipped (46 files passed, 4 skipped); end to end 221 of 221, plus 3 of 3 in the always-open configuration.
+
+## S6: test results
+
+One uninterrupted run from a clean build on 2026-12-09 (13:33 to 14:01, no sleep or clock events): format, lint, typecheck and build pass; unit 1,523 passed (70 files); integration 574 passed, 5 skipped (46 files passed, 4 skipped); end to end 233 of 233, plus 3 of 3 in the always-open configuration. An earlier attempt was cut off when the session ended and also failed the format check (the regenerated `docs/FACTS.md` was not formatted); it is not counted.

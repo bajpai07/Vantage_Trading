@@ -10,7 +10,7 @@ import { clientRequest } from '../lib/client-api';
 import { describeFailure } from '../lib/errors';
 import type { FailureMessage } from '../lib/errors';
 import { LockIcon, MailIcon } from './icons';
-import { Alert, Field, inputClass, primaryButtonClass } from './ui';
+import { Alert, Field, inputClass } from './ui';
 
 /**
  * Both forms: accessible labels, inline errors tied to their fields (aria-invalid and aria-describedby), the submit
@@ -113,7 +113,7 @@ export function LoginForm({ notice, returnTo }: { notice: string | null; returnT
         type="submit"
         disabled={s.submitting}
         aria-busy={s.submitting}
-        className={`${primaryButtonClass} btn-lg shine w-full`}
+        className="btn btn-ghost btn-lg w-full"
       >
         {s.submitting ? 'Signing in…' : 'Sign in'}
       </button>
@@ -297,7 +297,7 @@ export function RegisterForm({
         type="submit"
         disabled={s.submitting}
         aria-busy={s.submitting}
-        className={`${primaryButtonClass} btn-lg shine w-full`}
+        className="btn btn-ghost btn-lg w-full"
       >
         {s.submitting ? 'Creating your account…' : 'Create account'}
       </button>

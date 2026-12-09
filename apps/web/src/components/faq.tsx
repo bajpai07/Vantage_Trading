@@ -12,11 +12,11 @@ export function Faq({ items }: { items: readonly Question[] }) {
   const uid = useId();
   const [open, setOpen] = useState<number | null>(0);
   return (
-    <div className="flex-1">
+    <div>
       {items.map((item, i) => {
         const on = open === i;
         return (
-          <div key={item.q} className="border-b border-line-strong">
+          <div key={item.q} className="border-b border-line-soft last:border-0">
             <h3>
               <button
                 type="button"
@@ -24,12 +24,12 @@ export function Faq({ items }: { items: readonly Question[] }) {
                 aria-expanded={on}
                 aria-controls={`${uid}-a${String(i)}`}
                 onClick={() => setOpen(on ? null : i)}
-                className="flex min-h-14 w-full items-center justify-between gap-5 px-1 py-4 text-left text-[17px] font-semibold text-text-0"
+                className="flex min-h-8 w-full items-center justify-between gap-4 px-3 py-1 text-left text-[13px] font-semibold text-text-0"
               >
                 {item.q}
                 <span
                   aria-hidden="true"
-                  className={`text-[22px] font-normal ${on ? 'text-accent-hi' : 'text-text-2'}`}
+                  className={`text-[16px] font-normal ${on ? 'text-accent-hi' : 'text-text-2'}`}
                 >
                   {on ? '−' : '+'}
                 </span>
@@ -40,7 +40,7 @@ export function Faq({ items }: { items: readonly Question[] }) {
               role="region"
               aria-labelledby={`${uid}-q${String(i)}`}
               hidden={!on}
-              className="px-1 pb-5 text-[14px] leading-6 text-text-2"
+              className="px-3 pb-2 text-[13px] leading-5 text-text-2"
             >
               {item.a}
             </div>

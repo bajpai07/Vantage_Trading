@@ -81,6 +81,8 @@ test.describe('6. accessibility', () => {
     await expect(page.getByTestId('auth-tab-login')).toBeFocused();
     await page.keyboard.press('Tab'); // the "Create account" tab
     await expect(page.getByTestId('auth-tab-register')).toBeFocused();
+    await page.keyboard.press('Tab'); // "Try the demo", the primary action (M13 S6), when the demo is on
+    await expect(page.getByTestId('demo-button')).toBeFocused();
     await page.keyboard.press('Tab'); // email
     await expect(page.getByLabel('Email')).toBeFocused();
     await page.keyboard.type(email);

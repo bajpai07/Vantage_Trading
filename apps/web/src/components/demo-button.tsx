@@ -1,9 +1,10 @@
 'use client';
 
-// "Try the demo" (M10, D-113): creates a FRESH temporary account through the normal registration endpoint and signs in. The address is a
-// generated, unguessable one on the reserved non-routable domain demo.invalid, and the password is random: both are made in this
-// browser, used once, and never shown, stored, logged or put in a URL. Every normal rule applies (validation, the per-address rate
-// limits: a 429 is shown with the usual friendly message). The ledger is append-only, so these accounts are never deleted.
+// "Try the demo" (M10, D-113; the primary action of the landing and sign-in pages, M13 S6, D-136): creates a FRESH temporary
+// account through the normal registration endpoint and signs in. The address is a generated, unguessable one on the reserved
+// non-routable domain demo.invalid, and the password is random: both are made in this browser, used once, and never shown,
+// stored, logged or put in a URL. Every normal rule applies (validation, the per-address rate limits: a 429 is shown with the
+// usual friendly message). The ledger is append-only, so these accounts are never deleted.
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { MeResponse } from '@vantage/contracts';
@@ -20,7 +21,20 @@ const b64url = (bytes: Uint8Array): string =>
     .replaceAll('=', '');
 const random = (n: number): Uint8Array => crypto.getRandomValues(new Uint8Array(n));
 
-export function DemoButton({ enabled }: { enabled: boolean }) {
+/** The line between the demo and the email form. */
+export function OrDivider({ children }: { children: string }) {
+  return (
+    <div className="my-3 flex items-center gap-3" aria-hidden="true">
+      <span className="h-px flex-1 bg-line-strong" />
+      <span className="text-[length:var(--fs-label)] uppercase tracking-[0.08em] text-text-3">
+        {children}
+      </span>
+      <span className="h-px flex-1 bg-line-strong" />
+    </div>
+  );
+}
+
+export function DemoButton({ enabled, className = '' }: { enabled: boolean; className?: string }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<FailureMessage | null>(null);
@@ -49,17 +63,12 @@ export function DemoButton({ enabled }: { enabled: boolean }) {
   }
 
   return (
-    <section aria-labelledby="demo-title" data-testid="demo-section">
-      <div className="my-5 flex items-center gap-3">
-        <span className="h-px flex-1 bg-line-strong" />
-        <span className="text-[12px] text-text-3">or</span>
-        <span className="h-px flex-1 bg-line-strong" />
-      </div>
+    <section aria-labelledby="demo-title" data-testid="demo-section" className={className}>
       <h2 id="demo-title" className="sr-only">
         Try the demo
       </h2>
       {problem === null ? null : (
-        <div className="mb-3" data-testid="demo-problem">
+        <div className="mb-2" data-testid="demo-problem">
           <Alert kind="error" support={problem.support}>
             {problem.message}
           </Alert>
@@ -71,12 +80,12 @@ export function DemoButton({ enabled }: { enabled: boolean }) {
         disabled={busy}
         aria-busy={busy}
         onClick={() => void go()}
-        className="btn pulse-ring w-full !min-h-14 !border-up-line bg-up-bg !text-[15px] text-text-0"
+        className="btn btn-primary btn-lg shine w-full"
       >
-        {busy ? null : <BoltIcon size={18} className="text-up" />}
+        {busy ? null : <BoltIcon size={18} />}
         {busy ? 'Creating a demo account…' : 'Try the demo · no sign-up'}
       </button>
-      <p className="mt-2.5 text-center text-[12px] leading-5 text-text-3">
+      <p className="mt-2 text-[12px] leading-5 text-text-3">
         A fresh $10,000 virtual account in one click, not recoverable after sign-out. By continuing
         you confirm you are an adult and accept the terms: virtual money, simulated prices.
       </p>
