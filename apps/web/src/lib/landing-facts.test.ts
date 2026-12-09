@@ -18,6 +18,9 @@ describe('the stats strip matches docs/FACTS.md', () => {
   it('integration tests', () => {
     expect(row('Integration')).toContain(`**${LANDING_FACTS.integrationTests} passed`);
   });
+  it('end-to-end tests', () => {
+    expect(row('End to end')).toContain(`**${LANDING_FACTS.e2eTests} passed**`);
+  });
   it('starting cash and exact decimals', () => {
     expect(facts).toContain(`${LANDING_FACTS.startingCash} of virtual money`);
     expect(LANDING_FACTS.decimals).toBe('8 dp');

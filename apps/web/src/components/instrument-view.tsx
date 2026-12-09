@@ -26,7 +26,8 @@ import { useChartTrades } from '../lib/use-chart-trades';
 import { useWatchlistQuotes } from '../lib/use-watchlist-quotes';
 import { AccountFigures } from './term/account-panel';
 import { FillsTable } from './term/fills-panel';
-import { PaneTabs } from './term/pane-tabs';
+import { BlotterTabs, PaneTabs } from './term/pane-tabs';
+import type { BlotterPane } from './term/pane-tabs';
 import { Panel } from './term/panel';
 import type { Pane } from './term/panel';
 import { TickerTape } from './term/ticker-tape';
@@ -235,6 +236,7 @@ export function InstrumentView(props: {
   const dayRange = useDayRange(instrument.symbol);
   // at 1100 px and below one panel shows at a time
   const [pane, setPane] = useState<Pane>('chart');
+  const [blotter, setBlotter] = useState<BlotterPane>('positions');
   const portfolio = usePortfolio();
   const [ticketKind, setTicketKind] = useState<OrderKind>('MARKET');
   const [interval, setInterval] = useState<CandleInterval>('15m');
@@ -506,7 +508,8 @@ export function InstrumentView(props: {
             {bookNode}
           </Panel>
         </aside>
-        <div data-testid="terminal-bottom" className="term-blot">
+        <div data-testid="terminal-bottom" className="term-blot" data-blotter={blotter}>
+          <BlotterTabs active={blotter} onPick={setBlotter} openCount={openCount} />
           <div className="term-col">
             <Panel
               n={6}

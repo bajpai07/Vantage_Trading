@@ -266,7 +266,11 @@ test.describe('3. watchlist', () => {
     await expect(page.getByTestId('watch-row').filter({ hasText: 'NVDA' })).toHaveCount(0);
     // and adds back from the instrument header star
     await page.goto('/instruments/NVDA');
-    await page.getByTestId('watch-star').first().click();
+    // wait for the page to hydrate: a click before that is lost (seen once in a slow run)
+    await expect(page.getByTestId('watch-row')).toHaveCount(8);
+    await expect(page.getByTestId('instrument-symbol')).toHaveText('NVDA');
+    await page.locator('[data-testid="watch-star"][data-symbol="NVDA"]').click();
+    await expect(page.getByTestId('watch-row').filter({ hasText: 'NVDA' })).toHaveCount(1);
     await page.reload();
     await expect(page.getByTestId('watch-row').filter({ hasText: 'NVDA' })).toHaveCount(1);
     expect(await violations(page)).toEqual([]);

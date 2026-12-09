@@ -32,3 +32,39 @@ export function PaneTabs({ active, onPick }: { active: Pane; onPick: (p: Pane) =
     </div>
   );
 }
+
+/** The bottom blotter on a window shorter than 900 px (M13 S7, D-137): one of the four panels at a time, so that the ticket and the
+ *  book keep their room and all four stay one click away on the first screen. Hidden by CSS everywhere else. */
+export type BlotterPane = 'positions' | 'orders' | 'fills' | 'ticks';
+
+export function BlotterTabs({
+  active,
+  onPick,
+  openCount,
+}: {
+  active: BlotterPane;
+  onPick: (p: BlotterPane) => void;
+  openCount: number | null;
+}) {
+  const tabs: ReadonlyArray<readonly [BlotterPane, string]> = [
+    ['positions', 'Positions'],
+    ['orders', openCount === null ? 'Open orders' : `Open orders (${String(openCount)})`],
+    ['fills', 'Fills'],
+    ['ticks', 'Ticks'],
+  ];
+  return (
+    <div className="blot-tabs" role="group" aria-label="Blotter panels" data-testid="blotter-tabs">
+      {tabs.map(([pane, label]) => (
+        <button
+          key={pane}
+          type="button"
+          data-testid={`blotter-tab-${pane}`}
+          aria-pressed={active === pane}
+          onClick={() => onPick(pane)}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+}

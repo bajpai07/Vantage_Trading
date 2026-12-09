@@ -1,6 +1,7 @@
 // M12 (D-120): the public home page for signed-out visitors, the sign-in tabs and the chart style switch.
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { LANDING_FACTS } from '../src/lib/landing-facts';
 import { register, setQuote } from './helpers';
 
 test('a signed-out visitor sees the home page; a signed-in one is sent to the portfolio by the server', async ({
@@ -19,19 +20,24 @@ test('a signed-out visitor sees the home page; a signed-in one is sent to the po
   expect((await page.request.get('/portfolio', { maxRedirects: 0 })).status()).toBe(307);
 });
 
-for (const width of [1440, 390]) {
-  test(`home page at ${String(width)} px: honest labels, working FAQ, no overflow, no CSP or axe problem`, async ({
+for (const [width, height] of [
+  [1440, 900],
+  [1280, 800],
+  [390, 844],
+] as const) {
+  test(`home page at ${String(width)}x${String(height)}: honest labels, working FAQ, no overflow, no CSP or axe problem`, async ({
     page,
   }) => {
     const errors: string[] = [];
     page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
-    await page.setViewportSize({ width, height: 900 });
+    await page.setViewportSize({ width, height });
     await page.emulateMedia({ reducedMotion: 'reduce' }); // axe measures the finished page, not a fade
     await page.goto('/');
     const main = page.locator('main');
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Risk nothing.');
     await expect(main).toContainText('Virtual money, not real trading.');
-    await expect(main).toContainText('1,461');
+    await expect(main).toContainText(LANDING_FACTS.unitTests);
+    await expect(main).toContainText(`${LANDING_FACTS.e2eTests} end-to-end`);
     await expect(main).not.toContainText(/real market data/i);
     const first = page.getByRole('button', { name: 'Is this real money?' });
     const second = page.getByRole('button', { name: 'What if I click Buy twice?' });
@@ -46,7 +52,7 @@ for (const width of [1440, 390]) {
     await expect(page.getByTestId('demo-button')).toBeVisible();
     await expect(page.getByTestId('demo-button')).toHaveCSS('background-color', 'rgb(255, 176, 0)');
     const tall = await page.evaluate(() => document.documentElement.scrollHeight);
-    expect(tall).toBeLessThanOrEqual(width === 1440 ? 2000 : 4200);
+    expect(tall).toBeLessThanOrEqual(width >= 1280 ? 2000 : 4200);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       width,
     );
@@ -146,3 +152,35 @@ test('reduced motion stops every animation; without it the page does animate (co
     expect(await running(), path).toBe(0);
   }
 });
+
+// M13 S7: the home page does not shift while it loads (budget: below 0.1), at the three sizes of the brief
+for (const [width, height] of [
+  [1440, 900],
+  [1280, 800],
+  [390, 844],
+] as const) {
+  test(`home page at ${String(width)}x${String(height)}: cumulative layout shift is below 0.1`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    await expect(page.getByTestId('demo-button')).toBeVisible();
+    await page.waitForLoadState('networkidle');
+    const cls = await page.evaluate(
+      () =>
+        new Promise<number>((resolve) => {
+          let sum = 0;
+          const po = new PerformanceObserver((list) => {
+            for (const e of list.getEntries() as unknown as {
+              value: number;
+              hadRecentInput: boolean;
+            }[])
+              if (!e.hadRecentInput) sum += e.value;
+          });
+          po.observe({ type: 'layout-shift', buffered: true });
+          setTimeout(() => resolve(sum), 1500);
+        }),
+    );
+    expect(cls).toBeLessThan(0.1);
+  });
+}

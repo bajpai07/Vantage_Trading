@@ -226,7 +226,13 @@ export function OrdersList({
   return (
     <div>
       {view === 'history' ? null : (
-        <section aria-labelledby="open-orders-title" className="mb-6" data-testid="open-orders">
+        <section
+          aria-labelledby="open-orders-title"
+          // inside a panel of the same name (the portfolio's) it is a group, not a second landmark of that name
+          role={view === 'open' ? 'group' : undefined}
+          className="mb-6"
+          data-testid="open-orders"
+        >
           <h2 id="open-orders-title" className={view === 'all' ? 'lbl mb-2' : 'sr-only'}>
             Open orders
           </h2>

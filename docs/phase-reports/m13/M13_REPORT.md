@@ -1,6 +1,6 @@
-# M13 Terminal Pro: report (in progress, waiting for the S3b, S5b and S6 reviews)
+# M13 Terminal Pro: report (S1 to S7 built, waiting for the S3b, S5b, S6 and S7 reviews)
 
-Stages S1 to S6 and S3b are built. S7 has not been started. Branch `phase/m13-terminal`, not pushed.
+Stages S1 to S7 and S3b are built. Branch `phase/m13-terminal`, not pushed. See "S7: the end of the phase" and "M13 summary" at the end.
 
 ## S2 review fixes
 
@@ -295,8 +295,6 @@ One uninterrupted run from a clean build on 2026-12-04 (10:21 to 10:49, no sleep
 | End to end                            | 198 of 198 passed                                  |
 | End to end, always-open configuration | 3 of 3 passed                                      |
 
-Not yet run for M13: Lighthouse, the final axe pass and the five-times flaky repeat (all belong to the end of the phase).
-
 ### S3 full suite
 
 One uninterrupted run from a clean build on 2026-12-04 (22:03 to 22:31, no sleep or clock events), on the S3 code as committed: format, lint, typecheck and build pass; unit 1,498 passed (66 files); integration 565 passed, 5 skipped (45 files passed, 4 skipped); end to end 204 of 204, plus 3 of 3 in the always-open configuration.
@@ -339,8 +337,6 @@ On commit `624fa41`, 2026-12-05. **Not one uninterrupted run:** the laptop slept
 
 In the full run the integration step contained the sleep (12:07 to 12:59) and one benchmark exceeded its 600 s limit; that step's result is replaced by the rerun. An earlier run on `13e8bd5` is not counted (slept overnight); it also caught a real fault from S4, the `change.spec.ts` step described above, which my targeted runs had missed.
 
-Lighthouse, the final axe pass over every screen and the five-times repeat are still to do at the end of M13.
-
 ## S5: test results
 
 One run from a clean build on 2026-12-05 (22:08 to 22:40, no sleep or clock events), on the S5 code as committed. **It did not pass:** drive C: filled up during it.
@@ -364,3 +360,117 @@ The ledger 1280x800 test passed in the ledger spec run alone (4 of 4, 22:08) jus
 ## S6: test results
 
 One uninterrupted run from a clean build on 2026-12-09 (13:33 to 14:01, no sleep or clock events): format, lint, typecheck and build pass; unit 1,523 passed (70 files); integration 574 passed, 5 skipped (46 files passed, 4 skipped); end to end 233 of 233, plus 3 of 3 in the always-open configuration. An earlier attempt was cut off when the session ended and also failed the format check (the regenerated `docs/FACTS.md` was not formatted); it is not counted.
+
+## S7: the end of the phase
+
+### 1. Landing page counts
+
+`landing-facts.ts` and `docs/FACTS.md` now say 1,524 unit tests, 574 integration tests and 249 end-to-end tests (3 more in the always-open configuration). The landing page shows all three ("unit tests, plus 574 integration and 249 end-to-end"). `landing-facts.test.ts` still compares the page with FACTS.md and has a new test for the end-to-end row. The landing end-to-end test reads the number from `landing-facts.ts` instead of the literal "1,461".
+
+### 2. Keep-awake processes
+
+The keep-awake script ran only during the long test runs. It was stopped after the runs and a process listing showed none left (see the end of this section).
+
+### 3. Tabbed bottom blotter on a short window (D-137, PROPOSED)
+
+From 1101 px wide and under 900 px high, the four bottom panels (Positions, Open orders, Fills, Ticks) share one 168 px strip with a tab bar; Alt+6 to Alt+9 open the matching tab. The upper area keeps at least 490 px, so the order ticket, the BUY button and the depth are on the first screen at 1366x768, 1280x800 and 1280x720 (the original 722 px problem). At 900 px and above nothing changes. New end-to-end checks in `terminal-fit.spec.ts` for the three sizes, and a control test at 1440x900.
+
+Cost: at these heights the depth shows about 2 to 3 levels per side and the watchlist about 4 symbols before they scroll.
+
+### 4. Landing at 1280x800
+
+`landing.spec.ts` now runs at 1440x900, 1280x800 and 390x844: no horizontal overflow, axe, height limit, and a layout-shift test (CLS below 0.1) at each size.
+
+### 5. Lighthouse (production build in the demo containers, simulated throttling)
+
+| Page                 | Desktop (perf / a11y / best practices, CLS)     | Mobile (perf / a11y / best practices, CLS)   |
+| -------------------- | ----------------------------------------------- | -------------------------------------------- |
+| Landing              | 100 / 100 / 100, 0                              | 72, then 96, 86, 95 on repeat / 100 / 100, 0 |
+| Sign-in              | 81, then 100, 100, 100 on repeat / 100 / 100, 0 | 99 / 100 / 100, 0                            |
+| Portfolio, empty     | 100 / 100 / 100, 0.019                          | 86 / 100 / 100, 0                            |
+| Portfolio, with data | 100 / 100 / 100, 0.041                          | 90, then 82, 81, 95 on repeat / 100 / 100, 0 |
+| Terminal             | 100 / 100 / 100, 0.012                          | **82, 82, 83, 83** / 100 / 100, 0.012        |
+| Ledger               | 100 / 100 / 100, 0.002                          | 94 / 100 / 100, 0                            |
+
+Accessibility 100, best practices 100 and CLS below 0.1 everywhere. **Below the 90 target:**
+
+- **Terminal, phone: 82 to 83, every run.** Total blocking time is about 700 ms. The cause is the shared client script (zod, the contracts schemas and the framework): about 1.1 s of scripting under the 4x CPU slowdown, 11 long tasks. The M11 figure was 93 to 94, so this is a regression I did not fix; it needs the contracts validation split out of the first-load bundle.
+- **Portfolio, phone: 81 to 95, mean about 86.** Same cause.
+- Landing phone and sign-in desktop were 72 and 81 on the first run, right after the containers restarted (cold start); the repeats were 86 to 96 and 100. Landing phone still dips under 90 on one of three repeats.
+
+### 6. Final axe pass
+
+New `axe-all.spec.ts`: axe (WCAG 2 A and AA, 2.1 and 2.2 AA, best practice rules, all impacts) on /, /login, /register, /about, /third-party-notices, /portfolio, /orders, /activity, /ledger (also after a reconcile), the terminal and each blotter tab, at 1440x900, 1280x800, 1024x768 and 390x844. 8 tests, 0 violations. It found two real faults, both fixed: duplicate landmark names on /portfolio (open orders) and on the terminal (order ticket); both sections are now `role="group"`.
+
+### 7. Flaky check: the suite five times
+
+Five runs of the default end-to-end suite, one after the other, on the final code (22:07 to 23:50):
+
+| Run | Default suite         | Always-open |
+| --- | --------------------- | ----------- |
+| 1   | 249 passed (20.5 min) | 3 passed    |
+| 2   | 249 passed (19.0 min) | 3 passed    |
+| 3   | 249 passed (20.0 min) | 3 passed    |
+| 4   | 249 passed (20.5 min) | 3 passed    |
+| 5   | 249 passed (20.8 min) | 3 passed    |
+
+**No test failed in any run.** No retries were used.
+
+### 8. Screenshots against the mocks
+
+Before (the S6 state) and after, at 1440x900 and 1280x800: `s7-terminal-*`, `s7-portfolio-*`, `s7-ledger-*`, `s7-landing-*` (each `-before.png` and `-after.png`). My scores (out of 10, against the mocks; Landing has no mock): Terminal 8, Portfolio 8, Ledger 8 to 9, Landing 9.
+
+Gaps still visible:
+
+- **Terminal:** the mock has a status footer line and chart range buttons that are not built (no feature behind them). At 1280x800 the depth book and watchlist are cramped (D-137 trade-off). At exactly 900 px high the Orders panel is clipped at the bottom; the tabbed mode could be extended to 900 to 959 px (needs your decision). Time & Sales is "Quote ticks" (no trade prints).
+- **Portfolio:** the range buttons of the mock's equity curve are not built; "Cash" total and CUM columns are absent by design (no browser money arithmetic).
+- **Ledger:** the status footer is not built; invariants I8 and I9 are not implemented.
+- **Landing:** no mock; checked against the app's terminal style only.
+
+### Decisions D-125 to D-137
+
+| D     | Subject                                                    | Status       |
+| ----- | ---------------------------------------------------------- | ------------ |
+| D-125 | Terminal Pro replaces the M12 look                         | approved     |
+| D-126 | Read-only routes for the ledger screen                     | approved     |
+| D-127 | Function-key bar shows only keys that do something         | approved     |
+| D-128 | The server computes the display figures the terminal needs | approved     |
+| D-129 | The chart shows the user's own trades                      | approved     |
+| D-130 | Freshness label "SIM STREAM", not "REAL-TIME"              | approved     |
+| D-131 | The server gives the 24 hour high and low                  | approved     |
+| D-132 | Read-only open lots for the portfolio                      | approved     |
+| D-133 | Command line and keyboard                                  | approved     |
+| D-134 | Automatic density, remembered in a cookie                  | approved     |
+| D-135 | Portfolio hero and equity curve                            | **PROPOSED** |
+| D-136 | Landing and sign-in: "Try the demo" is the primary action  | **PROPOSED** |
+| D-137 | Tabbed bottom blotter on a short window                    | **PROPOSED** |
+
+### Assertions changed in S7
+
+- `polish.spec.ts` item 3: clicks the "Open orders" blotter tab first (the default 1280x720 window now has the tabbed blotter).
+- `terminal-fit.spec.ts`: the overlap check skips panels that are put away (width and height 0).
+- `landing.spec.ts`: the number comes from `LANDING_FACTS`; the height ceiling is 2000 px from 1280 wide.
+- `landing-facts.test.ts`: one new test (end-to-end row). Existing ones unchanged.
+- The landmark fixes (`role="group"`) changed no test.
+
+### Open items
+
+1. Terminal and portfolio phone Lighthouse below 90 (client bundle, see 5).
+2. Depth and watchlist are short under 800 px high (D-137).
+3. Orders panel clipped at exactly 900 px high.
+4. Not built: chart and equity range buttons, status footer, ledger invariants I8 and I9.
+5. D-135, D-136 and D-137 wait for your approval.
+6. The counts on the landing page (1,524 / 574 / 249) are tied to the final run below; they must be updated with FACTS.md whenever tests are added.
+7. Merge checklist above (Dockerfile fix, request-loop fix) still applies. Nothing was pushed or merged.
+
+### Two final runs that failed, and the fix
+
+Two full runs (00:29 to 01:07 and 01:07 to 02:00) each had one failure in 249: `terminal.spec.ts` "3. watchlist … stars persist across reload". Neither run is counted. The cause is a flaw in the test, not in the page. The test opened `/instruments/NVDA` and clicked `getByTestId('watch-star').first()`, meaning the header star. Once the watchlist rows are drawn, the first star in the page is the AAPL row's star, so that click removed AAPL and never added NVDA. The test had passed (six full runs) only because the click came before the rows had drawn. The runs were slower in the end, so the rows were in time. My first fix (waiting for the rows) made it fail every time (6 of 6 alone); the second fix clicks the NVDA star by `data-symbol` and passed 5 of 5 alone. **Changed assertion:** that line of the test, and the test now waits for the watchlist and the NVDA header and checks the NVDA row appears before the reload. The full suite was run again (next section).
+
+## S7: test results
+
+One uninterrupted run from a clean build on 2026-12-10 (02:03 to 02:34, no sleep or clock events), on the S7 code as committed: format, lint, typecheck and build pass; unit 1,524 passed (70 files); integration 574 passed, 5 skipped (46 files passed, 4 skipped); end to end 249 of 249, plus 3 of 3 in the always-open configuration. These are the numbers on the landing page and in `docs/FACTS.md`.
+
+Runs that are not counted: a first run (format check failed on `polish.spec.ts`; the unit count was 1,524, not the 1,523 first written on the page) and two runs with the one watchlist-star failure described above. The five repeat runs (all green) were made on the code before the changes that followed them: the one test line, the formatting of `polish.spec.ts` and the unit count on the landing page and in FACTS. The final run above covers all of them.
+
+The keep-awake processes were stopped after the final run; a process listing showed none left.

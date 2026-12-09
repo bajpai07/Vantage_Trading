@@ -16,15 +16,15 @@ VANTAGE is a trading simulator for practice: an account starts with $10,000 of v
 
 ## 2. Numbers
 
-### 2.1 Tests, by layer (the latest fresh-clone run, reported in M11)
+### 2.1 Tests, by layer (the latest full run, M13 S7; the last fresh-clone run was M11)
 
 Fresh clone of commit `66f9940` (the last M11 code commit, branch `phase/m11-polish`), M11 report section 5. Each step was run in a window with no machine sleep (the Windows System log is checked). For comparison the M9b fresh clone had 1,387 unit, 541 integration and 154 + 1 end-to-end tests.
 
-| Layer       | Result                                                                                                                                                                                                                                                 | Reproduce                                     |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------- |
-| Unit        | 60 files, **1,461 tests**, all passed (M12, `phase/m12-ui-premium`; not a fresh clone)                                                                                                                                                                 | `pnpm test:unit` (also part of `pnpm verify`) |
-| Integration | 44 files plus 4 skipped files, **559 passed, 5 skipped**, twice in a row (the second run 780 s)                                                                                                                                                        | `pnpm test:integration`                       |
-| End to end  | **186 passed** (default profile: desktop and phone projects) and **3 passed** (always-open); clean `git status`. One intermittent test (quantity typed before the page is ready) failed once in an earlier run of the same commit; see the limitations | `pnpm --filter web test:e2e`                  |
+| Layer       | Result                                                                                                                                                      | Reproduce                                     |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| Unit        | 70 files, **1,524 tests**, all passed (M13 S7, `phase/m13-terminal`; one uninterrupted run from a clean build, not a fresh clone)                           | `pnpm test:unit` (also part of `pnpm verify`) |
+| Integration | 46 files plus 4 skipped files, **574 passed, 5 skipped** (M13 S7, same run)                                                                                 | `pnpm test:integration`                       |
+| End to end  | **249 passed** (default profile: desktop and phone projects) and **3 passed** (always-open) (M13 S7, same run); see the M13 report for the five repeat runs | `pnpm --filter web test:e2e`                  |
 
 ### 2.2 Benchmarks (not gates; Windows 11 with Docker Desktop, noisy machine, real HTTP and Postgres)
 
@@ -254,6 +254,7 @@ Every decision in [specs/DECISIONS.md](specs/DECISIONS.md), one line each. Gener
 | D-134       | Automatic density, remembered in a cookie                                                                      | APPROVED by founder (M13)                                                                                                                                                                                                                      |
 | D-135       | Portfolio hero and equity curve (amends D-103 and D-132)                                                       | PROPOSED (M13 S3b review); the founder chose total return over day P&L                                                                                                                                                                         |
 | D-136       | Landing and sign-in: "Try the demo" is the primary action (amends D-113, D-120)                                | PROPOSED (M13 S6 review)                                                                                                                                                                                                                       |
+| D-137       | Tabbed bottom blotter on a short window (amends D-125)                                                         | PROPOSED (M13 S7 review)                                                                                                                                                                                                                       |
 
 <!-- decisions:end -->
 

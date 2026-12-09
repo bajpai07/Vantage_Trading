@@ -20,8 +20,11 @@ export function focusPanel(n: number): boolean {
   const panel = panels().find((p) => numberOf(p) === String(n));
   if (panel === undefined) return false;
   const pane = panel.dataset.pane;
-  if (pane !== undefined && panel.offsetParent === null)
+  if (pane !== undefined && panel.offsetParent === null) {
+    // the short-window blotter (M13 S7) and the narrow terminal each have their own tab for it; the one that is not on show does no harm
+    document.querySelector<HTMLElement>(`[data-testid="blotter-tab-${pane}"]`)?.click();
     document.querySelector<HTMLElement>(`[data-testid="pane-tab-${pane}"]`)?.click();
+  }
   requestAnimationFrame(() => {
     panel.focus();
     panel.scrollIntoView({ block: 'nearest' });

@@ -396,6 +396,7 @@ export function OrderTicket(props: {
   return (
     <section
       aria-labelledby="ticket-title"
+      role="group" // the panel around it is the landmark of this name
       data-testid="order-ticket"
       className="px-2.5 py-1.5 max-md:p-0"
     >

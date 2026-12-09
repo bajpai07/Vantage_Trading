@@ -47,6 +47,7 @@ test('item 3: a resting limit order is "Open", a rejected one is "Rejected" (con
     tif: 'GTC',
   });
   await page.goto('/instruments/BTC-USD');
+  await page.getByTestId('blotter-tab-orders').click(); // M13 S7: a window shorter than 900 px has a tabbed blotter
   const open = page.getByTestId('recent-order-open');
   await expect(open).toBeVisible();
   await expect(open).toContainText('Open: resting until filled, cancelled or expired');
@@ -68,6 +69,7 @@ test('item 3: a resting limit order is "Open", a rejected one is "Rejected" (con
   });
   expect([200, 201]).toContain(res.status());
   await page.reload();
+  await page.getByTestId('blotter-tab-orders').click();
   await expect(page.getByTestId('recent-order').first()).toContainText(
     'Rejected: You did not have enough cash',
   );

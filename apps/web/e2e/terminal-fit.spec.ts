@@ -26,6 +26,7 @@ const problems = (page: Page): Promise<string[]> =>
     const name = (e: Element): string => e.getAttribute('data-pane') ?? '';
     for (const [i, a] of panels.entries()) {
       const x = a.getBoundingClientRect();
+      if (x.width === 0 && x.height === 0) continue; // a panel the blotter tab strip has put away
       if (x.height < 60) out.push(`${name(a)}: only ${String(Math.round(x.height))} px high`);
       for (const b of panels.slice(i + 1)) {
         const y = b.getBoundingClientRect();
@@ -157,4 +158,73 @@ test('control: the check reports an overlap, a cut control and a squeezed ticket
   expect(found).toContain('ticket overlaps depth');
   expect(found).toContain('review-button is cut off');
   expect(found).toContain('the ticket does not have its natural height');
+});
+
+// M13 S7 (D-137): on a window shorter than 900 px the bottom blotter is one tabbed panel, and the whole terminal, with the
+// blotter's own tab strip, fits the first screen.
+const BLOTTER = ['positions', 'orders', 'fills', 'ticks'] as const;
+for (const [width, height] of [
+  [1366, 768],
+  [1280, 800],
+  [1280, 720],
+] as const) {
+  test(`${String(width)}x${String(height)}: a tabbed blotter, all four tabs on the first screen, BUY never hidden`, async ({
+    page,
+  }) => {
+    await register(page);
+    await page.setViewportSize({ width, height });
+    await open(page);
+    const tabs = page.getByTestId('blotter-tabs');
+    await expect(tabs).toBeVisible();
+    for (const pane of BLOTTER)
+      await expect(page.getByTestId(`blotter-tab-${pane}`)).toBeInViewport({ ratio: 1 });
+    // exactly one blotter panel at a time, and it is fully on the first screen
+    for (const pane of BLOTTER) {
+      await page.getByTestId(`blotter-tab-${pane}`).click();
+      await expect(page.getByTestId(`blotter-tab-${pane}`)).toHaveAttribute('aria-pressed', 'true');
+      for (const other of BLOTTER)
+        await expect(page.locator(`.term-blot [data-pane="${other}"]`)).toBeVisible({
+          visible: other === pane,
+        });
+      // from 768 px up the whole panel fits the first screen; below that its first rows do and the page scrolls for the rest
+      await expect(page.locator(`.term-blot [data-pane="${pane}"]`)).toBeInViewport({
+        ratio: height >= 768 ? 1 : 0.5,
+      });
+      expect(await problems(page), pane).toEqual([]);
+    }
+    // the ticket and the book are on the first screen too, with their button and line
+    await enterQty(page, '0.001');
+    await expect(page.getByTestId('estimate-total')).toHaveText('90.14506501');
+    await expect(page.getByTestId('review-button')).toBeInViewport({ ratio: 1 });
+    await buyIsClickable(page);
+    await expect(page.locator('[data-pane="depth"]')).toBeInViewport({ ratio: 1 });
+    await page.locator('label:has([data-testid="kind-limit"])').click();
+    await page.getByTestId('ticket-limit').fill('80000.00');
+    await expect(page.getByTestId('review-button')).toBeEnabled();
+    await buyIsClickable(page);
+    expect(await problems(page)).toEqual([]);
+    // a placed order shows in the Open orders tab, with its count on the tab
+    await page.getByTestId('review-button').click();
+    await page.getByTestId('confirm-button').click();
+    await expect(page.getByTestId('result-accepted')).toBeVisible();
+    await page.getByTestId('result-close').click();
+    await expect(page.getByTestId('blotter-tab-orders')).toHaveText('Open orders (1)');
+    await page.getByTestId('blotter-tab-orders').click();
+    await expect(page.getByTestId('open-order-row')).toHaveCount(1);
+    // Alt+8 (Recent fills) brings a hidden blotter panel forward
+    await page.getByTestId('blotter-tab-positions').click();
+    await page.keyboard.press('Alt+8');
+    await expect(page.getByTestId('blotter-tab-fills')).toHaveAttribute('aria-pressed', 'true');
+  });
+}
+
+test('control: at 900 px and taller the blotter is not tabbed, all four panels are side by side', async ({
+  page,
+}) => {
+  await register(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await open(page);
+  await expect(page.getByTestId('blotter-tabs')).toBeHidden();
+  for (const pane of BLOTTER)
+    await expect(page.locator(`.term-blot [data-pane="${pane}"]`)).toBeVisible();
 });

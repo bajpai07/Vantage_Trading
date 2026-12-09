@@ -168,13 +168,15 @@ export function Landing({ demo, simulated }: { demo: boolean; simulated: boolean
                 [LANDING_FACTS.decimals, 'exact decimals for money, no floats'],
                 [
                   LANDING_FACTS.unitTests,
-                  `unit tests, plus ${LANDING_FACTS.integrationTests} integration`,
+                  `unit tests, plus ${LANDING_FACTS.integrationTests} integration and ${LANDING_FACTS.e2eTests} end-to-end`,
                 ],
                 [LANDING_FACTS.realOrders, 'real orders, ever'],
               ] as const
             ).map(([figure, label]) => (
               <div key={label} className="stat-cell flex items-baseline gap-2 px-3 py-2">
-                <dd className="num order-1 text-[20px] font-semibold text-text-0">{figure}</dd>
+                <dd className="num order-1 whitespace-nowrap text-[20px] font-semibold text-text-0">
+                  {figure}
+                </dd>
                 <dt className="order-2 text-[12px] text-text-2">{label}</dt>
               </div>
             ))}
