@@ -1041,9 +1041,10 @@
     grid-template-columns: minmax(0, 1fr) 430px 300px;
   }
 }
-@media (min-width: 1101px) and (max-height: 899px) {
+@media (min-width: 1101px) and (max-height: 959px) {
   /* a short window (M13 S7, D-137): the bottom blotter is one tabbed panel, so that the ticket, the book and the blotter's
-     own tab strip are all on the first screen at 1366x768 */
+     own tab strip are all on the first screen at 1366x768; up to 959 px high since the Orders panel was cut off at exactly
+     900 px (D-137, amended) */
   .term-grid {
     --blot-h: 168px;
     --upper-h: max(490px, calc(100dvh - var(--banner-h) - 129px - var(--blot-h)));

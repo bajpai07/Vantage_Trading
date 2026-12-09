@@ -160,12 +160,13 @@ test('control: the check reports an overlap, a cut control and a squeezed ticket
   expect(found).toContain('the ticket does not have its natural height');
 });
 
-// M13 S7 (D-137): on a window shorter than 900 px the bottom blotter is one tabbed panel, and the whole terminal, with the
+// M13 S7 (D-137, amended): on a window shorter than 960 px the bottom blotter is one tabbed panel, and the whole terminal, with the
 // blotter's own tab strip, fits the first screen.
 const BLOTTER = ['positions', 'orders', 'fills', 'ticks'] as const;
 for (const [width, height] of [
   [1366, 768],
   [1280, 800],
+  [1440, 900],
   [1280, 720],
 ] as const) {
   test(`${String(width)}x${String(height)}: a tabbed blotter, all four tabs on the first screen, BUY never hidden`, async ({
@@ -218,11 +219,11 @@ for (const [width, height] of [
   });
 }
 
-test('control: at 900 px and taller the blotter is not tabbed, all four panels are side by side', async ({
+test('control: at 960 px and taller the blotter is not tabbed, all four panels are side by side', async ({
   page,
 }) => {
   await register(page);
-  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.setViewportSize({ width: 1440, height: 960 });
   await open(page);
   await expect(page.getByTestId('blotter-tabs')).toBeHidden();
   for (const pane of BLOTTER)

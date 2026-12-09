@@ -129,6 +129,7 @@ test('buy, rest a limit order, cancel it, sell: markers, lines and strip follow 
   await expect.poll(async () => (await markers(page)).length).toBe(1);
   await expect.poll(async () => (await lines(page)).length).toBe(2);
 
+  await page.getByTestId('blotter-tab-orders').click(); // M13 close-out: 1440x900 has the tabbed blotter too
   await page.getByTestId('bottom-tab-open').click();
   await page.getByTestId('cancel-button').click();
   await expect.poll(async () => (await lines(page)).map((l) => l.kind)).toEqual(['position']);

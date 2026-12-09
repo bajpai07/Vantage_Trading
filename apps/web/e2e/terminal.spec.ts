@@ -522,6 +522,7 @@ test.describe('5. ticket, bottom panel and book still work end to end from the t
     await expect(page.getByTestId('bottom-tab-open')).toHaveText('Open orders (1)', {
       timeout: 20_000,
     });
+    await page.getByTestId('blotter-tab-orders').click(); // M13 close-out: 1440x900 has the tabbed blotter too
     await page.getByTestId('bottom-tab-open').click();
     await expect(page.getByTestId('open-order-row')).toHaveCount(1);
     await expect(page.getByTestId('open-order-held')).toHaveText('224.97475 cash');
@@ -538,7 +539,7 @@ test.describe('5. ticket, bottom panel and book still work end to end from the t
     );
 
     // from another instrument, the position row switches the terminal back to BTC-USD
-    await page.getByTestId('bottom-tab-positions').click();
+    await page.getByTestId('blotter-tab-positions').click();
     await page
       .getByTestId('watch-row')
       .filter({ hasText: 'AAPL' })
