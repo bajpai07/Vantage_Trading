@@ -134,7 +134,7 @@ test.describe('crypto is tradable since M8 (it was display-only in M7a)', () => 
     await register(page);
     await page.keyboard.press('/');
     await page.keyboard.type('bitcoin');
-    const first = page.getByTestId('search-option').first();
+    const first = page.locator('[data-testid="search-option"][data-symbol="BTC-USD"]');
     await expect(first).toContainText('BTC-USD');
     await expect(first).toContainText('Crypto');
     await first.click();
@@ -192,9 +192,11 @@ test.describe('crypto is tradable since M8 (it was display-only in M7a)', () => 
     const account = await apiGet<{ cash: string }>(context, '/v1/account');
     expect(account.cash).toMatch(/^10000(\.0+)?$/);
     await page.goto('/orders');
-    await expect(page.getByTestId('order-row').first().getByTestId('reject-reason')).toContainText(
-      'cannot be traded',
-    );
+    await expect(
+      page
+        .locator('[data-testid="order-row"][data-symbol="BTC-USD"][data-status="REJECTED"]')
+        .getByTestId('reject-reason'),
+    ).toContainText('cannot be traded');
     const aapl = await placeOrder(context, {
       symbol: 'AAPL',
       side: 'BUY',

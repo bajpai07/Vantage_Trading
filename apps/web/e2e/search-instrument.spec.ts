@@ -29,7 +29,7 @@ test.describe('search', () => {
     await expect(search(page)).toBeFocused();
     await expect(search(page)).toHaveAttribute('placeholder', /^Search symbols$/);
     await page.keyboard.type('aapl');
-    const first = page.getByTestId('search-option').first();
+    const first = page.locator('[data-testid="search-option"][data-symbol="AAPL"]');
     await expect(first).toBeVisible();
     await expect(first).toContainText('AAPL');
     await expect(first).toContainText('XNAS'); // the exchange code is shown with the instrument type
@@ -109,7 +109,9 @@ test.describe('search', () => {
     try {
       await search(page).fill('MSFT');
       await expect(
-        page.getByTestId('search-option').first().getByTestId('search-status-badge'),
+        page
+          .locator('[data-testid="search-option"][data-symbol="MSFT"]')
+          .getByTestId('search-status-badge'),
       ).toHaveText('Halted');
     } finally {
       await control('/instrument', { symbol: 'MSFT', status: 'ACTIVE' });

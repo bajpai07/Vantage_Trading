@@ -160,6 +160,8 @@ function RecentOrders({
               key={o.id}
               data-testid="recent-order"
               data-status={o.status}
+              data-order-id={o.id}
+              data-side={o.side}
               className="py-1 text-[length:var(--fs-label)]"
             >
               <span className="num text-text-2">{formatUtcShort(o.createdAt)}</span>{' '}

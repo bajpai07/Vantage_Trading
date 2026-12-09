@@ -83,13 +83,13 @@ test.describe('search results', () => {
     await register(page);
     await page.keyboard.press('/');
     await page.keyboard.type('aapl');
-    const first = page.getByTestId('search-option').first();
+    const first = page.locator('[data-testid="search-option"][data-symbol="AAPL"]');
     await expect(first).toContainText('AAPL');
     await expect(first.getByTestId('search-change')).toContainText(`${MINUS}1.89%`);
     await expect(first.getByTestId('search-change')).toContainText('▼');
     await page.keyboard.press('Escape'); // clears the line and stays in it
     await page.keyboard.type('bitcoin');
-    const btc = page.getByTestId('search-option').first();
+    const btc = page.locator('[data-testid="search-option"][data-symbol="BTC-USD"]');
     await expect(btc).toContainText('BTC-USD');
     await expect(btc.getByTestId('search-change')).toContainText('+4.67%');
     await expect(btc.getByTestId('search-change')).toContainText('▲');

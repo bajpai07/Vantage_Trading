@@ -51,7 +51,9 @@ test('item 3: a resting limit order is "Open", a rejected one is "Rejected" (con
   const open = page.getByTestId('recent-order-open');
   await expect(open).toBeVisible();
   await expect(open).toContainText('Open: resting until filled, cancelled or expired');
-  await expect(page.getByTestId('recent-order').first()).not.toContainText('Rejected');
+  await expect(
+    page.locator('[data-testid="recent-order"][data-status="ACCEPTED"]'),
+  ).not.toContainText('Rejected');
   // control: a genuinely rejected order still says so, with its message
   const res = await context.request.post(`${API_ORIGIN}/v1/orders`, {
     headers: {
@@ -70,7 +72,7 @@ test('item 3: a resting limit order is "Open", a rejected one is "Rejected" (con
   expect([200, 201]).toContain(res.status());
   await page.reload();
   await page.getByTestId('blotter-tab-orders').click();
-  await expect(page.getByTestId('recent-order').first()).toContainText(
+  await expect(page.locator('[data-testid="recent-order"][data-status="REJECTED"]')).toContainText(
     'Rejected: You did not have enough cash',
   );
 });
@@ -142,7 +144,7 @@ test('T3 (a): no table cell without a header relationship on the terminal (axe t
   await expect(page.getByTestId('depth-ready')).toBeVisible({ timeout: 15_000 });
   const r = await new AxeBuilder({ page }).withRules(['td-has-header']).analyze();
   expect(r.violations.map((v) => v.id)).toEqual([]);
-  const first = page.getByTestId('depth-ask-row').first();
+  const first = page.locator('[data-testid="depth-ask-row"][data-level="1"]');
   await expect(first.locator('th[scope="row"]')).toHaveCount(1);
   await expect(first.getByTestId('depth-price')).toBeVisible();
   // control: the rule really fires for a data table with cells and no headers

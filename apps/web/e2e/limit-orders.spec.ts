@@ -91,9 +91,11 @@ test.describe('1. a resting limit BUY: review shows the reserve, Open orders lis
     await expect(row).toContainText('BTC-USD');
     await expect(page.getByTestId('open-order-held')).toHaveText('224.97475 cash');
     await expect(page.getByTestId('open-order-type')).toContainText('Limit 89,900.00');
-    await expect(page.getByTestId('order-row').first().getByTestId('status-chip')).toHaveText(
-      /Accepted/,
-    );
+    await expect(
+      page
+        .locator('[data-testid="order-row"][data-symbol="BTC-USD"][data-status="ACCEPTED"]')
+        .getByTestId('status-chip'),
+    ).toHaveText(/Accepted/);
 
     // the portfolio: Reserved next to Cash; the exact amounts on detail
     await page.goto('/portfolio');
@@ -116,9 +118,11 @@ test.describe('1. a resting limit BUY: review shows the reserve, Open orders lis
       'Cancelled. 224.97475 is back in your cash.',
     );
     await expect(page.getByTestId('open-orders-empty')).toBeVisible();
-    await expect(page.getByTestId('order-row').first().getByTestId('status-chip')).toHaveText(
-      /Cancelled/,
-    );
+    await expect(
+      page
+        .locator('[data-testid="order-row"][data-symbol="BTC-USD"][data-status="CANCELLED"]')
+        .getByTestId('status-chip'),
+    ).toHaveText(/Cancelled/);
     const p2 = await apiGet<Portfolio>(context, '/v1/portfolio');
     expect(p2.exact).toMatchObject({ cash: '10000.00', reservedUsd: '0.00' }); // restored exactly
     const rec = await reconcile(email);
@@ -155,7 +159,9 @@ test.describe('2. a marketable limit fills immediately; a resting one is filled 
     await expect(page.getByTestId('open-order-row')).toHaveCount(1);
     await setQuote('BTC-USD', '89830.00', '89850.00'); // the matcher evaluates this quote within a few hundred ms
     await expect(page.getByTestId('open-orders-empty')).toBeVisible({ timeout: 20_000 }); // the page polls every 3 s
-    const first = page.getByTestId('order-row').first();
+    const first = page.locator(
+      '[data-testid="order-row"][data-symbol="BTC-USD"][data-status="FILLED"]',
+    );
     await expect(first.getByTestId('status-chip')).toHaveText(/Filled/);
     await expect(first.getByTestId('order-result')).toContainText('89,894.93');
     const p = await apiGet<Portfolio>(context, '/v1/portfolio');

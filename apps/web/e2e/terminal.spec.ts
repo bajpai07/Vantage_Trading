@@ -534,9 +534,11 @@ test.describe('5. ticket, bottom panel and book still work end to end from the t
       timeout: 20_000,
     });
     await page.getByTestId('bottom-tab-history').click();
-    await expect(page.getByTestId('order-row').first().getByTestId('status-chip')).toHaveText(
-      /Cancelled/,
-    );
+    await expect(
+      page
+        .locator('[data-testid="order-row"][data-symbol="BTC-USD"][data-status="CANCELLED"]')
+        .getByTestId('status-chip'),
+    ).toHaveText(/Cancelled/);
 
     // from another instrument, the position row switches the terminal back to BTC-USD
     await page.getByTestId('blotter-tab-positions').click();

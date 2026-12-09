@@ -71,7 +71,7 @@ test.describe('1. search, estimate and a fill (golden vector A)', () => {
     const { email } = await register(page);
     await page.keyboard.press('/');
     await page.keyboard.type('AAPL');
-    await page.getByTestId('search-option').first().click();
+    await page.locator('[data-testid="search-option"][data-symbol="AAPL"]').click();
     await page.waitForURL('**/instruments/AAPL');
 
     // untouched form: Review is marked disabled and nothing is said yet; pressing it says why

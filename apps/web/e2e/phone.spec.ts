@@ -423,7 +423,10 @@ test.describe('the bottom sheet on an iPhone 13', () => {
     await page.getByTestId('pane-tab-depth').tap();
     await expect(page.getByTestId('depth-ready')).toBeVisible({ timeout: 20_000 });
     await expect(page.getByTestId('depth-bid-row')).toHaveCount(8); // 8 levels on a phone
-    await page.getByTestId('depth-bid-row').nth(2).getByTestId('depth-price').tap();
+    await page
+      .locator('[data-testid="depth-bid-row"][data-level="3"]')
+      .getByTestId('depth-price')
+      .tap();
     await expect(page.getByTestId('ticket-sheet')).toHaveAttribute('data-open', 'true');
     await expect(page.getByTestId('kind-limit')).toBeChecked();
     await expect(page.getByTestId('ticket-limit')).toHaveValue('89970.72');

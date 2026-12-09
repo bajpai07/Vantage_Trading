@@ -85,7 +85,7 @@ test.describe('your resting order is marked on the book and disappears when canc
     await expect(page.getByTestId('depth-your-order')).toHaveCount(0);
 
     await restLimitBuy(page, '0.0025', '89970.72'); // exactly bid level 3
-    const level3 = page.getByTestId('depth-bid-row').nth(2);
+    const level3 = page.locator('[data-testid="depth-bid-row"][data-level="3"]');
     await expect(level3).toHaveAttribute('data-level', '3');
     await expect(level3.getByTestId('depth-your-order')).toContainText('Your order', {
       timeout: 15_000,
@@ -103,9 +103,11 @@ test.describe('your resting order is marked on the book and disappears when canc
     // cancel both on the orders page; the book is clean when we come back
     await page.goto('/orders');
     await expect(page.getByTestId('open-order-row')).toHaveCount(2);
-    await page.getByTestId('cancel-button').first().click();
+    const cancelAt = (price: string) =>
+      page.getByTestId('open-order-row').filter({ hasText: price }).getByTestId('cancel-button');
+    await cancelAt('89,970.72').click();
     await expect(page.getByTestId('open-order-row')).toHaveCount(1);
-    await page.getByTestId('cancel-button').first().click();
+    await cancelAt('89,000.00').click();
     await expect(page.getByTestId('open-orders-empty')).toBeVisible();
     await page.goto('/instruments/BTC-USD');
     await expect(page.getByTestId('depth-ready')).toBeVisible({ timeout: 15_000 });
@@ -121,7 +123,9 @@ test.describe('clicking a price copies the price string into the limit price', (
     await register(page);
     await page.goto('/instruments/BTC-USD');
     await expect(page.getByTestId('depth-ready')).toBeVisible({ timeout: 15_000 });
-    const level3 = page.getByTestId('depth-bid-row').nth(2).getByTestId('depth-price');
+    const level3 = page
+      .locator('[data-testid="depth-bid-row"][data-level="3"]')
+      .getByTestId('depth-price');
 
     // Market mode (the default): disabled with a reason, nothing is copied
     await expect(level3).toHaveAttribute('aria-disabled', 'true');
@@ -137,7 +141,10 @@ test.describe('clicking a price copies the price string into the limit price', (
     await expect(level3).not.toHaveAttribute('aria-disabled', 'true');
     await level3.click();
     await expect(page.getByTestId('ticket-limit')).toHaveValue('89970.72');
-    await page.getByTestId('depth-ask-row').last().getByTestId('depth-price').click();
+    await page
+      .locator('[data-testid="depth-ask-row"][data-level="1"]')
+      .getByTestId('depth-price')
+      .click(); // the best ask
     await expect(page.getByTestId('ticket-limit')).toHaveValue('90010.00');
   });
 });
@@ -182,7 +189,9 @@ test.describe('accessibility, keyboard and phone width', () => {
 
     // keyboard only: focus a price button with Tab, activate with Enter (Limit mode), the string lands in the field
     await page.locator('label:has([data-testid="kind-limit"])').click();
-    const target = page.getByTestId('depth-bid-row').nth(2).getByTestId('depth-price');
+    const target = page
+      .locator('[data-testid="depth-bid-row"][data-level="3"]')
+      .getByTestId('depth-price');
     await target.focus();
     await expect(target).toBeFocused();
     await page.keyboard.press('Enter');

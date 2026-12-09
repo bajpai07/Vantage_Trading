@@ -262,6 +262,9 @@ export function OrdersList({
                 <li
                   key={o.id}
                   data-testid="open-order-row"
+                  data-order-id={o.id}
+                  data-symbol={o.symbol}
+                  data-side={o.side}
                   className="well p-3 text-[length:var(--fs-body)]"
                 >
                   <div className="flex items-center justify-between gap-3">
@@ -289,6 +292,7 @@ export function OrdersList({
                   <button
                     type="button"
                     data-testid="cancel-button"
+                    data-order-id={o.id}
                     disabled={busy.has(o.id)}
                     aria-busy={busy.has(o.id)}
                     aria-label={`Cancel ${o.side === 'BUY' ? 'buy' : 'sell'} ${formatQty(o.qty)} ${o.symbol} limit order`}
@@ -337,7 +341,13 @@ export function OrdersList({
                 </thead>
                 <tbody>
                   {openOrders.map((o) => (
-                    <tr key={o.id} data-testid="open-order-row">
+                    <tr
+                      key={o.id}
+                      data-testid="open-order-row"
+                      data-order-id={o.id}
+                      data-symbol={o.symbol}
+                      data-side={o.side}
+                    >
                       <td className="num al whitespace-nowrap text-text-2">
                         {formatUtcShort(o.createdAt)}
                       </td>
@@ -367,6 +377,7 @@ export function OrdersList({
                         <button
                           type="button"
                           data-testid="cancel-button"
+                          data-order-id={o.id}
                           disabled={busy.has(o.id)}
                           aria-busy={busy.has(o.id)}
                           aria-label={`Cancel ${o.side === 'BUY' ? 'buy' : 'sell'} ${formatQty(o.qty)} ${o.symbol} limit order`}
@@ -400,6 +411,9 @@ export function OrdersList({
                   key={o.id}
                   data-testid="order-row"
                   data-status={o.status}
+                  data-order-id={o.id}
+                  data-symbol={o.symbol}
+                  data-side={o.side}
                   className="well p-3 text-[length:var(--fs-body)]"
                 >
                   <div className="flex items-baseline justify-between gap-3">
@@ -484,7 +498,14 @@ export function OrdersList({
                 </thead>
                 <tbody>
                   {rows.map((o) => (
-                    <tr key={o.id} data-testid="order-row" data-status={o.status}>
+                    <tr
+                      key={o.id}
+                      data-testid="order-row"
+                      data-status={o.status}
+                      data-order-id={o.id}
+                      data-symbol={o.symbol}
+                      data-side={o.side}
+                    >
                       <td className="num al whitespace-nowrap text-text-2">
                         {formatUtcShort(o.createdAt)}
                       </td>
