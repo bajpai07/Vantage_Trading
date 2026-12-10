@@ -1,0 +1,54 @@
+# Render Blueprint for the VANTAGE demo (M14a). Steps and the values to type: docs/DEPLOY_RENDER.md.
+# The database is NOT here: it is a Neon project, reached over its DIRECT connection string (D-142).
+# `sync: false` values are typed into the Render dashboard when the Blueprint is first created; none of them is in Git.
+services:
+  - type: web
+    name: vantage-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    autoDeployTrigger: 'off'
+    healthCheckPath: /health
+    envVars:
+      - { key: RENDER_TARGET, value: api }
+      - { key: APP_ENV, value: production }
+      - { key: LOG_LEVEL, value: info }
+      - { key: PORT, value: '4000' }
+      - { key: LISTEN_HOST, value: 0.0.0.0 }
+      - { key: DATABASE_URL, sync: false }
+      - { key: WEB_ORIGIN, sync: false }
+      - { key: COOKIE_SECURE, value: 'true' }
+      - { key: MARKET_DATA_SOURCE, value: SIM }
+      - { key: DEMO_MODE, value: 'true' }
+      - { key: SIM_SESSION, value: ALWAYS_OPEN }
+      - { key: CRYPTO_FEED, value: sim }
+      - { key: MATCHER, value: 'on' }
+      - { key: TRADING_ENABLED, value: 'true' }
+      - { key: CANDLE_WORKERS, value: '0' }
+      - { key: TRUSTED_PROXY_CIDRS, value: none }
+      # D-141: high for the first deploy; lower it once visitor addresses are confirmed
+      - { key: REGISTER_RATE_LIMIT_PER_HOUR, value: '200' }
+      - { key: PROXY_SHARED_SECRET, generateValue: true }
+
+  - type: web
+    name: vantage-web
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    autoDeployTrigger: 'off'
+    healthCheckPath: /login
+    envVars:
+      - { key: RENDER_TARGET, value: web }
+      - { key: APP_ENV, value: production }
+      - { key: PORT, value: '3000' }
+      - { key: API_BASE_URL, sync: false }
+      - { key: TRUST_FORWARDED_FOR, value: 'false' }
+      - { key: DEMO_ACCOUNTS, value: 'on' }
+      - { key: ALLOW_INDEXING, value: 'off' }
+      - { key: CLIENT_IP_HEADER, value: cf-connecting-ip }
+      - key: PROXY_SHARED_SECRET
+        fromService: { type: web, name: vantage-api, envVarKey: PROXY_SHARED_SECRET }

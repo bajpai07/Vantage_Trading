@@ -6,6 +6,8 @@
 # No secret is used at build time: nothing is read from the environment and no .env file is copied (see .dockerignore).
 # Base image: Node 22.19.0 on Debian bookworm-slim, pinned by tag AND digest (the digest was read with `docker image inspect`).
 ARG NODE_IMAGE=node:22.19.0-bookworm-slim@sha256:4a4884e8a44826194dff92ba316264f392056cbe243dcc9fd3551e71cea02b90
+# For hosts that cannot choose a stage (Render): a build without --target ends at this stage. `api`, `web` or `migrate`.
+ARG RENDER_TARGET=migrate
 
 # ---- base: Node and the pinned pnpm (the version of package.json "packageManager") -------------------------------------------
 FROM ${NODE_IMAGE} AS base
@@ -20,7 +22,16 @@ WORKDIR /repo
 COPY . .
 RUN --mount=type=cache,target=/pnpm/store,id=pnpm-store \
     pnpm install --frozen-lockfile --store-dir /pnpm/store
-RUN pnpm turbo run build --filter=@vantage/api... --filter=web...
+# The web build fixes its response headers (HSTS when APP_ENV is staging or production), so it needs APP_ENV here. None of the
+# three is a secret. Unset (compose, local) means a local build. The two placeholders only satisfy the config check of a build
+# that does not pass them (the api service): the web app reads both again at run time and refuses to start without them.
+ARG APP_ENV
+ARG API_BASE_URL
+ARG TRUST_FORWARDED_FOR
+RUN if [ "$APP_ENV" = production ] || [ "$APP_ENV" = staging ] ; then \
+      export API_BASE_URL="${API_BASE_URL:-http://build-placeholder.invalid}" TRUST_FORWARDED_FOR="${TRUST_FORWARDED_FOR:-false}" ; \
+    fi ; \
+    pnpm turbo run build --filter=@vantage/api... --filter=web...
 # Self-contained, production-only copies of the three deployables (pnpm deploy resolves the workspace packages).
 RUN pnpm --filter @vantage/api deploy --prod --legacy /out/api \
  && pnpm --filter web deploy --prod --legacy /out/web \
@@ -81,3 +92,6 @@ COPY --from=build --chown=node:node /out/migrate /app
 USER node
 # DATABASE_MIGRATOR_URL comes from the environment of the compose service (never from the image)
 CMD ["node", "tools/migrate.mjs", "up"]
+
+# ---- the stage named by the build argument RENDER_TARGET (must stay last) -------------------------------------------------
+FROM ${RENDER_TARGET} AS selected
