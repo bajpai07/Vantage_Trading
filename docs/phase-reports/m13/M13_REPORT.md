@@ -528,3 +528,21 @@ Total blocking time on the terminal fell from about 700 ms to 110 to 400 ms. **O
 **Source change (attributes only).** The order rows (cards and table, open and history), the cancel buttons and the instrument page's recent orders now carry `data-order-id`, and the order rows also `data-symbol` and `data-side` (`data-status` was already there). The ids are the ones the API already sends; no behaviour or text changed.
 
 **Assertions changed:** the selectors in the sites marked "Changed" above; each test still checks the same text, counts and URLs. Searches for `data-symbol` and `data-status` are exact, so a test fails if the wrong row would have been picked.
+
+### Close-out: final test results
+
+One uninterrupted run from a clean build on 2026-12-10 (12:56 to 13:24, no sleep or clock events), started only after `prettier --check .` passed: format, lint, typecheck and build pass; **unit 1,526 passed (71 files); integration 574 passed, 5 skipped (46 files passed, 4 skipped); end to end 250 of 250, plus 3 of 3 in the always-open configuration.** The landing page and `docs/FACTS.md` carry these numbers.
+
+Runs after the close-out commits that are not counted: one stopped after the laptop slept (lid or power button); one that failed the format check on `docs/FACTS.md` (an edit after formatting; every test passed); one with every step passing but a 75 second sleep (low battery) in the middle.
+
+### Open items after the close-out
+
+These replace the S7 list above (its items 1, 3 and 5 are done).
+
+1. D-138 (PROPOSED) waits for approval.
+2. One cold-start Lighthouse run of the landing page scored 89; the other eight were 92 to 100.
+3. The signed-in screens still ship the schema library, because they check every answer against the contracts (by design).
+4. The depth book and watchlist are short on windows under 960 px high (D-137 trade-off).
+5. Not built: chart and equity range buttons, status footer, ledger invariants I8 and I9.
+6. The counts on the landing page must be updated together with `docs/FACTS.md` whenever tests are added.
+7. The merge checklist above still applies. Nothing was pushed or merged.

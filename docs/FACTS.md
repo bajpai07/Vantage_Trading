@@ -20,11 +20,11 @@ VANTAGE is a trading simulator for practice: an account starts with $10,000 of v
 
 Fresh clone of commit `66f9940` (the last M11 code commit, branch `phase/m11-polish`), M11 report section 5. Each step was run in a window with no machine sleep (the Windows System log is checked). For comparison the M9b fresh clone had 1,387 unit, 541 integration and 154 + 1 end-to-end tests.
 
-| Layer       | Result                                                                                                                                                      | Reproduce                                     |
-| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| Unit        | 70 files, **1,524 tests**, all passed (M13 S7, `phase/m13-terminal`; one uninterrupted run from a clean build, not a fresh clone)                           | `pnpm test:unit` (also part of `pnpm verify`) |
-| Integration | 46 files plus 4 skipped files, **574 passed, 5 skipped** (M13 S7, same run)                                                                                 | `pnpm test:integration`                       |
-| End to end  | **249 passed** (default profile: desktop and phone projects) and **3 passed** (always-open) (M13 S7, same run); see the M13 report for the five repeat runs | `pnpm --filter web test:e2e`                  |
+| Layer       | Result                                                                                                                                                             | Reproduce                                     |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------- |
+| Unit        | 71 files, **1,526 tests**, all passed (M13 close-out, `phase/m13-terminal`; one uninterrupted run from a clean build, not a fresh clone)                           | `pnpm test:unit` (also part of `pnpm verify`) |
+| Integration | 46 files plus 4 skipped files, **574 passed, 5 skipped** (M13 close-out, same run)                                                                                 | `pnpm test:integration`                       |
+| End to end  | **250 passed** (default profile: desktop and phone projects) and **3 passed** (always-open) (M13 close-out, same run); see the M13 report for the five repeat runs | `pnpm --filter web test:e2e`                  |
 
 ### 2.2 Benchmarks (not gates; Windows 11 with Docker Desktop, noisy machine, real HTTP and Postgres)
 
