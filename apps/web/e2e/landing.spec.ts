@@ -47,8 +47,10 @@ for (const [width, height] of [
     await expect(second).toHaveAttribute('aria-expanded', 'true');
     await expect(first).toHaveAttribute('aria-expanded', 'false');
     await expect(main).toContainText('idempotency key');
-    // M13 S6: the picture of the terminal is gone; "Try the demo" is the one primary action, and the page is short
+    // M13 S6/S6b: no drawn mock; since D-139 the hero is a real screenshot labelled "Simulated data" (hidden on a phone);
+    // "Try the demo" is the one primary action, and the page is short
     await expect(page.getByTestId('landing-mockup')).toHaveCount(0);
+    await expect(page.getByTestId('example-ledger')).toContainText('Example entry');
     await expect(page.getByTestId('demo-button')).toBeVisible();
     await expect(page.getByTestId('demo-button')).toHaveCSS('background-color', 'rgb(255, 176, 0)');
     const tall = await page.evaluate(() => document.documentElement.scrollHeight);
@@ -182,5 +184,42 @@ for (const [width, height] of [
         }),
     );
     expect(cls).toBeLessThan(0.1);
+  });
+}
+
+// M13 S6b (D-139): the real terminal screenshot on the home, sign-in and register pages
+for (const path of ['/', '/login', '/register']) {
+  for (const [width, height] of [
+    [1440, 900],
+    [1280, 800],
+  ] as const) {
+    test(`${path} at ${String(width)}x${String(height)}: the terminal picture is loaded, labelled and on the first screen`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto(path);
+      const shot = page.getByTestId('hero-shot');
+      await expect(shot).toContainText('Simulated data');
+      const img = shot.getByRole('img', { name: /VANTAGE terminal with simulated data/ });
+      await expect(img).toHaveAttribute('width', '1440');
+      await expect(img).toHaveAttribute('height', '900');
+      await expect
+        .poll(() => img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth >= i.width))
+        .toBe(true);
+      expect(await img.evaluate((i: HTMLImageElement) => i.currentSrc)).toMatch(
+        /\/_next\/static\/.*\.avif$/,
+      );
+      await expect(shot).toBeInViewport({ ratio: path === '/' ? 0.9 : 1 });
+      await expect(page.getByTestId('example-ledger')).toBeInViewport({ ratio: 1 });
+    });
+  }
+  test(`${path} on a phone: no terminal picture is shown or downloaded`, async ({ page }) => {
+    const images: string[] = [];
+    page.on('request', (r) => /terminal-\d+.*\.(avif|webp)/.test(r.url()) && images.push(r.url()));
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(path);
+    await page.waitForLoadState('networkidle');
+    await expect(page.getByTestId('hero-shot')).toBeHidden();
+    expect(images).toEqual([]);
   });
 }

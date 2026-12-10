@@ -5,6 +5,6 @@ export const LANDING_FACTS = {
   decimals: '8 dp',
   unitTests: '1,526',
   integrationTests: '574',
-  e2eTests: '250',
+  e2eTests: '259',
   realOrders: '0',
 } as const;

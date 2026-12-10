@@ -546,3 +546,39 @@ These replace the S7 list above (its items 1, 3 and 5 are done).
 5. Not built: chart and equity range buttons, status footer, ledger invariants I8 and I9.
 6. The counts on the landing page must be updated together with `docs/FACTS.md` whenever tests are added.
 7. The merge checklist above still applies. Nothing was pushed or merged.
+
+## S6b: the terminal picture on sign-in, register and the home page (D-139, PROPOSED)
+
+Feedback after S6: the left side of the sign-in page was mostly empty. A real screenshot of the terminal (sample-activity demo account: candles, fill markers, position line, depth, positions) now fills it, in a thin frame labelled "Simulated data", with the example ledger entry as a small proof directly under it. The home page has the same picture beside the headline; its "How it works: the ledger" panel moved to the row of panels below. "Try the demo" stays the amber primary action.
+
+- **Image:** `tools/build-hero-shot.mjs` regenerates it from a running build. AVIF (37, 78, 108 KB) and WebP (48, 92, 145 KB) in 720, 1080 and 1440 px, with real width and height, high priority on the home page. Below 1024 px it is hidden and not downloaded.
+- **Not `next/image`:** image optimisation is off so that `sharp` is never shipped (D-116), and without it `next/image` makes no responsive sizes; a `<picture>` does.
+- **D-139 amends D-120 too:** D-120 said the home page holds no price; the picture shows the simulated prices and figures of a throwaway demo account.
+
+**Text (no claim left the site):**
+
+| Where             | Before                                                                                                                                                  | After                                                                                                                                                                                      |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Sign-in paragraph | "Start with $10,000 of virtual cash. Every trade is posted to an exact, auditable ledger, so your balance always adds up."                              | "Every trade posts to an exact, auditable ledger: balances always add up." (one line)                                                                                                      |
+| Sign-in chips     | Virtual $10,000, Auditable ledger, Prices labelled SIM                                                                                                  | one line: Virtual $10,000, Prices labelled SIM ("auditable ledger" is in the paragraph)                                                                                                    |
+| Home paragraph    | "Start with $10,000 of virtual cash and trade crypto, stocks and ETFs at market and limit prices. Every trade is posted to an exact, auditable ledger." | "Trade crypto, stocks and ETFs with $10,000 of virtual cash." Market and limit orders stay in "Order types"; the ledger claim stays in the line above the headline and in the ledger panel |
+| Home ledger panel | "An illustration of one trade. Reconcile compares …"                                                                                                    | the reconcile sentence is in the panel text; the entry keeps its "Example entry" label                                                                                                     |
+
+Screenshots: `s6b-signin-*`, `s6b-register-*`, `s6b-landing-*` (`-before.png`, `-after.png`) at 1440x900, 1280x800 and 390x844.
+
+**Lighthouse, mobile (production build in Docker).** Accessibility 100 and CLS 0 in every run. Performance:
+
+| Runs                                                                       | Landing                                | Sign-in                                |
+| -------------------------------------------------------------------------- | -------------------------------------- | -------------------------------------- |
+| First set of 3                                                             | 80, 100, 100                           | 92, 76, 79                             |
+| Second set of 3                                                            | 87, 96, 96                             | 82, 98, 91                             |
+| Alternating with the build before S6b, 7 each, after a warm-up: **before** | 83, 94, 98, 99, 92, 96, 87 (median 94) | 93, 92, 83, 89, 93, 81, 92 (median 92) |
+| the same, **after**                                                        | 90, 94, 98, 99, 97, 96, 94 (median 96) | 89, 88, 93, 89, 92, 90, 92 (median 90) |
+
+**Sign-in is not reliably 90 or more** (4 of 7 runs, before and after S6b alike): total blocking time of the sign-in form's script (hydration and the schema library for field checks), with the machine's own noise on top. S6b adds no script to it and the phone downloads no picture. Loading the form's schemas on submit, as D-138 does elsewhere, is the likely fix; not done here.
+
+**Changed assertions:** `landing.spec.ts` also checks the example entry; new tests for the picture (loaded, labelled, on the first screen at 1440x900 and 1280x800; neither shown nor downloaded on a phone), 9 in all.
+
+### S6b: test results
+
+One uninterrupted run from a clean build on 2026-12-10 (20:57 to 21:31, no sleep or clock events), started only after `prettier --check .` passed: format, lint, typecheck and build pass; **unit 1,526 passed (71 files); integration 574 passed, 5 skipped (46 files passed, 4 skipped); end to end 259 of 259, plus 3 of 3 in the always-open configuration.** An earlier attempt is not counted: the laptop slept (lid or power button) a few minutes in, and two timing benchmarks failed because of it.

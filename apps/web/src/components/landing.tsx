@@ -1,13 +1,14 @@
 // The public home page for signed-out visitors (M12, D-120; made short and dense in M13 S6, D-136). Static content: no account
 // data, no price, no request of its own except the demo button. Every claim is one docs/FACTS.md or the About page supports;
-// claims about simulated prices or the demo button appear only when the server says they are true here. The example ledger
-// entry is an illustration with its own label.
+// claims about simulated prices or the demo button appear only when the server says they are true here. The hero picture is a
+// screenshot of the terminal with simulated data (D-139); the example ledger entry beside it is an illustration with its own label.
 import Link from 'next/link';
 import { LANDING_FACTS } from '../lib/landing-facts';
 import { Brand } from './brand';
 import { DemoButton } from './demo-button';
 import { ExampleLedger } from './decor';
 import { Faq } from './faq';
+import { HeroShot } from './hero-shot';
 import { CheckCircleIcon, ShieldIcon } from './icons';
 import { PfPanel } from './pf-panel';
 
@@ -85,7 +86,7 @@ export function Landing({ demo, simulated }: { demo: boolean; simulated: boolean
 
         <section
           aria-labelledby="hero-title"
-          className="grid gap-2 py-3 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:py-4"
+          className="grid gap-2 py-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:py-4"
         >
           <div className="flex flex-col justify-center px-1 py-2 lg:px-4 lg:py-6">
             <p className="lbl inline-flex items-center gap-2 !text-accent">
@@ -100,9 +101,8 @@ export function Landing({ demo, simulated }: { demo: boolean; simulated: boolean
               <br />
               <span className="text-accent">Risk nothing.</span>
             </h1>
-            <p className="mt-3 max-w-[520px] text-[15px] leading-6 text-text-2">
-              Start with $10,000 of virtual cash and trade crypto, stocks and ETFs at market and
-              limit prices. Every trade is posted to an exact, auditable ledger.
+            <p className="mt-3 text-[14px] leading-6 text-text-2">
+              Trade crypto, stocks and ETFs with $10,000 of virtual cash.
             </p>
             <div className="mt-5 max-w-[440px]">
               {demo ? (
@@ -128,36 +128,10 @@ export function Landing({ demo, simulated }: { demo: boolean; simulated: boolean
             </ul>
           </div>
 
-          <PfPanel n={1} id="ledger" title="How it works: the ledger" meta="Illustration">
-            <div className="px-3 py-3">
-              <figure className="m-0">
-                <div className="well px-3 py-2">
-                  <ExampleLedger />
-                </div>
-                <figcaption className="mt-2 text-[12px] leading-5 text-text-2">
-                  An illustration of one trade. Reconcile compares balances with their entries with
-                  zero tolerance: any difference fails the check.
-                </figcaption>
-              </figure>
-              <p className="mt-3 max-w-[520px] text-[13px] leading-5 text-text-1">
-                Every trade is a ledger transaction whose entries sum to zero. Entries are
-                append-only, enforced inside the database, and a reconcile check verifies every
-                balance against them.
-              </p>
-              <ul className="mt-2 flex flex-col gap-1 text-[13px] text-text-1">
-                {[
-                  'A retried order is never filled twice',
-                  '50 parallel buys on one account: no overspend',
-                  'Partial sales add back to the exact cost',
-                ].map((t) => (
-                  <li key={t} className="flex items-center gap-2">
-                    <CheckCircleIcon size={14} className="shrink-0 text-up" />
-                    {t}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </PfPanel>
+          <div className="flex min-w-0 flex-col justify-center gap-2">
+            <HeroShot priority />
+            <ExampleLedger />
+          </div>
         </section>
 
         <section aria-label="In figures" className="border-y border-line bg-bg-1">
@@ -183,7 +157,29 @@ export function Landing({ demo, simulated }: { demo: boolean; simulated: boolean
           </dl>
         </section>
 
-        <div className="grid gap-2 bg-gap pt-2 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-2 bg-gap pt-2 md:grid-cols-2 xl:grid-cols-4">
+          <PfPanel n={1} id="ledger" title="How it works: the ledger" meta="Double entry">
+            <div className="px-3 py-2">
+              <p className="text-[13px] leading-5 text-text-1">
+                Every trade is a ledger transaction whose entries sum to zero. Entries are
+                append-only, enforced inside the database, and a reconcile check verifies every
+                balance against them with zero tolerance: any difference fails the check.
+              </p>
+              <ul className="mt-2 flex flex-col gap-1 text-[13px] text-text-1">
+                {[
+                  'A retried order is never filled twice',
+                  '50 parallel buys on one account: no overspend',
+                  'Partial sales add back to the exact cost',
+                ].map((t) => (
+                  <li key={t} className="flex items-center gap-2">
+                    <CheckCircleIcon size={14} className="shrink-0 text-up" />
+                    {t}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </PfPanel>
+
           <PfPanel n={2} id="order-types" title="Order types" meta="Simulated">
             <dl className="text-[13px] leading-5">
               <Item title="Market orders">
@@ -223,12 +219,7 @@ export function Landing({ demo, simulated }: { demo: boolean; simulated: boolean
             </dl>
           </PfPanel>
 
-          <PfPanel
-            n={4}
-            id="faq"
-            title="Questions, answered"
-            className="md:col-span-2 lg:col-span-1"
-          >
+          <PfPanel n={4} id="faq" title="Questions, answered">
             <Faq items={questions} />
           </PfPanel>
         </div>
