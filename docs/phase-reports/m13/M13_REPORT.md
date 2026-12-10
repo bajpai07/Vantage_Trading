@@ -487,7 +487,7 @@ The tabs now apply from 1101 px wide and below 960 px high (was 900), so the Ord
 
 **What I found.** `instrumentation-client.ts` imported zod only to call `z.config({ jitless: true })` (the CSP has no `eval`). That import runs on every page, so the whole library (a 105 KB script, 30 KB gzip) was in the first-load script of every route, the signed-out home page included. Two more imports (the error schema in `api-core`, the sign-up answer schema in the demo button) kept it there. The first guess in the S7 section (zod and the contracts cost most of the blocking time) was only partly right: in the Lighthouse trace the library cost about 80 ms of the terminal's blocking time; most of the rest is React rendering.
 
-**What I changed (D-138, PROPOSED).** The flag is set on `globalThis.__zod_globalConfig` (the object zod reads, and creates only when it is missing), so zod is no longer imported at start-up; a unit test checks that this version of zod reads it and that the file does not import zod. `api-core` loads the error schema when a request fails; the demo button loads its answer schema when clicked. Every response is still validated against the contracts; nothing in the contracts or the API changed.
+**What I changed (D-138, APPROVED).** The flag is set on `globalThis.__zod_globalConfig` (the object zod reads, and creates only when it is missing), so zod is no longer imported at start-up; a unit test checks that this version of zod reads it and that the file does not import zod. `api-core` loads the error schema when a request fails; the demo button loads its answer schema when clicked. Every response is still validated against the contracts; nothing in the contracts or the API changed.
 
 **JavaScript sent to the browser (production build in Docker, decoded / gzip):**
 
@@ -539,7 +539,7 @@ Runs after the close-out commits that are not counted: one stopped after the lap
 
 These replace the S7 list above (its items 1, 3 and 5 are done).
 
-1. D-138 (PROPOSED) waits for approval.
+1. D-138 is APPROVED (M14a).
 2. One cold-start Lighthouse run of the landing page scored 89; the other eight were 92 to 100.
 3. The signed-in screens still ship the schema library, because they check every answer against the contracts (by design).
 4. The depth book and watchlist are short on windows under 960 px high (D-137 trade-off).
@@ -547,7 +547,7 @@ These replace the S7 list above (its items 1, 3 and 5 are done).
 6. The counts on the landing page must be updated together with `docs/FACTS.md` whenever tests are added.
 7. The merge checklist above still applies. Nothing was pushed or merged.
 
-## S6b: the terminal picture on sign-in, register and the home page (D-139, PROPOSED)
+## S6b: the terminal picture on sign-in, register and the home page (D-139, APPROVED)
 
 Feedback after S6: the left side of the sign-in page was mostly empty. A real screenshot of the terminal (sample-activity demo account: candles, fill markers, position line, depth, positions) now fills it, in a thin frame labelled "Simulated data", with the example ledger entry as a small proof directly under it. The home page has the same picture beside the headline; its "How it works: the ledger" panel moved to the row of panels below. "Try the demo" stays the amber primary action.
 
