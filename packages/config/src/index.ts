@@ -75,6 +75,12 @@ export interface Config {
    * address is the socket address.
    */
   readonly trustedProxies: readonly Cidr[];
+  /**
+   * D-140: the secret the web app sends with the visitor's address. Absent (the default): that header is never believed.
+   */
+  readonly proxySharedSecret: string | undefined;
+  /** D-141: registrations one client address may attempt per hour (in memory, per process). */
+  readonly registerRateLimitPerHour: number;
 }
 
 export type Env = Readonly<Record<string, string | undefined>>;
@@ -116,7 +122,19 @@ const FORBIDDEN_NAMES: readonly (string | RegExp)[] = [
   'POSTGRES_SUPERUSER_PASSWORD',
   /^VANTAGE_.*_PASSWORD$/,
 ];
-const FORBIDDEN_DB_USERS: readonly string[] = ['postgres', 'vantage_migrator'];
+const FORBIDDEN_DB_USERS: readonly string[] = ['postgres', 'vantage_migrator', 'neondb_owner'];
+
+/**
+ * D-142: a transaction-mode pooler (Neon puts "-pooler" in the first label of the host name) gives each transaction another
+ * server session. The ledger relies on one real session (advisory locks, session settings), so it is refused.
+ */
+function isPooledUrl(v: string): boolean {
+  try {
+    return (new URL(v).hostname.split('.')[0] ?? '').toLowerCase().endsWith('-pooler');
+  } catch {
+    return false;
+  }
+}
 
 function isPostgresUrl(v: string): boolean {
   try {
@@ -190,6 +208,8 @@ const appSchema = z.object({
   SIM_TICK_MS: intInRange(200, 60000, 'milliseconds'),
   // optional: absent means automatic (D-117)
   CANDLE_WORKERS: intInRange(0, 16, 'worker threads; 0 computes inline').optional(),
+  REGISTER_RATE_LIMIT_PER_HOUR: intInRange(1, 100000, 'registrations per client address per hour'),
+  PROXY_SHARED_SECRET: z.string().min(32, { error: 'must be at least 32 characters' }).optional(),
 });
 
 function dbUser(url: string): string | undefined {
@@ -237,6 +257,8 @@ export function loadConfig(env: Env): Config {
     SIM_SEED: env.SIM_SEED ?? 'vantage-demo-1',
     SIM_TICK_MS: env.SIM_TICK_MS ?? '1000',
     CANDLE_WORKERS: env.CANDLE_WORKERS,
+    REGISTER_RATE_LIMIT_PER_HOUR: env.REGISTER_RATE_LIMIT_PER_HOUR ?? '10',
+    PROXY_SHARED_SECRET: env.PROXY_SHARED_SECRET === '' ? undefined : env.PROXY_SHARED_SECRET,
   });
   if (!app.success) {
     for (const i of app.error.issues) {
@@ -301,6 +323,13 @@ export function loadConfig(env: Env): Config {
     }
   }
 
+  if (env.DATABASE_URL !== undefined && isPooledUrl(env.DATABASE_URL)) {
+    issues.push({
+      name: 'DATABASE_URL',
+      rule: 'must be the DIRECT connection, not a pooled one (the host name contains "-pooler")',
+    });
+  }
+
   // Guard 1: fixtures are never allowed in staging or production.
   if (
     (env.APP_ENV === 'staging' || env.APP_ENV === 'production') &&
@@ -362,6 +391,8 @@ export function loadConfig(env: Env): Config {
     gtcExpiryDays: app.data.GTC_EXPIRY_DAYS,
     candleWorkers: app.data.CANDLE_WORKERS ?? null,
     trustedProxies,
+    proxySharedSecret: app.data.PROXY_SHARED_SECRET,
+    registerRateLimitPerHour: app.data.REGISTER_RATE_LIMIT_PER_HOUR,
   };
 }
 

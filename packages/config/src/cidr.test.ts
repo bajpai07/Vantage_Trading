@@ -204,3 +204,26 @@ describe('TRUSTED_PROXY_CIDRS in the configuration', () => {
     },
   );
 });
+
+describe('DATABASE_URL guards for a hosted database (D-142)', () => {
+  const url = (user: string, host: string) => `postgres://${user}:pw@${host}/neondb`;
+
+  it('refuses a pooled host and the owner login, and accepts the direct host', () => {
+    const direct = url('vantage_app', 'ep-a-123.ap-southeast-1.aws.neon.tech');
+    expect(loadConfig(buildTestEnv({ DATABASE_URL: direct })).databaseUrl).toBe(direct);
+    expect(() =>
+      loadConfig(
+        buildTestEnv({
+          DATABASE_URL: url('vantage_app', 'ep-a-123-pooler.ap-southeast-1.aws.neon.tech'),
+        }),
+      ),
+    ).toThrow(/DIRECT/);
+    expect(() =>
+      loadConfig(
+        buildTestEnv({
+          DATABASE_URL: url('neondb_owner', 'ep-a-123.ap-southeast-1.aws.neon.tech'),
+        }),
+      ),
+    ).toThrow(/DATABASE_URL/);
+  });
+});

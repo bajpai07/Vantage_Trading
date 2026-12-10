@@ -33,6 +33,11 @@ export interface WebConfig {
    * false drops the header, and the API then sees this server's own address for everyone.
    */
   readonly trustForwardedFor: boolean;
+  /**
+   * D-140: the header the CDN in front of this app sets to the visitor's address, and the secret shared with the API.
+   * Absent (the default) unless both are set: no address is vouched for.
+   */
+  readonly vouch?: { readonly header: string; readonly secret: string };
 }
 
 export class WebConfigError extends Error {
@@ -86,6 +91,12 @@ const schema = z.object({
   DEMO_ACCOUNTS: z.enum(['on', 'off'], { error: 'must be on or off' }),
   ALLOW_INDEXING: z.enum(['on', 'off'], { error: 'must be on or off' }),
   TRUST_FORWARDED_FOR: z.enum(['true', 'false'], { error: 'must be true or false' }),
+  CLIENT_IP_HEADER: z
+    .enum(['cf-connecting-ip', 'true-client-ip'], {
+      error: 'must be cf-connecting-ip or true-client-ip',
+    })
+    .optional(),
+  PROXY_SHARED_SECRET: z.string().min(32, { error: 'must be at least 32 characters' }).optional(),
 });
 
 export function loadWebConfig(env: Readonly<Record<string, string | undefined>>): WebConfig {
@@ -114,6 +125,8 @@ export function loadWebConfig(env: Readonly<Record<string, string | undefined>>)
     DEMO_ACCOUNTS: env.DEMO_ACCOUNTS ?? 'off',
     ALLOW_INDEXING: env.ALLOW_INDEXING ?? 'off',
     TRUST_FORWARDED_FOR: env.TRUST_FORWARDED_FOR ?? 'true',
+    CLIENT_IP_HEADER: env.CLIENT_IP_HEADER === '' ? undefined : env.CLIENT_IP_HEADER,
+    PROXY_SHARED_SECRET: env.PROXY_SHARED_SECRET === '' ? undefined : env.PROXY_SHARED_SECRET,
   });
   if (!parsed.success) {
     for (const i of parsed.error.issues) {
@@ -130,6 +143,14 @@ export function loadWebConfig(env: Readonly<Record<string, string | undefined>>)
     demoAccounts: parsed.data.DEMO_ACCOUNTS === 'on',
     allowIndexing: parsed.data.ALLOW_INDEXING === 'on',
     trustForwardedFor: parsed.data.TRUST_FORWARDED_FOR === 'true',
+    ...(parsed.data.CLIENT_IP_HEADER !== undefined && parsed.data.PROXY_SHARED_SECRET !== undefined
+      ? {
+          vouch: {
+            header: parsed.data.CLIENT_IP_HEADER,
+            secret: parsed.data.PROXY_SHARED_SECRET,
+          },
+        }
+      : {}),
   };
 }
 

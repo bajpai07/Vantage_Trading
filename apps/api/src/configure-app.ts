@@ -4,6 +4,7 @@ import { resolveClientIp } from '@vantage/config';
 import type { Config } from '@vantage/config';
 import { requestLogger, safeRequestId } from './common/http.js';
 import type { AppRequest } from './common/http.js';
+import { PROXY_SECRET_HEADER, vouchedClientIp } from './common/vouched-client.js';
 import { newId } from './ids.js';
 import type { Logger } from './log.js';
 
@@ -21,13 +22,17 @@ export function configureApp(app: NestExpressApplication, config: Config, logger
 
   // D-69: the client address, resolved once. X-Forwarded-For is believed only when the socket peer is one of the
   // configured trusted proxies (default: none), so a client can never choose its own address.
+  // D-140: where the proxies in between cannot be listed, the web app may state the address, proving itself with a secret.
   app.use((req: Request, _res: Response, next: NextFunction) => {
     const header = req.headers['x-forwarded-for'];
-    (req as AppRequest).clientIp = resolveClientIp({
-      socketAddress: req.socket.remoteAddress,
-      forwardedFor: Array.isArray(header) ? header.join(', ') : header,
-      trusted: config.trustedProxies,
-    });
+    (req as AppRequest).clientIp =
+      vouchedClientIp(req.headers, config.proxySharedSecret) ??
+      resolveClientIp({
+        socketAddress: req.socket.remoteAddress,
+        forwardedFor: Array.isArray(header) ? header.join(', ') : header,
+        trusted: config.trustedProxies,
+      });
+    delete req.headers[PROXY_SECRET_HEADER];
     next();
   });
   // Basic security headers. The API serves JSON only.

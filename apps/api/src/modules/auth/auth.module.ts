@@ -1,6 +1,8 @@
 import { Module } from '@nestjs/common';
+import type { Config } from '@vantage/config';
 import {
   CLOCK,
+  CONFIG,
   LOGIN_LIMITER_IP,
   LOGIN_LIMITER_PAIR,
   PASSWORD_HASHER,
@@ -29,7 +31,17 @@ const limiter = (limits: { limit: number; windowMs: number }) => ({
     { provide: PASSWORD_HASHER, useValue: argon2Hasher },
     { provide: LOGIN_LIMITER_PAIR, ...limiter(LIMITS.loginPair) },
     { provide: LOGIN_LIMITER_IP, ...limiter(LIMITS.loginIp) },
-    { provide: REGISTER_LIMITER, ...limiter(LIMITS.register) },
+    {
+      // D-141: the window stays one hour; how many fit in it is configuration
+      provide: REGISTER_LIMITER,
+      inject: [CLOCK, CONFIG],
+      useFactory: (clock: Clock, config: Config) =>
+        new RateLimiter({
+          limit: config.registerRateLimitPerHour,
+          windowMs: LIMITS.register.windowMs,
+          now: () => clock.now().getTime(),
+        }),
+    },
   ],
 })
 export class AuthModule {}

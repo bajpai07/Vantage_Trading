@@ -128,3 +128,34 @@ describe('downstreamResponseHeaders', () => {
     expect([...out.keys()]).toEqual(['content-type']);
   });
 });
+
+describe('behind a CDN: the vouched visitor address (D-140)', () => {
+  const secret = 's'.repeat(40);
+  const incoming = new Headers({
+    'cf-connecting-ip': '198.51.100.7',
+    'cf-ray': 'abc',
+    'cdn-loop': 'cloudflare',
+    'x-vantage-client-ip': '1.1.1.1',
+    'x-vantage-proxy-secret': 'guess',
+    cookie: 'vantage_session=abc',
+  });
+
+  it('sends the address from the named header with the secret, and nothing the CDN or the browser added', () => {
+    const out = upstreamRequestHeaders(incoming, {
+      trustForwardedFor: false,
+      vouch: { header: 'cf-connecting-ip', secret },
+    });
+    expect(Object.fromEntries(out)).toEqual({
+      cookie: 'vantage_session=abc',
+      'x-vantage-client-ip': '198.51.100.7',
+      'x-vantage-proxy-secret': secret,
+    });
+  });
+
+  it('vouches for nothing when it is off or the header is missing', () => {
+    for (const vouch of [undefined, { header: 'true-client-ip', secret }]) {
+      const out = upstreamRequestHeaders(incoming, { trustForwardedFor: false, vouch });
+      expect(Object.fromEntries(out)).toEqual({ cookie: 'vantage_session=abc' });
+    }
+  });
+});

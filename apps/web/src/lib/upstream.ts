@@ -29,10 +29,16 @@ const HOP_BY_HOP = new Set([
  * X-Forwarded-For (D-69) is passed on only when `trustForwardedFor` is set; otherwise it is dropped, and so are the
  * other headers that could claim a client address (Forwarded, X-Real-IP, ...), so the API falls back to this server's
  * own address rather than to something a client chose.
+ * D-140: what the CDN in front of this server added (cf-*, cdn-loop) is never sent on: a CDN in front of the API refuses a
+ * request that already carries them. With `vouch`, the visitor's address read from the named header goes to the API with
+ * the shared secret; a browser's own copies of those two headers are always dropped.
  */
 export function upstreamRequestHeaders(
   incoming: Headers,
-  options: { trustForwardedFor: boolean },
+  options: {
+    trustForwardedFor: boolean;
+    vouch?: { readonly header: string; readonly secret: string } | undefined;
+  },
 ): Headers {
   const out = new Headers();
   incoming.forEach((value, key) => {
@@ -41,9 +47,15 @@ export function upstreamRequestHeaders(
       return;
     if (k === 'forwarded' || k === 'x-real-ip' || k === 'x-client-ip' || k === 'true-client-ip')
       return;
+    if (k.startsWith('cf-') || k === 'cdn-loop' || k.startsWith('x-vantage-')) return;
     if (k === 'x-forwarded-for' && !options.trustForwardedFor) return;
     out.append(key, value);
   });
+  const visitor = options.vouch === undefined ? null : incoming.get(options.vouch.header);
+  if (options.vouch !== undefined && visitor !== null && /^[0-9a-fA-F:.]{2,45}$/.test(visitor)) {
+    out.set('x-vantage-client-ip', visitor);
+    out.set('x-vantage-proxy-secret', options.vouch.secret);
+  }
   return out;
 }
 

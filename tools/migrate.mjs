@@ -28,6 +28,16 @@ if (extra.length > 0 || (command !== 'up' && command !== 'status')) {
 }
 const url = process.env[URL_VAR];
 if (url === undefined || url === '') usage(`${URL_VAR} is not set (is .env.infra loaded?)`);
+// D-142: migrations take a session advisory lock, which a transaction-mode pooler cannot hold. The URL is never printed.
+let host = '';
+try {
+  host = new URL(url).hostname;
+} catch {
+  usage(`${URL_VAR} is not a URL`);
+}
+if ((host.split('.')[0] ?? '').toLowerCase().endsWith('-pooler')) {
+  usage(`${URL_VAR} is a pooled connection (-pooler in the host name); use the direct one`);
+}
 const dir = resolve(root, process.env.VANTAGE_MIGRATIONS_DIR ?? 'db/migrations');
 
 async function status() {

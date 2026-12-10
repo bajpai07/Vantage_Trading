@@ -32,6 +32,7 @@ async function forward(
       method: req.method,
       headers: upstreamRequestHeaders(req.headers, {
         trustForwardedFor: getWebConfig().trustForwardedFor,
+        vouch: getWebConfig().vouch,
       }),
       ...(hasBody ? { body: req.body, duplex: 'half' } : {}),
       redirect: 'manual',
