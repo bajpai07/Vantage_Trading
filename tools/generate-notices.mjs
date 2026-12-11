@@ -53,10 +53,8 @@ const mono = firstLine(
   find('@fontsource-variable+jetbrains-mono@', '@fontsource-variable/jetbrains-mono/LICENSE'),
 );
 // IBM Plex comes through next/font (downloaded at build time, served by us), so it has no package to read it from (D-125).
-const plex =
-  'IBM Plex Mono and IBM Plex Sans: Copyright © 2017 IBM Corp. with Reserved Font Name "Plex"';
-const cormorant =
-  'Cormorant Garamond: Copyright 2015 the Cormorant Project Authors (github.com/CatharsisFonts/Cormorant)';
+const plex = 'IBM Plex Mono: Copyright © 2017 IBM Corp. with Reserved Font Name "Plex"';
+const sora = 'Sora: Copyright 2019 The Sora Project Authors (github.com/sora-xor/sora-font)';
 const OFL_URL =
   'https://openfontlicense.org/ (SIL Open Font License, Version 1.1, 26 February 2007)';
 const CCBY =
@@ -77,9 +75,9 @@ ${marker}
 - ${inter}
 - ${mono}
 - ${plex}
-- ${cormorant}
+- ${sora}
 
-These fonts are licensed under the SIL Open Font License, Version 1.1 (${OFL_URL}). All are self-hosted: Inter and JetBrains Mono through the @fontsource-variable packages, IBM Plex and Cormorant Garamond through next/font (downloaded when the app is built).
+These fonts are licensed under the SIL Open Font License, Version 1.1 (${OFL_URL}). All are self-hosted: Inter and JetBrains Mono through the @fontsource-variable packages, IBM Plex Mono and Sora through next/font (downloaded when the app is built).
 
 ## Browser data (CC BY 4.0)
 
@@ -103,7 +101,7 @@ export interface DependencyLicense {
   readonly version: string;
   readonly license: string;
 }
-export const FONT_NOTICES: readonly string[] = ${JSON.stringify([inter, mono, plex, cormorant])};
+export const FONT_NOTICES: readonly string[] = ${JSON.stringify([inter, mono, plex, sora])};
 export const OFL_REFERENCE = ${JSON.stringify(OFL_URL)};
 export const CCBY_NOTICE = ${JSON.stringify(CCBY)};
 export const SHARP_NOTICE = ${JSON.stringify(SHARP)};

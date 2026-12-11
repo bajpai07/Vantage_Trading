@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { cookies, headers } from 'next/headers';
 import './globals.css';
-import { plexMono, plexSans } from './fonts';
+import { plexMono, sora } from './fonts';
 import { FeedBanner } from '../components/feed-banner';
 import { getFeedInfo } from '../lib/feed';
 import theme from '../styles/theme-color.json';
@@ -70,7 +70,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html
       lang="en"
       data-density={density ?? undefined}
-      className={`${plexSans.variable} ${plexMono.variable}`}
+      className={`${sora.variable} ${plexMono.variable}`}
     >
       <body>
         <a href="#main" className="skip-link">

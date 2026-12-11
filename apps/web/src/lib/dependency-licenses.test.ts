@@ -38,6 +38,6 @@ describe('production dependency licences', () => {
     expect(FONT_NOTICES.join('\n')).toContain('The Inter Project Authors');
     expect(FONT_NOTICES.join('\n')).toContain('The JetBrains Mono Project Authors');
     expect(FONT_NOTICES.join('\n')).toContain('IBM Corp. with Reserved Font Name "Plex"');
-    expect(FONT_NOTICES.join('\n')).toContain('Cormorant');
+    expect(FONT_NOTICES.join('\n')).toContain('Sora');
   });
 });

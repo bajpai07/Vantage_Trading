@@ -7,8 +7,8 @@ export interface DependencyLicense {
 export const FONT_NOTICES: readonly string[] = [
   'Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter) Inter-Italic[opsz,wght].ttf: Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)',
   'Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono) JetBrainsMono-Italic[wght].ttf: Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)',
-  'IBM Plex Mono and IBM Plex Sans: Copyright © 2017 IBM Corp. with Reserved Font Name "Plex"',
-  'Cormorant Garamond: Copyright 2015 the Cormorant Project Authors (github.com/CatharsisFonts/Cormorant)',
+  'IBM Plex Mono: Copyright © 2017 IBM Corp. with Reserved Font Name "Plex"',
+  'Sora: Copyright 2019 The Sora Project Authors (github.com/sora-xor/sora-font)',
 ];
 export const OFL_REFERENCE =
   'https://openfontlicense.org/ (SIL Open Font License, Version 1.1, 26 February 2007)';

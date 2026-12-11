@@ -61,7 +61,6 @@
   --font-sans: var(--font-ui);
   --font-cond: var(--font-cond);
   --font-mono: var(--font-code);
-  --font-display: var(--font-cormorant), 'Cormorant Garamond', Georgia, serif;
 }
 
 html {
