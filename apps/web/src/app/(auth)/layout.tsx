@@ -21,7 +21,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
             >
               <BrandMark size={56} />
               <span className="text-[32px] font-semibold leading-10 tracking-[-0.03em] text-text-0">
-                Nandi
+                Nan<span className="text-accent">di</span>
               </span>
             </Link>
             {/* the feed bar is not shown here: this line is what says the prices are simulated */}

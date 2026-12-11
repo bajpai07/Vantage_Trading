@@ -239,8 +239,10 @@ export function Landing({ demo, simulated }: { demo: boolean; simulated: boolean
 
       <header className="pad-x flex h-[84px] items-center gap-8">
         <Link href="/" aria-label="Nandi home" className="flex items-center gap-2.5">
-          <BrandMark size={30} />
-          <span className="text-[26px] font-bold leading-none tracking-[-0.02em]">nandi</span>
+          <BrandMark size={38} />
+          <span className="text-[34px] font-bold leading-none tracking-[-0.02em]">
+            Nan<span className="text-accent">di</span>
+          </span>
         </Link>
         <nav aria-label="Main" className="flex flex-1 gap-[30px] max-md:hidden">
           {NAV.map(([href, label]) => (
@@ -270,7 +272,7 @@ export function Landing({ demo, simulated }: { demo: boolean; simulated: boolean
               <ShieldIcon size={18} className="text-accent" />
               $10,000 virtual cash
             </div>
-            <h1 className="mt-[18px] text-[clamp(48px,6.4vw,92px)] font-bold leading-[1.05] tracking-[-0.02em]">
+            <h1 className="mt-[18px] text-[clamp(34px,3.9vw,60px)] font-bold leading-[1.05] tracking-[-0.02em]">
               Trade like
               <br />
               it is real.
@@ -414,7 +416,7 @@ export function Landing({ demo, simulated }: { demo: boolean; simulated: boolean
       >
         <h2
           id="start"
-          className="mb-11 text-[clamp(40px,5.4vw,76px)] font-bold leading-[1.05] tracking-[-0.02em]"
+          className="mb-11 text-[clamp(30px,3.6vw,52px)] font-bold leading-[1.05] tracking-[-0.02em]"
         >
           Start with <span className="text-accent">$10,000.</span>
         </h2>
