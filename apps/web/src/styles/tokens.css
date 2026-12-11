@@ -4,11 +4,11 @@
   color-scheme: dark;
 
   /* the champagne and brass of the brand, the glass card and the two page glows */
-  --brass: #1ec677;
+  --brass: #e6b85c;
   --card-hi: rgba(255, 255, 255, 0.06);
   --card-lo: rgba(255, 255, 255, 0.015);
-  --card-line: rgba(30, 198, 119, 0.22);
-  --pill-line: rgba(30, 198, 119, 0.5);
+  --card-line: rgba(230, 184, 92, 0.22);
+  --pill-line: rgba(230, 184, 92, 0.5);
   --glow-brass: rgba(30, 198, 119, 0.12);
   --glow-emerald: rgba(30, 198, 119, 0.16);
   --statue-shadow: rgba(0, 0, 0, 0.5);
@@ -26,7 +26,7 @@
   --sheen: rgba(255, 255, 255, 0.3);
   --star-hi: rgba(255, 255, 255, 0.5);
   --star-lo: rgba(255, 255, 255, 0.3);
-  --wash: rgba(30, 198, 119, 0.06);
+  --wash: rgba(230, 184, 92, 0.06);
   --scrim: rgba(2, 3, 6, 0.7);
   --glass-hi: rgba(255, 255, 255, 0.06);
   --glass-lo: rgba(255, 255, 255, 0.015);
@@ -42,18 +42,18 @@
   --ink: #090b12;
 
   /* accent (bright gold) */
-  --accent: #1ec677;
-  --accent-hi: #1ec677;
-  --accent-text: #1ec677;
-  --accent-bg: #0f2a22;
-  --accent-line: #1ec677;
+  --accent: #e6b85c;
+  --accent-hi: #f0c96b;
+  --accent-text: #e6b85c;
+  --accent-bg: #2a2214;
+  --accent-line: #e6b85c;
   --accent-glow: rgba(255, 209, 102, 0);
-  --accent-glow-strong: rgba(30, 198, 119, 0.4);
+  --accent-glow-strong: rgba(230, 184, 92, 0.4);
   --accent-shadow: rgba(255, 176, 0, 0);
-  --btn-hi: #1ec677;
-  --btn-lo: #1ec677;
-  --mark-hi: #1ec677;
-  --mark-lo: #1ec677;
+  --btn-hi: #f3d27a;
+  --btn-lo: #d9a441;
+  --mark-hi: #f3d27a;
+  --mark-lo: #d9a441;
 
   /* gain and loss: --up and --down are the TEXT colours, --gain and --loss the solid fills */
   --gain: #1ec677;
@@ -71,7 +71,7 @@
   --violet: #b49bff;
   --violet-bg: rgba(155, 123, 255, 0.16);
   /* tinted card washes of the portfolio */
-  --tint-accent: rgba(30, 198, 119, 0.16);
+  --tint-accent: rgba(230, 184, 92, 0.16);
   --tint-gain: rgba(30, 198, 119, 0.12);
   --tint-violet: rgba(155, 123, 255, 0.26);
   --tint-gold: rgba(245, 185, 59, 0.2);
@@ -90,15 +90,15 @@
   --sell: #8f2a2a;
 
   /* the persistent simulated-data bar */
-  --sim-bg: #0f2a22;
-  --sim-fg: #1ec677;
+  --sim-bg: #2a2214;
+  --sim-fg: #e6b85c;
 
   /* chart (read by the chart wrapper through getComputedStyle, so no colour is written in code) */
   --chart-grid: #1c222b;
   --chart-cross: #4a5e56;
   --chart-up-top: rgba(30, 198, 119, 0.22);
   --chart-down-top: rgba(255, 107, 107, 0.2);
-  --chart-accent-top: rgba(30, 198, 119, 0.3);
+  --chart-accent-top: rgba(230, 184, 92, 0.3);
   --chart-clear: rgba(9, 11, 18, 0);
   --up-bar: rgba(30, 198, 119, 0.5);
   --down-bar: rgba(255, 107, 107, 0.5);
@@ -127,8 +127,8 @@
      loss. */
   --alloc-cash: #94a39c;
   --alloc-held: #ffffff;
-  --alloc-1: #1ec677;
-  --alloc-2: #17a062;
+  --alloc-1: #e6b85c;
+  --alloc-2: #b98a2e;
   --alloc-3: #6fd3ff;
   --alloc-4: #b49bff;
   --alloc-5: #3cc4d4;
@@ -138,7 +138,7 @@
   --panel-head: #151a22;
   --bar: #0d1118;
   --gap: #090b12;
-  --fkey: #1ec677;
+  --fkey: #e6b85c;
   --row-h: 24px; /* globals.css sets it per density */
   --fkeybar-h: 26px;
   --status-h: 22px;
@@ -168,4 +168,31 @@
 
   /* layout */
   --topbar-h: 32px;
+}
+
+/* the landing page and the sign-in pages keep the brand green; inside the app the accent (chrome, focus, primary buttons) is gold,
+   and green means only gain (--up, --gain, --buy-*) */
+[data-landing],
+[data-brand='green'] {
+  --brass: #1ec677;
+  --card-line: rgba(30, 198, 119, 0.22);
+  --pill-line: rgba(30, 198, 119, 0.5);
+  --wash: rgba(30, 198, 119, 0.06);
+  --accent: #1ec677;
+  --accent-hi: #1ec677;
+  --accent-text: #1ec677;
+  --accent-bg: #0f2a22;
+  --accent-line: #1ec677;
+  --accent-glow-strong: rgba(30, 198, 119, 0.4);
+  --btn-hi: #1ec677;
+  --btn-lo: #1ec677;
+  --mark-hi: #1ec677;
+  --mark-lo: #1ec677;
+  --tint-accent: rgba(30, 198, 119, 0.16);
+  --sim-bg: #0f2a22;
+  --sim-fg: #1ec677;
+  --chart-accent-top: rgba(30, 198, 119, 0.3);
+  --alloc-1: #1ec677;
+  --alloc-2: #17a062;
+  --fkey: #1ec677;
 }

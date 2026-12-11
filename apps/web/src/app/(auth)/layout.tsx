@@ -10,6 +10,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
     <>
       <main
         id="main"
+        data-brand="green"
         className="auth-glow flex w-full flex-1 items-center justify-center px-4 py-10"
       >
         <div className="fade-up flex w-full max-w-[420px] flex-col gap-6">
