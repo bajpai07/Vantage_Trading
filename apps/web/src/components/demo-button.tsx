@@ -10,7 +10,7 @@ import { useState } from 'react';
 import { clientRequest } from '../lib/client-api';
 import { describeFailure } from '../lib/errors';
 import type { FailureMessage } from '../lib/errors';
-import { BoltIcon } from './icons';
+import { ArrowRightIcon } from './icons';
 import { Alert } from './ui';
 
 const b64url = (bytes: Uint8Array): string =>
@@ -22,7 +22,7 @@ const random = (n: number): Uint8Array => crypto.getRandomValues(new Uint8Array(
 
 const LOOK = {
   /** the landing hero */
-  hero: 'btn btn-primary btn-xl btn-glow shine w-full',
+  hero: 'cta w-full',
   /** under the sign-in card (M15 mock) */
   link: 'inline-flex min-h-11 items-center gap-2 text-[15px] font-medium text-accent hover:underline',
 } as const;
@@ -85,13 +85,9 @@ export function DemoButton({
         onClick={() => void go()}
         className={LOOK[variant]}
       >
-        {busy ? null : <BoltIcon size={18} />}
         {busy ? 'Creating a demo account…' : 'Try the demo'}
+        {busy || variant !== 'hero' ? null : <ArrowRightIcon size={26} />}
       </button>
-      <p className="mt-2 text-[12px] leading-5 text-text-3">
-        A fresh $10,000 virtual account in one click, not recoverable after sign-out. By continuing
-        you confirm you are an adult and accept the terms: virtual money, simulated prices.
-      </p>
     </section>
   );
 }

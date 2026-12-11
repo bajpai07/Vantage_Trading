@@ -1,4 +1,1 @@
-Design reference for the Nandi rebrand (mock-level HTML, inline styles; not production code).
-landing.html / signin.html / portfolio.html = the three approved screens.
-nandi-statue.png = background-removed hero image (placeholder, see TODO in the task).
-Landing refers to the image as /_blob/... in the mock; use nandi-statue.png instead.
+Nandi design reference (FINAL: green accent). landing.html = desktop. Mobile: hide order book + order panel, chart + Buy/Sell only; nav = logo + Sign Up. Statue is mirrored (CSS scaleX(-1)) so Nandi faces left, toward the headline. Accent #2BE3A0 / button gradient #3BF0AE to #12B981 (dark text). Hero photo: Pexels, Neel Kamal Tiwari (free licence), background removed. signin/portfolio use the same tokens (their accent is the green too; if any element is white, change it to the green accent).

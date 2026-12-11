@@ -1,19 +1,16 @@
 // The public home page for signed-out visitors (D-120; rebuilt for Nandi, M15, D-143, after docs/design/m15/landing.html).
-// Everything below the buttons is a static picture of the product with SAMPLE numbers, each card marked "Sample data": no
-// account data, no price from the API, no arithmetic. The only request of its own is the demo button's. Claims about simulated
-// prices appear only when the server says they are true here.
+// Everything below the buttons is a static picture of the product with SAMPLE numbers, marked "Sample data": no account data,
+// no price from the API, no arithmetic. The only request of its own is the demo button's. Claims about simulated prices appear
+// only when the server says they are true here.
+//
+// Photo credit: public/nandi-statue.webp is "Black and White Nandi Statue in Chhatikara" by Neel Kamal Tiwari, Pexels (Pexels
+// licence, free for commercial use), background removed. See docs/CREDITS.md.
+import Image from 'next/image';
 import Link from 'next/link';
-import { cormorant } from '../app/display-font';
-// TODO (licence): the statue photo is a PLACEHOLDER from a retail product listing. Replace it with an owned or licensed image
-// before the site is shared widely: docs/STATUE_LICENCE_TODO.md.
-import avif480 from '../assets/nandi/statue-480.avif';
-import avif700 from '../assets/nandi/statue-700.avif';
-import avif900 from '../assets/nandi/statue-900.avif';
-import webp480 from '../assets/nandi/statue-480.webp';
-import webp700 from '../assets/nandi/statue-700.webp';
-import webp900 from '../assets/nandi/statue-900.webp';
+import { ArrowRightIcon, ShieldIcon } from './icons';
 import { BrandMark } from './brand';
 import { DemoButton } from './demo-button';
+import { CANDLES, MOVING_AVERAGE } from './landing-chart';
 
 const NAV = [
   ['#markets', 'Markets'],
@@ -33,12 +30,7 @@ const TSLA: Row = ['TSLA', 'TSL', 'Tesla', '341.20', '-1.05%'];
 const MSFT: Row = ['MSFT', 'MSF', 'Microsoft', '431.90', '+0.62%'];
 const SPY: Row = ['SPY', 'SPY', 'S&P 500 ETF', '589.30', '+0.31%'];
 
-const MARKETS = [
-  ['popular', 'Popular', [BTC, ETH, SOL, NVDA, AAPL]],
-  ['crypto', 'Crypto', [BTC, ETH, SOL]],
-  ['stocks', 'Stocks', [NVDA, AAPL, TSLA, MSFT, SPY]],
-] as const;
-
+const MARKETS = [BTC, ETH, SOL, NVDA, AAPL];
 const TICKER = [BTC, ETH, NVDA, AAPL, SOL, TSLA, MSFT, SPY];
 
 /** Order book rows: price, size, and the width of the depth bar written as a class (no inline style under the CSP). */
@@ -57,43 +49,9 @@ const BIDS = [
   ['67,412.5', '0.70', 'bg-[length:40%_100%]'],
 ] as const;
 
-const LINE =
-  '0,184 46,168 92,176 138,142 184,152 230,118 276,130 322,92 368,104 414,72 460,82 506,50 552,60 598,30 640,20';
+const GRID_Y = ['8.0', '69.5', '131.0', '192.5', '254.0'] as const;
 
 const tone = (change: string) => (change.startsWith('-') ? 'text-down' : 'text-up');
-
-const srcSet = (files: ReadonlyArray<{ src: string }>) =>
-  files.map((f, i) => `${f.src} ${['480w', '700w', '900w'][i] ?? ''}`).join(', ');
-const SIZES = '(min-width: 1024px) 640px, calc(100vw - 32px)';
-
-/** One picture of the statue. The reflection uses the same files, so it costs no second download. */
-function Statue({ reflection = false }: { reflection?: boolean }) {
-  return (
-    <picture>
-      <source type="image/avif" srcSet={srcSet([avif480, avif700, avif900])} sizes={SIZES} />
-      <source type="image/webp" srcSet={srcSet([webp480, webp700, webp900])} sizes={SIZES} />
-      {/* not next/image: image optimisation is off so that `sharp` is never shipped (D-116) */}
-      <img
-        src={webp700.src}
-        width={900}
-        height={620}
-        alt={reflection ? '' : 'Nandi, a brass bull statue with a Shivling on its saddle cloth'}
-        aria-hidden={reflection ? true : undefined}
-        fetchPriority={reflection ? 'auto' : 'high'}
-        className={reflection ? 'statue-reflection' : 'statue'}
-      />
-    </picture>
-  );
-}
-
-function CardHead({ title }: { title: string }) {
-  return (
-    <div className="flex items-center justify-between gap-3">
-      <h2 className="text-[12px] font-medium uppercase tracking-[0.2em] text-text-3">{title}</h2>
-      <span className="text-[12px] text-text-3">Sample data</span>
-    </div>
-  );
-}
 
 function BookRow({
   price,
@@ -109,207 +67,323 @@ function BookRow({
   );
 }
 
+function PrimaryCta({ demo }: { demo: boolean }) {
+  return demo ? (
+    <DemoButton enabled variant="hero" />
+  ) : (
+    <Link href="/register" className="cta">
+      Create account
+      <ArrowRightIcon size={26} />
+    </Link>
+  );
+}
+
+function Terminal() {
+  return (
+    <div className="term-persp">
+      <div className="term-tilt text-[13px]">
+        <div className="flex items-center gap-6 border-b border-line px-5 py-3.5 text-text-2">
+          <span className="text-[16px] font-bold tracking-[-0.02em] text-text-0">
+            nandi<span className="text-accent"> pro</span>
+          </span>
+          <span className="text-text-0">Portfolio</span>
+          <span className="max-md:hidden">Spot</span>
+          <span className="max-md:hidden">Ledger</span>
+          <span className="ml-auto size-[26px] rounded-full bg-text-0/20" />
+        </div>
+        <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1 border-b border-line px-5 py-3.5">
+          <span className="text-[16px] font-bold">BTC-USD</span>
+          <span className="num text-[24px] font-semibold text-up">67,420.50</span>
+          <span className="num font-semibold text-up">+2.14%</span>
+          <span className="num text-[12px] text-text-2">24h High 67,980.00</span>
+          <span className="num text-[12px] text-text-2">24h Low 65,102.10</span>
+          <span className="num text-[12px] text-text-2">Vol 12,480 BTC</span>
+        </div>
+        <div className="flex">
+          <div className="min-w-0 flex-1 md:border-r md:border-line">
+            <div className="flex gap-2.5 px-4 py-2.5 text-[12px] text-text-2">
+              <span className="rounded-md bg-text-0/10 px-2.5 py-1 text-text-0">1h</span>
+              <span className="px-2.5 py-1">Compare</span>
+              <span className="px-2.5 py-1">Indicators</span>
+            </div>
+            <svg
+              viewBox="0 0 760 330"
+              className="block h-auto w-full"
+              role="img"
+              aria-label="Candlestick chart with volume and moving average, sample data"
+            >
+              {GRID_Y.map((y) => (
+                <line
+                  key={y}
+                  x1="0"
+                  y1={y}
+                  x2="760"
+                  y2={y}
+                  className="stroke-text-0"
+                  strokeOpacity="0.06"
+                />
+              ))}
+              {CANDLES.map(([wx, wt, wb, up, bx, by, bh, vy, vh]) => {
+                const fill = up === 1 ? 'fill-up' : 'fill-down';
+                return (
+                  <g key={wx}>
+                    <line
+                      x1={wx}
+                      y1={wt}
+                      x2={wx}
+                      y2={wb}
+                      strokeWidth="1.4"
+                      className={up === 1 ? 'stroke-up' : 'stroke-down'}
+                    />
+                    <rect x={bx} y={by} width="8.8" height={bh} rx="1" className={fill} />
+                    <rect
+                      x={bx}
+                      y={vy}
+                      width="8.8"
+                      height={vh}
+                      fillOpacity="0.28"
+                      className={fill}
+                    />
+                  </g>
+                );
+              })}
+              <polyline
+                points={MOVING_AVERAGE}
+                fill="none"
+                strokeWidth="1.6"
+                opacity="0.9"
+                className="stroke-info"
+              />
+              <line
+                x1="0"
+                y1="42.5"
+                x2="760"
+                y2="42.5"
+                strokeDasharray="4 4"
+                strokeOpacity="0.6"
+                className="stroke-up"
+              />
+            </svg>
+            {/* phone: the order book and the order panel are left out; one Buy / Sell bar instead */}
+            <div className="flex gap-3 p-4 md:hidden">
+              <span className="flex-1 rounded-[10px] bg-up py-3 text-center text-[14px] font-bold text-ink">
+                Buy
+              </span>
+              <span className="flex-1 rounded-[10px] bg-bg-3 py-3 text-center text-[14px] font-bold text-text-2">
+                Sell
+              </span>
+            </div>
+          </div>
+          <div className="num flex-none basis-[190px] border-r border-line max-md:hidden">
+            <div className="px-3 py-2.5 font-sans text-[11px] tracking-[0.16em] text-text-2">
+              ORDER BOOK
+            </div>
+            <div className="text-[12px]">
+              {ASKS.map(([price, size, bar]) => (
+                <BookRow key={price} price={price} size={size} bar={bar} ask />
+              ))}
+              <div className="my-0.5 border-y border-line px-3 py-1.5 text-[16px] font-semibold text-up">
+                67,420.50
+              </div>
+              {BIDS.map(([price, size, bar]) => (
+                <BookRow key={price} price={price} size={size} bar={bar} />
+              ))}
+            </div>
+          </div>
+          <div className="flex flex-none basis-[230px] flex-col gap-2.5 p-3.5 max-md:hidden">
+            <div className="flex overflow-hidden rounded-[10px] text-[13px] font-semibold">
+              <span className="flex-1 bg-up py-2.5 text-center text-ink">Buy</span>
+              <span className="flex-1 bg-bg-3 py-2.5 text-center text-text-2">Sell</span>
+            </div>
+            <div className="flex gap-4 text-[12px] text-text-2">
+              <span className="border-b-2 border-accent pb-1 text-text-0">Market</span>
+              <span>Limit</span>
+            </div>
+            <div className="num text-[12px] text-text-2">Available $10,000.00</div>
+            <div className="num flex justify-between rounded-lg border border-line px-3 py-2.5 text-[13px]">
+              <span className="text-text-2">Amount</span>
+              <span>0.0010 BTC</span>
+            </div>
+            <div className="flex gap-1.5 text-[11px] text-text-2">
+              {['25%', '50%', '100%'].map((p) => (
+                <span key={p} className="flex-1 rounded-md border border-line py-1.5 text-center">
+                  {p}
+                </span>
+              ))}
+            </div>
+            <div className="mt-1.5 rounded-[10px] bg-up py-3 text-center text-[14px] font-bold text-ink">
+              Buy BTC
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function Landing({ demo, simulated }: { demo: boolean; simulated: boolean }) {
   return (
-    <main id="main" data-landing className={`${cormorant.variable} w-full flex-1 overflow-x-clip`}>
+    <main id="main" data-landing className="w-full flex-1 overflow-x-clip">
       <div
         aria-hidden="true"
         className="num flex overflow-hidden whitespace-nowrap border-b border-line py-2.5 text-[12px]"
       >
-        {TICKER.map(([symbol, , , price, change]) => (
-          <span key={symbol} className="flex gap-2.5 border-r border-line px-6">
-            <span className="text-text-0">{symbol}</span>
-            <span className="text-text-3">{price}</span>
+        {[...TICKER, ...TICKER].map(([symbol, , , price, change], i) => (
+          <span key={`${symbol}-${String(i)}`} className="flex gap-2.5 px-[26px]">
+            <span>{symbol}</span>
+            <span className="text-text-2">{price}</span>
             <span className={tone(change)}>{change}</span>
           </span>
         ))}
       </div>
 
-      <header className="mx-auto flex max-w-[1240px] flex-wrap items-center gap-x-8 gap-y-3 px-4 py-5 md:px-10">
-        <Link href="/" aria-label="Nandi home" className="flex items-center gap-3">
-          <BrandMark size={28} />
-          <span className="font-display text-[28px] font-semibold leading-none tracking-[0.22em] text-accent">
-            NANDI
-          </span>
+      <header className="pad-x flex h-[84px] items-center gap-8">
+        <Link href="/" aria-label="Nandi home" className="flex items-center gap-2.5">
+          <BrandMark size={30} />
+          <span className="text-[26px] font-bold leading-none tracking-[-0.02em]">nandi</span>
         </Link>
-        <nav aria-label="Main" className="flex flex-1 gap-7 max-md:order-last max-md:w-full">
+        <nav aria-label="Main" className="flex flex-1 gap-[30px] max-md:hidden">
           {NAV.map(([href, label]) => (
             <Link
               key={label}
               href={href}
-              className="inline-flex min-h-6 items-center text-[14px] font-medium text-text-1 hover:text-text-0"
+              className="inline-flex min-h-6 items-center text-[15px] font-medium text-text-0"
             >
               {label}
             </Link>
           ))}
         </nav>
         <div className="ml-auto flex gap-2.5">
-          <Link href="/login" className="btn btn-outline btn-sm">
-            Log in
+          <Link href="/login" className="btn btn-primary max-md:hidden">
+            Login
           </Link>
-          <Link href="/register" className="btn btn-primary btn-sm">
-            Sign up
+          <Link href="/register" className="btn btn-primary">
+            Sign Up
           </Link>
         </div>
       </header>
 
-      <div className="hero-glow">
-        <div className="mx-auto grid max-w-[1240px] items-center gap-4 px-4 md:px-10 lg:min-h-[640px] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-          <div className="relative z-[2] min-w-0 pt-6 lg:py-10">
-            <h1 aria-label="$10,000 to trade. Zero risk.">
-              <span className="champagne-text block text-[clamp(64px,19vw,132px)] font-bold leading-none tracking-[-0.045em] lg:text-[clamp(88px,9.4vw,132px)]">
-                $10,000
-              </span>
-              <span className="mt-2 block font-display text-[clamp(46px,13vw,88px)] font-semibold leading-[0.98] tracking-[-0.01em] text-text-0">
-                To trade.
-                <br />
-                <em className="text-accent">Zero risk.</em>
-              </span>
+      <div className="glow-hero">
+        <div className="pad-x flex min-h-[min(86vh,820px)] flex-wrap items-center">
+          <div className="min-w-0 flex-[1_1_460px] py-10">
+            <div className="inline-flex items-center gap-2.5 text-[15px] font-medium text-text-1">
+              <ShieldIcon size={18} className="text-accent" />
+              $10,000 virtual cash
+            </div>
+            <h1 className="mt-[18px] text-[clamp(48px,6.4vw,92px)] font-extrabold leading-[1.02] tracking-[-0.035em]">
+              Trade like
+              <br />
+              it is real.
+              <br />
+              <span className="text-accent">Risk nothing.</span>
             </h1>
-            <div className="mt-8 flex flex-wrap items-start gap-3.5 lg:mt-12">
-              {demo ? (
-                <>
-                  <DemoButton enabled variant="hero" className="max-w-[280px]" />
-                  <Link href="/login" className="btn btn-outline btn-xl">
-                    Sign in
-                  </Link>
-                </>
-              ) : (
-                <>
-                  <Link href="/register" className="btn btn-primary btn-xl">
-                    Create account
-                  </Link>
-                  <Link href="/login" className="btn btn-outline btn-xl">
-                    Sign in
-                  </Link>
-                </>
-              )}
+            <div className="mt-11 max-w-[320px]">
+              <PrimaryCta demo={demo} />
             </div>
-          </div>
-          <div className="relative z-[1] mx-auto w-full min-w-0 max-w-[640px] pt-4">
-            <Statue />
-            <div aria-hidden="true" className="statue-floor">
-              <Statue reflection />
-            </div>
-          </div>
-        </div>
-        <div aria-hidden="true" className="gold-rule" />
-      </div>
-
-      <div className="mx-auto mt-9 grid max-w-[1240px] gap-5 px-4 md:px-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
-        <section
-          id="markets"
-          aria-label="Markets, sample data"
-          className="card mk px-5 py-5 md:px-7"
-        >
-          <CardHead title="Markets" />
-          <fieldset className="mt-3 flex gap-6 border-b border-line">
-            <legend className="sr-only">Sample market list</legend>
-            {MARKETS.map(([key, label], i) => (
-              <span key={key} className="flex">
-                <input
-                  type="radio"
-                  name="sample-market"
-                  id={`mk-${key}`}
-                  defaultChecked={i === 0}
-                  className="sr-only"
-                />
-                <label htmlFor={`mk-${key}`} className="mk-tab">
-                  {label}
-                </label>
-              </span>
-            ))}
-          </fieldset>
-          {MARKETS.map(([key, , rows]) => (
-            <ul key={key} data-list={key}>
-              {rows.map(([symbol, badge, name, price, change]) => (
-                <li
-                  key={symbol}
-                  className="flex items-center gap-3 border-b border-line py-3.5 last:border-0"
-                >
-                  <span
-                    aria-hidden="true"
-                    className="flex size-9 flex-none items-center justify-center rounded-full border border-[color:var(--pill-line)] text-[11px] font-semibold text-accent"
-                  >
-                    {badge}
-                  </span>
-                  <span className="min-w-0 flex-1 truncate">
-                    <b className="text-[15px] font-semibold text-text-0">{symbol}</b>{' '}
-                    <span className="text-[13px] text-text-3 max-[479px]:hidden">{name}</span>
-                  </span>
-                  <span className="num text-right text-[14px] text-text-0">${price}</span>
-                  <span
-                    className={`num w-[68px] text-right text-[14px] font-semibold ${tone(change)}`}
-                  >
-                    {change}
-                  </span>
+            <ul className="mt-10 flex flex-wrap gap-[30px] text-[14px] font-medium text-text-2">
+              {['Live prices', 'Exact ledger', 'No sign-up'].map((t) => (
+                <li key={t} className="flex items-center gap-2">
+                  <span aria-hidden="true" className="size-1.5 rounded-full bg-accent" />
+                  {t}
                 </li>
               ))}
             </ul>
-          ))}
-        </section>
-
-        <section
-          aria-label="Price chart, sample data"
-          className="card flex flex-col px-5 py-5 md:px-7"
-        >
-          <CardHead title="BTC-USD" />
-          <p className="mt-4 flex flex-wrap items-baseline gap-x-4 leading-none">
-            <span className="num text-[clamp(34px,9vw,56px)] font-semibold tracking-[-0.03em] text-text-0">
-              67,420.50
-            </span>
-            <span className="num text-[15px] font-semibold text-up">+2.14%</span>
-          </p>
-          <svg
-            viewBox="0 0 640 220"
-            className="mt-auto block h-auto w-full"
-            role="img"
-            aria-label="Rising price chart, sample data"
-          >
-            <defs>
-              <linearGradient id="hero-area" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stopOpacity="0.22" className="[stop-color:var(--accent)]" />
-                <stop offset="1" stopOpacity="0" className="[stop-color:var(--accent)]" />
-              </linearGradient>
-            </defs>
-            <path d={`M${LINE.replaceAll(' ', ' L')} L640,220 L0,220Z`} fill="url(#hero-area)" />
-            <polyline
-              points={LINE}
-              fill="none"
-              strokeWidth="2.5"
-              strokeLinejoin="round"
-              className="stroke-accent"
-            />
-          </svg>
-        </section>
+          </div>
+          <div className="relative flex min-w-0 flex-[1.15_1_480px] justify-center py-5">
+            <div className="relative w-full max-w-[760px]">
+              <div
+                aria-hidden="true"
+                className="statue-shadow absolute inset-x-[8%] bottom-[2%] h-[9%]"
+              />
+              <div
+                aria-hidden="true"
+                className="statue-glow absolute inset-x-[-4%] bottom-[6%] top-[10%]"
+              />
+              <Image
+                src="/nandi-statue.webp"
+                alt="Nandi, the sacred bull of Shiva, facing left"
+                width={1280}
+                height={795}
+                priority
+                sizes="(min-width: 1024px) 50vw, 100vw"
+                className="statue-img relative block h-auto w-full"
+              />
+            </div>
+          </div>
+        </div>
       </div>
 
-      <div className="mx-auto mt-5 grid max-w-[1240px] gap-5 px-4 md:grid-cols-2 md:px-10">
-        <section id="trade" aria-label="Order book, sample data" className="card py-5">
-          <div className="px-5 pb-3">
-            <CardHead title="Order book" />
-          </div>
-          <div className="num text-[13px]">
-            {ASKS.map(([price, size, bar]) => (
-              <BookRow key={price} price={price} size={size} bar={bar} ask />
+      <section aria-labelledby="accounted" className="glow-mid pt-[130px]" id="trade">
+        <div className="pad-x mb-12 flex items-center gap-[18px]">
+          <div aria-hidden="true" className="rule-l" />
+          <div aria-hidden="true" className="diamond" />
+          <h2
+            id="accounted"
+            className="text-center text-[clamp(30px,4vw,48px)] font-bold tracking-[-0.02em]"
+          >
+            Every cent accounted for
+          </h2>
+          <div aria-hidden="true" className="diamond" />
+          <div aria-hidden="true" className="rule-r" />
+        </div>
+        <div className="pad-x">
+          <Terminal />
+        </div>
+        <p className="pad-x pt-2 text-right text-[12px] text-text-2">Sample data</p>
+      </section>
+
+      <div className="pad-x flex flex-wrap gap-6 pb-5 pt-[70px]">
+        <section
+          id="markets"
+          aria-label="Live markets, sample data"
+          className="glass-card flex min-w-0 flex-[1_1_440px] flex-col gap-1.5 p-9 max-md:p-6"
+        >
+          <ShieldPulse />
+          <h3 className="mt-[18px] text-[24px] font-semibold">Live markets</h3>
+          <p className="mb-[18px] text-[15px] text-text-2">
+            Crypto, stocks and ETFs, priced in real time.
+          </p>
+          <ul>
+            {MARKETS.map(([symbol, badge, name, price, change]) => (
+              <li
+                key={symbol}
+                className="flex items-center gap-3.5 border-b border-line py-[13px] last:border-0"
+              >
+                <span
+                  aria-hidden="true"
+                  className="flex size-[34px] flex-none items-center justify-center rounded-full bg-text-0/10 text-[11px] font-bold text-accent"
+                >
+                  {badge}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <b className="text-[15px] font-semibold">{symbol}</b>{' '}
+                  <span className="text-[13px] text-text-2 max-[479px]:hidden">{name}</span>
+                </span>
+                <span className="num min-w-[92px] text-right text-[15px]">${price}</span>
+                <span
+                  className={`num min-w-[68px] text-right text-[14px] font-semibold ${tone(change)}`}
+                >
+                  {change}
+                </span>
+              </li>
             ))}
-            <div className="border-y border-line px-5 py-2.5 text-[20px] font-semibold text-text-0">
-              67,420.50
-            </div>
-            {BIDS.map(([price, size, bar]) => (
-              <BookRow key={price} price={price} size={size} bar={bar} />
-            ))}
-          </div>
+          </ul>
+          <p className="mt-3 text-[12px] text-text-2">Sample data</p>
         </section>
 
         <section
-          id="ledger"
           data-testid="example-ledger"
-          aria-label="Ledger entry, sample data"
-          className="card flex flex-col gap-4 px-5 py-5 md:px-7"
+          aria-label="Exact ledger, sample data"
+          className="glass-card flex min-w-0 flex-[1_1_440px] flex-col gap-3.5 p-9 max-md:p-6"
         >
-          <CardHead title="Ledger" />
-          <dl className="num flex flex-col gap-4 text-[15px]">
+          <div>
+            <ShieldIcon size={52} strokeWidth="1.5" className="text-accent" />
+            <h3 id="ledger" className="mt-[18px] text-[24px] font-semibold">
+              Exact ledger
+            </h3>
+            <p className="mt-1.5 text-[15px] text-text-2">Every trade balances to zero.</p>
+          </div>
+          <dl className="num mt-3.5 flex flex-col gap-3.5 text-[15px]">
             {(
               [
                 ['CASH', '-90.14506501', 'text-down'],
@@ -318,30 +392,73 @@ export function Landing({ demo, simulated }: { demo: boolean; simulated: boolean
               ] as const
             ).map(([account, amount, colour]) => (
               <div key={account} className="flex justify-between gap-3">
-                <dt className="text-text-3">{account}</dt>
+                <dt className="text-text-2">{account}</dt>
                 <dd className={colour}>{amount}</dd>
               </div>
             ))}
-            <div className="flex justify-between gap-3 border-t border-line pt-4 font-semibold text-text-0">
+            <div className="flex justify-between gap-3 border-t border-line pt-3.5 font-semibold">
               <dt>SUM</dt>
               <dd>0.00000000</dd>
             </div>
           </dl>
-          <span className="mt-auto self-start rounded-full border border-up-line px-3.5 py-1.5 text-[12px] font-semibold tracking-[0.12em] text-up">
+          <span className="mt-auto self-start rounded-full bg-up-bg px-3.5 py-2 font-sans text-[12px] font-semibold tracking-[0.1em] text-up">
             BALANCED
           </span>
+          <p className="text-[12px] text-text-2">Sample data</p>
         </section>
       </div>
 
-      <footer className="mx-auto flex max-w-[1240px] flex-wrap justify-between gap-3 px-4 py-10 text-[14px] text-text-3 md:px-10">
-        <p>Virtual money.{simulated ? ' Simulated prices.' : ''}</p>
-        <Link
-          href="/about"
-          className="inline-flex min-h-6 items-center text-text-3 hover:text-text-0"
+      <section
+        aria-labelledby="start"
+        className="glow-end px-6 pb-[120px] pt-[150px] text-center max-md:pt-24"
+      >
+        <h2
+          id="start"
+          className="mb-11 text-[clamp(40px,5.4vw,76px)] font-extrabold leading-[1.05] tracking-[-0.035em]"
         >
-          Terms
-        </Link>
+          Start with <span className="text-accent">$10,000.</span>
+        </h2>
+        <div className="mx-auto max-w-[320px]">
+          <PrimaryCta demo={demo} />
+        </div>
+      </section>
+
+      <footer className="pad-x pb-9 text-[14px] text-text-2">
+        <div className="flex flex-wrap justify-between gap-3">
+          <p>Virtual money.{simulated ? ' Simulated prices.' : ''}</p>
+          <Link
+            href="/about"
+            className="inline-flex min-h-6 items-center text-text-2 hover:text-text-0"
+          >
+            Terms
+          </Link>
+        </div>
+        <p className="mt-3 max-w-[640px] text-[12px] leading-5">
+          By creating an account or trying the demo you confirm you are an adult and accept the{' '}
+          <Link href="/about" className="underline underline-offset-2">
+            terms
+          </Link>
+          : virtual money, simulated prices, not recoverable after sign-out for demo accounts.
+        </p>
       </footer>
     </main>
+  );
+}
+
+function ShieldPulse() {
+  return (
+    <svg
+      width="52"
+      height="52"
+      viewBox="0 0 24 24"
+      fill="none"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className="stroke-accent"
+    >
+      <path d="M3 12h4l3-8 4 16 3-8h4" />
+    </svg>
   );
 }

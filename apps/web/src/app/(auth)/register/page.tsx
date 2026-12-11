@@ -29,6 +29,12 @@ export default function RegisterPage() {
         <DemoButton enabled={demo} variant="link" className="max-w-[260px]" />
         <AuthTabs />
       </div>
+      {demo ? (
+        <p className="text-[12px] leading-5 text-text-3">
+          The demo is a fresh $10,000 virtual account, not recoverable after sign-out. By trying it
+          you confirm you are an adult and accept the terms: virtual money, simulated prices.
+        </p>
+      ) : null}
     </>
   );
 }
