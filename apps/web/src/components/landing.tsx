@@ -270,7 +270,7 @@ export function Landing({ demo, simulated }: { demo: boolean; simulated: boolean
               <ShieldIcon size={18} className="text-accent" />
               $10,000 virtual cash
             </div>
-            <h1 className="mt-[18px] text-[clamp(48px,6.4vw,92px)] font-extrabold leading-[1.02] tracking-[-0.035em]">
+            <h1 className="mt-[18px] text-[clamp(48px,6.4vw,92px)] font-bold leading-[1.05] tracking-[-0.02em]">
               Trade like
               <br />
               it is real.
@@ -414,7 +414,7 @@ export function Landing({ demo, simulated }: { demo: boolean; simulated: boolean
       >
         <h2
           id="start"
-          className="mb-11 text-[clamp(40px,5.4vw,76px)] font-extrabold leading-[1.05] tracking-[-0.035em]"
+          className="mb-11 text-[clamp(40px,5.4vw,76px)] font-bold leading-[1.05] tracking-[-0.02em]"
         >
           Start with <span className="text-accent">$10,000.</span>
         </h2>
