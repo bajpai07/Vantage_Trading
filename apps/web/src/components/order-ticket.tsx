@@ -690,12 +690,6 @@ export function OrderTicket(props: {
             {t.side === 'BUY' ? 'Buy' : 'Sell'} {symbol}
             {t.kind === 'LIMIT' ? ' (limit)' : ''}
           </button>
-          <p className="mt-1 text-center text-[length:var(--fs-label)] leading-[1.3] text-text-2">
-            IDEMPOTENT · LEDGER-BACKED · NO PARTIAL FILLS
-            <br />
-            You confirm on the next step. The server decides the fill price. Virtual money,
-            simulated order.
-          </p>
         </div>
       </form>
 

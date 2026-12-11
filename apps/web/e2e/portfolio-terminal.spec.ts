@@ -152,7 +152,7 @@ test('with no history the chart area keeps its size, with the starting balance a
   const area = page.getByTestId('equity-baseline');
   await expect(area.getByTestId('equity-start')).toHaveText('Start 10,000.00');
   await expect(page.getByTestId('equity-curve-empty')).toHaveText('Awaiting first daily snapshot');
-  expect((await area.boundingBox())?.height).toBe(176);
+  expect((await area.boundingBox())?.height).toBe(260);
   await expect(page.getByTestId('updated-at')).toHaveText(
     /^Updated 2026-11-10 15:00:00 UTC · oldest price 2026-11-10 \d\d:\d\d:\d\d UTC$/,
   );

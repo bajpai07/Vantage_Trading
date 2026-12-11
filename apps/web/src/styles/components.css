@@ -71,8 +71,8 @@
   }
 
   .card {
-    background: var(--bg-1);
-    border: 1px solid var(--line);
+    background: linear-gradient(180deg, var(--card-hi), var(--card-lo)), var(--bg-0);
+    border: 1px solid var(--card-line);
     border-radius: var(--radius-xl);
   }
   /* the inset panel inside a card (estimate block, open-order card, ledger note) */
@@ -163,13 +163,11 @@
     min-height: 44px;
     padding: 0 18px;
     border: 1px solid transparent;
-    border-radius: var(--radius-lg);
-    font-family: var(--font-cond);
-    font-size: 12px;
+    border-radius: var(--radius-pill);
+    font-family: var(--font-ui);
+    font-size: 13px;
     line-height: 16px;
     font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
     text-align: center;
     cursor: pointer;
     text-decoration: none;
@@ -221,7 +219,7 @@
   /* the exact mock gradient; the light stop ends above the text so white on it keeps 4.5:1 */
   .btn-primary,
   .btn-primary:hover {
-    background: var(--btn-lo);
+    background: linear-gradient(180deg, var(--btn-hi), var(--btn-lo));
     color: var(--ink);
   }
   .btn-buy,
@@ -274,12 +272,12 @@
   .btn-sm {
     min-height: 34px;
     padding: 0 14px;
-    border-radius: var(--radius-md);
     font-size: 12px;
   }
   .btn-lg {
     min-height: 52px;
-    font-size: 15px;
+    padding: 0 30px;
+    font-size: 16px;
   }
   @media (max-width: 767px) {
     .btn-sm {
@@ -691,64 +689,60 @@
     padding-top: 2px;
     background: var(--gap);
   }
-  /* the portfolio screen (M13 S3): numbered panels over the gap colour, stacked below 1101 px */
+  /* the portfolio screen (M15): one centred column. Total value, the curve, the holdings, then the other numbered panels as
+     glass cards */
+  .pf-wide {
+    width: 100%;
+    max-width: 1240px;
+    margin-inline: auto;
+  }
   .pf-grid,
   .pf-top,
   .pf-mid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 2px;
+    gap: 16px;
     min-width: 0;
-    background: var(--gap);
+  }
+  .pf-wide .pn {
+    overflow: hidden;
+    background: linear-gradient(180deg, var(--card-hi), var(--card-lo)), var(--bg-0);
+    border: 1px solid var(--card-line);
+    border-radius: var(--radius-xl);
+  }
+  .pf-wide .pn > .ph {
+    min-height: 36px;
+    padding: 0 16px;
+    background: transparent;
+    border-bottom-color: var(--card-line);
+  }
+  .pf-wide .pn.pf-bare {
+    background: transparent;
+    border: 0;
+    border-radius: 0;
   }
   .pf-grid .pn > .pn-body {
     flex: 0 1 auto;
   }
   @media (min-width: 1101px) {
-    .pf-top {
-      grid-template-columns: minmax(0, 1fr) 360px;
-    }
+    .pf-top,
     .pf-mid {
       grid-template-columns: minmax(0, 1fr) 360px;
       align-items: start;
     }
   }
-  @media (min-width: 1360px) {
-    .pf-mid {
-      grid-template-columns: minmax(0, 1fr) 420px;
-    }
-    .pf-top {
-      grid-template-columns: minmax(0, 1fr) 420px;
-    }
-  }
-  /* S3b: total equity beside the curve, then the thin strip */
-  .pf-hero-row {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 2px;
-    background: var(--gap);
-  }
-  @media (min-width: 900px) {
-    .pf-hero-row {
-      grid-template-columns: 380px minmax(0, 1fr);
-    }
-  }
   .pf-hero {
     color: var(--text-0);
-    font-size: 36px;
-    font-weight: 600;
-    line-height: 44px;
+    font-family: var(--font-ui);
+    font-size: clamp(40px, 11vw, 104px);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.045em;
     white-space: nowrap;
-  }
-  @media (min-width: 900px) {
-    .pf-hero {
-      font-size: 48px;
-      line-height: 56px;
-    }
   }
   .pf-label {
     color: var(--text-label);
-    font-size: 10px;
+    font-size: 11px;
     letter-spacing: 0.08em;
     text-transform: uppercase;
   }
@@ -756,14 +750,19 @@
     display: flex;
     flex-wrap: wrap;
     column-gap: 24px;
-    padding: 2px 12px;
-    border-block: 1px solid var(--line);
-    background: var(--bg-1);
+    padding: 8px 16px;
+    border: 1px solid var(--card-line);
+    border-radius: var(--radius-xl);
   }
   /* the chart area keeps one height, with or without a curve, so nothing moves when it loads */
   .pf-chart {
-    height: 176px;
+    height: 180px;
     flex: none;
+  }
+  @media (min-width: 900px) {
+    .pf-chart {
+      height: 260px;
+    }
   }
   .pf-dim > dt,
   .pf-dim > dd,
@@ -773,6 +772,18 @@
   .pf-grid .grid-table td,
   .pf-grid .grid-table tbody th {
     height: 24px;
+  }
+  .pf-holdings td,
+  .pf-holdings tbody th,
+  .pf-holdings tfoot th {
+    padding-block: 10px;
+    vertical-align: top;
+  }
+  /* prices, the order book and the ledger stay in the mono face (D-143) */
+  .term-grid,
+  .term-tape,
+  .lg-grid {
+    font-family: var(--font-num);
   }
   /* the ledger screen (M13 S5): journal beside reconciliation and balances; stacked below 1101 px */
   .lg-grid {
@@ -1181,5 +1192,105 @@
 @media (min-width: 1101px) and (max-width: 1359px) {
   .term-grid [data-pane='watch'] .watch-chg {
     display: none;
+  }
+}
+
+/* ---- Nandi (M15, D-143): the landing page and the outline pill button ---- */
+@layer components {
+  .btn-outline,
+  .btn-outline:hover {
+    background: transparent;
+    border-color: var(--pill-line);
+    color: var(--text-0);
+  }
+  .btn-outline:hover:not(:disabled) {
+    background: var(--wash);
+  }
+  .btn-xl {
+    min-height: 56px;
+    padding: 0 36px;
+    font-size: 17px;
+  }
+  .btn-glow {
+    box-shadow: 0 10px 40px var(--accent-glow-strong);
+  }
+  .champagne-text {
+    background: linear-gradient(180deg, var(--mark-hi), var(--mark-lo));
+    background-clip: text;
+    color: transparent;
+  }
+  .hero-glow {
+    background:
+      radial-gradient(ellipse 60% 70% at 72% 40%, var(--glow-brass), var(--chart-clear) 70%),
+      radial-gradient(ellipse 50% 60% at 8% 90%, var(--glow-emerald), var(--chart-clear) 70%);
+  }
+  .statue {
+    display: block;
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 30px 40px var(--statue-shadow));
+  }
+  /* the faded floor reflection: the same picture, flipped and masked away */
+  .statue-floor {
+    height: 120px;
+    margin-top: -6px;
+    overflow: hidden;
+    opacity: 0.28;
+    mask-image: linear-gradient(to bottom, var(--ink), var(--chart-clear));
+  }
+  .statue-reflection {
+    display: block;
+    width: 100%;
+    height: auto;
+    transform: scaleY(-1);
+  }
+  .gold-rule {
+    height: 1px;
+    background: linear-gradient(90deg, var(--chart-clear), var(--accent-line), var(--chart-clear));
+  }
+  /* the sample market list: three radios, no script */
+  .mk-tab {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    margin-bottom: -1px;
+    border-bottom: 2px solid transparent;
+    color: var(--text-3);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .mk input:checked + .mk-tab {
+    color: var(--text-0);
+    border-bottom-color: var(--accent);
+  }
+  .mk input:focus-visible + .mk-tab {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .mk [data-list] {
+    display: none;
+  }
+  .mk:has(#mk-popular:checked) [data-list='popular'],
+  .mk:has(#mk-crypto:checked) [data-list='crypto'],
+  .mk:has(#mk-stocks:checked) [data-list='stocks'] {
+    display: block;
+  }
+  .depth-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 7px 20px;
+    background-repeat: no-repeat;
+    background-position: right;
+  }
+  .depth-ask {
+    background-image: linear-gradient(var(--depth-ask), var(--depth-ask));
+  }
+  .depth-bid {
+    background-image: linear-gradient(var(--depth-bid), var(--depth-bid));
+  }
+  /* sign-in and registration: one centred column over a brass glow */
+  .auth-glow {
+    background: radial-gradient(circle at 50% 30%, var(--glow-brass), var(--chart-clear) 55%);
   }
 }

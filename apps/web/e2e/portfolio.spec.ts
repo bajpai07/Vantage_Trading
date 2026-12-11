@@ -73,8 +73,8 @@ test.describe('2. a position placed through the API, with the right strings, bad
 
     const row = page.getByTestId('position-row-AAPL');
     await expect(row).toBeVisible();
-    await expect(row.locator('td').nth(0)).toHaveText('10'); // qty
-    await expect(row.locator('td').nth(1)).toHaveText('190.04'); // avg cost
+    await expect(row.getByTestId('qty')).toHaveText('10');
+    await expect(row.getByTestId('avg-cost')).toHaveText('190.04');
     await expect(row.getByTestId('mark')).toContainText('195.00');
     await expect(row.getByTestId('mark-basis')).toHaveText('BID');
     await expect(row.getByTestId('market-value')).toHaveText('1,950.00');

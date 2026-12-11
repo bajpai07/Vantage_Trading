@@ -73,14 +73,14 @@ for (const [width, height] of [
       const others = [...root.querySelectorAll('*')].filter((el) => !hero?.contains(el));
       return { hero: hero === null ? 0 : px(hero), next: Math.max(...others.map(px)) };
     });
-    expect(sizes.hero).toBe(48);
+    expect(sizes.hero).toBe(104);
     expect(sizes.next).toBeLessThan(sizes.hero);
     // one compact bar, not two cards
     expect((await page.getByTestId('demo-welcome').boundingBox())?.height).toBeLessThanOrEqual(64);
-    // the screen uses the window: at most the page padding on each side
+    // one centred column, at most 1240 px (M15)
     const box = await page.getByTestId('portfolio').boundingBox();
-    expect(box?.x).toBeLessThanOrEqual(8);
-    expect(width - ((box?.x ?? 0) + (box?.width ?? 0))).toBeLessThanOrEqual(24);
+    expect(box?.width).toBeLessThanOrEqual(1240);
+    expect(Math.abs(width - 2 * (box?.x ?? 0) - (box?.width ?? 0))).toBeLessThanOrEqual(24);
 
     const over = await page.evaluate(
       () => document.documentElement.scrollWidth - window.innerWidth,

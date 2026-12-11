@@ -5,7 +5,7 @@ import { getFeedInfo } from '../lib/feed';
 import { allSimulated } from '../lib/feed-claims';
 
 export const metadata: Metadata = {
-  title: { absolute: 'VANTAGE · practise trading with virtual money' },
+  title: { absolute: 'Nandi · practise trading with virtual money' },
 };
 
 // D-120: the public home page. The proxy sends a signed-in user to the portfolio before this renders (D-66); the page

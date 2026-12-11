@@ -75,7 +75,6 @@ async function buyIsClickable(page: Page): Promise<void> {
     return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
   });
   expect(onTop, 'nothing is drawn over the button').toBe(true);
-  await expect(page.getByText('IDEMPOTENT · LEDGER-BACKED')).toBeInViewport({ ratio: 1 });
 }
 
 for (const [width, height] of [

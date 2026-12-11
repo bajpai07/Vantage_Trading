@@ -1,4 +1,4 @@
-# Deploy VANTAGE: Render (web and API) with a Neon database
+# Deploy Nandi: Render (web and API) with a Neon database
 
 A free demo deployment. Every price is simulated and all money is virtual. Written 2026-12-10 from the Render and Neon documentation of that date. **Nothing here has been run against Render or Neon yet**; the two images were built and checked locally.
 

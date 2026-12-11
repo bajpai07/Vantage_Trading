@@ -71,10 +71,6 @@ export default async function PortfolioPage() {
                     cards
                     pollMs={config.ordersPollMs}
                   />
-                  <p className="text-[12px] leading-5 text-text-3">
-                    Cancel releases exactly what was reserved. Orders fill when a fresh quote
-                    crosses your limit.
-                  </p>
                 </>
               ) : (
                 <p className="text-[13px] text-text-2" data-testid="open-orders-unavailable">

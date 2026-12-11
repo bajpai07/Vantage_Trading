@@ -94,14 +94,11 @@ export function PortfolioView(props: {
       aria-labelledby="portfolio-title"
       data-testid="portfolio"
       data-generated-at={p.generatedAt}
-      className="pf-wide flex flex-col gap-2"
+      className="pf-wide flex flex-col gap-4 py-4 md:py-6"
     >
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1
-            id="portfolio-title"
-            className="cond text-[16px] font-semibold uppercase tracking-[0.1em] text-accent"
-          >
+          <h1 id="portfolio-title" className="text-[18px] font-semibold text-text-0">
             Portfolio
           </h1>
           <p className="text-[12px] text-text-3" data-testid="updated-at">
@@ -147,12 +144,36 @@ export function PortfolioView(props: {
         </div>
       ) : null}
 
-      <div className="pf-hero-row">
-        <AccountHero p={p} />
-        <EquityPanel p={p} history={props.history} />
-      </div>
-      <StatsStrip p={p} />
+      <AccountHero p={p} />
+      <EquityPanel p={p} history={props.history} />
       {props.intro}
+      <PfPanel n={6} id="positions" title="Positions" meta={`${String(open)} open`}>
+        {open === 0 ? (
+          <div className="p-3">
+            <EmptyState title="No positions yet">
+              You hold only cash, so your equity equals your cash. Pick a symbol from the watchlist
+              to place your first trade (<Link href="/instruments/AAPL">open the terminal</Link>).
+              Positions appear here after your first order fills.
+            </EmptyState>
+          </div>
+        ) : (
+          <PositionsTable positions={p.positions} cash={p.cash} exactCash={p.exact.cash} />
+        )}
+        <p
+          className="border-t border-line px-2 py-1 text-[length:var(--fs-label)] text-text-2"
+          data-testid="marks-as-of"
+        >
+          {p.asOf === null ? (
+            'No prices were used for this valuation.'
+          ) : (
+            <>
+              Oldest price used: <span className="num">{formatUtc(p.asOf)}</span>. Positions are
+              valued at the bid.
+            </>
+          )}
+        </p>
+      </PfPanel>
+      <StatsStrip p={p} />
 
       <div className="pf-grid">
         <div className="pf-top">
@@ -162,33 +183,6 @@ export function PortfolioView(props: {
         <div className="pf-mid">
           <div className="term-col">
             <LotsPanel p={p} />
-            <PfPanel n={6} id="positions" title="Positions" meta={`${String(open)} open`}>
-              {open === 0 ? (
-                <div className="p-3">
-                  <EmptyState title="No positions yet">
-                    You hold only cash, so your equity equals your cash. Pick a symbol from the
-                    watchlist to place your first trade (
-                    <Link href="/instruments/AAPL">open the terminal</Link>). Positions appear here
-                    after your first order fills.
-                  </EmptyState>
-                </div>
-              ) : (
-                <PositionsTable positions={p.positions} />
-              )}
-              <p
-                className="border-t border-line px-2 py-1 text-[length:var(--fs-label)] text-text-2"
-                data-testid="marks-as-of"
-              >
-                {p.asOf === null ? (
-                  'No prices were used for this valuation.'
-                ) : (
-                  <>
-                    Oldest price used: <span className="num">{formatUtc(p.asOf)}</span>. Positions
-                    are valued at the bid.
-                  </>
-                )}
-              </p>
-            </PfPanel>
             <MarketList pollMs={props.pollMs} names={props.marketNames} />
           </div>
           <div className="term-col">
@@ -333,7 +327,15 @@ function PositionCards({ positions }: { positions: readonly PortfolioPosition[] 
   );
 }
 
-function PositionsTable({ positions }: { positions: readonly PortfolioPosition[] }) {
+function PositionsTable({
+  positions,
+  cash,
+  exactCash,
+}: {
+  positions: readonly PortfolioPosition[];
+  cash: string;
+  exactCash: string;
+}) {
   const isPhone = useIsPhone() === true;
   if (isPhone) return <PositionCards positions={positions} />;
   return (
@@ -343,7 +345,7 @@ function PositionsTable({ positions }: { positions: readonly PortfolioPosition[]
       aria-label="Holdings table"
       tabIndex={0}
     >
-      <table className="grid-table" data-testid="positions-table">
+      <table className="grid-table pf-holdings" data-testid="positions-table">
         <caption className="sr-only">Your positions, valued at the bid price</caption>
         <thead>
           <tr>
@@ -352,19 +354,10 @@ function PositionsTable({ positions }: { positions: readonly PortfolioPosition[]
               Qty
             </th>
             <th scope="col" className="r">
-              Avg cost
+              Value
             </th>
             <th scope="col" className="r">
-              Mark
-            </th>
-            <th scope="col" className="r">
-              Market value
-            </th>
-            <th scope="col" className="r">
-              Unrealised P&amp;L
-            </th>
-            <th scope="col" className="!text-left">
-              Price status
+              P&amp;L
             </th>
           </tr>
         </thead>
@@ -378,8 +371,18 @@ function PositionsTable({ positions }: { positions: readonly PortfolioPosition[]
                 data-valuation={pos.valuation}
                 className={unavailable ? 'border-l-2 border-l-down' : ''}
               >
-                <th scope="row" className="whitespace-nowrap font-semibold text-text-0">
-                  {pos.symbol}
+                <th scope="row" className="font-semibold text-text-0">
+                  <span className="text-[15px]">{pos.symbol}</span>
+                  <span className="mt-1 flex flex-wrap items-center gap-2 font-normal">
+                    <FreshnessBadge
+                      state={pos.quote.freshness}
+                      source={pos.quote.source}
+                      asOf={pos.quote.asOf}
+                    />
+                    <span className="num text-[11px] text-text-2" data-testid="as-of">
+                      {pos.quote.asOf === null ? 'No quote' : formatUtcShort(pos.quote.asOf)}
+                    </span>
+                  </span>
                   {unavailable ? (
                     <div
                       className="text-[11px] font-medium text-down"
@@ -390,57 +393,65 @@ function PositionsTable({ positions }: { positions: readonly PortfolioPosition[]
                   ) : null}
                 </th>
                 <td className="r num">
-                  {formatQty(pos.qty)}
+                  <span className="text-[15px]" data-testid="qty">
+                    {formatQty(pos.qty)}
+                  </span>
                   {isZeroDecimal(pos.qtyReserved) ? null : (
-                    <span className="ml-1 text-[11px] text-text-2" data-testid="qty-reserved">
+                    <span className="block text-[11px] text-text-2" data-testid="qty-reserved">
                       {formatQty(pos.qtyReserved)} reserved
                     </span>
                   )}
-                </td>
-                <td className="r num">
-                  <span title={`Cost basis ${pos.exact.costBasis}`}>
-                    {formatPrice(pos.avgCost)}
+                  <span
+                    className="block text-[11px] text-text-2"
+                    title={`Cost basis ${pos.exact.costBasis}`}
+                  >
+                    avg <span data-testid="avg-cost">{formatPrice(pos.avgCost)}</span>
                   </span>
                 </td>
-                <td className="r num whitespace-nowrap" data-testid="mark">
-                  {pos.mark === null ? (
-                    <>
-                      {DASH}
-                      <span className="sr-only">no price</span>
-                    </>
-                  ) : (
-                    <>
-                      {formatPrice(pos.mark)}{' '}
-                      <span className="text-[11px] text-text-2" data-testid="mark-basis">
-                        {pos.markBasis}
-                      </span>
-                    </>
-                  )}
+                <td className="r num">
+                  <span className="text-[15px]" data-testid="market-value">
+                    <Money value={pos.marketValue} exact={pos.exact.marketValue} />
+                  </span>
+                  <span
+                    className="block whitespace-nowrap text-[11px] text-text-2"
+                    data-testid="mark"
+                  >
+                    {pos.mark === null ? (
+                      <>
+                        {DASH}
+                        <span className="sr-only">no price</span>
+                      </>
+                    ) : (
+                      <>
+                        {formatPrice(pos.mark)}{' '}
+                        <span data-testid="mark-basis">{pos.markBasis}</span>
+                      </>
+                    )}
+                  </span>
                 </td>
-                <td className="r" data-testid="market-value">
-                  <Money value={pos.marketValue} exact={pos.exact.marketValue} />
-                </td>
-                <td className="r whitespace-nowrap">
+                <td className="r whitespace-nowrap text-[15px] font-semibold">
                   <PnlCell
                     value={pos.unrealisedPnl}
                     exact={pos.exact.unrealisedPnl}
                     testId="unrealised"
                   />
                 </td>
-                <td className="al whitespace-nowrap">
-                  <FreshnessBadge
-                    state={pos.quote.freshness}
-                    source={pos.quote.source}
-                    asOf={pos.quote.asOf}
-                  />
-                  <span className="num ml-2 text-[11px] text-text-2" data-testid="as-of">
-                    {pos.quote.asOf === null ? 'No quote' : formatUtcShort(pos.quote.asOf)}
-                  </span>
-                </td>
               </tr>
             );
           })}
         </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row" className="font-semibold text-text-0">
+              Cash
+            </th>
+            <td />
+            <td className="r num text-[15px]">
+              <Money value={cash} exact={exactCash} />
+            </td>
+            <td className="r num text-text-3">{DASH}</td>
+          </tr>
+        </tfoot>
       </table>
     </div>
   );

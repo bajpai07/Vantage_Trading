@@ -1,63 +1,72 @@
-/* VANTAGE design tokens (M13 Terminal Pro, D-125; the mocks are in docs/design/m13). The ONLY place raw colour values
-   live: components use the variables (a test and a lint rule reject raw hex or rgb() anywhere else). Dark only.
-   One departure from the mocks: faint text is #7d8591, not #6f7782, which is below 4.5:1 on the panel colours. */
+/* Nandi design tokens (M15, D-143; the mocks are in docs/design/m15). The ONE theme file: the only place raw colour values
+   live (a test and a lint rule reject raw hex or rgb() anywhere else), so the palette is swapped here. Dark only. */
 :root {
   color-scheme: dark;
 
+  /* the champagne and brass of the brand, the glass card and the two page glows */
+  --brass: #b8924a;
+  --card-hi: rgba(255, 255, 255, 0.045);
+  --card-lo: rgba(255, 255, 255, 0.015);
+  --card-line: rgba(230, 211, 163, 0.14);
+  --pill-line: rgba(230, 211, 163, 0.35);
+  --glow-brass: rgba(184, 146, 74, 0.22);
+  --glow-emerald: rgba(18, 70, 55, 0.55);
+  --statue-shadow: rgba(0, 0, 0, 0.6);
+
   /* surfaces */
-  --bg-0: #000000;
-  --bg-1: #040506;
-  --bg-2: #0d0f12;
-  --bg-3: #1a1300;
-  --bg-4: #23272d;
-  --line: #23272d;
-  --line-soft: #101215;
-  --line-strong: #2a2e35;
+  --bg-0: #07100e;
+  --bg-1: #0e1a17;
+  --bg-2: #12211d;
+  --bg-3: #182a24;
+  --bg-4: #27403a;
+  --line: #1b2b26;
+  --line-soft: #14221e;
+  --line-strong: #2c4138;
   --highlight: rgba(255, 255, 255, 0);
-  --sheen: rgba(255, 255, 255, 0.28);
+  --sheen: rgba(255, 255, 255, 0.35);
   --star-hi: rgba(255, 255, 255, 0.55);
   --star-lo: rgba(255, 255, 255, 0.35);
-  --wash: rgba(255, 255, 255, 0.03);
-  --scrim: rgba(0, 0, 0, 0.55);
-  --glass-hi: rgba(22, 28, 39, 0.8);
-  --glass-lo: rgba(11, 15, 22, 0.8);
+  --wash: rgba(230, 211, 163, 0.04);
+  --scrim: rgba(2, 8, 6, 0.65);
+  --glass-hi: rgba(255, 255, 255, 0.045);
+  --glass-lo: rgba(255, 255, 255, 0.015);
 
   /* text: nothing dimmer than --text-3 (AA) */
-  --text-0: #f3f5f7;
-  --text-1: #d8dde3;
-  --text-2: #8d95a0;
-  --text-3: #7d8591;
+  --text-0: #f2eee3;
+  --text-1: #dad8cc;
+  --text-2: #a3b1aa;
+  --text-3: #8a9a94;
   /* small portfolio labels (S3b): 4.5:1 on --bg-0 and --bg-1 only, never on a lighter surface */
-  --text-label: #6f7782;
+  --text-label: #8a9a94;
   --white: #ffffff;
-  --ink: #000000;
+  --ink: #07100e;
 
-  /* accent (ultramarine) */
-  --accent: #ffb000;
-  --accent-hi: #ffb000;
-  --accent-text: #ffb000;
-  --accent-bg: #1a1300;
-  --accent-line: #ffb000;
-  --accent-glow: rgba(255, 176, 0, 0);
-  --accent-glow-strong: rgba(255, 176, 0, 0.14);
+  /* accent (champagne) */
+  --accent: #e6d3a3;
+  --accent-hi: #e6d3a3;
+  --accent-text: #e6d3a3;
+  --accent-bg: #1a2119;
+  --accent-line: #b8924a;
+  --accent-glow: rgba(230, 211, 163, 0);
+  --accent-glow-strong: rgba(184, 146, 74, 0.35);
   --accent-shadow: rgba(255, 176, 0, 0);
-  --btn-hi: #ffb000;
-  --btn-lo: #ffb000;
-  --mark-hi: #ffb000;
-  --mark-lo: #ffb000;
+  --btn-hi: #f3e6c4;
+  --btn-lo: #c9a55c;
+  --mark-hi: #f8edd0;
+  --mark-lo: #c9a55c;
 
   /* gain and loss: --up and --down are the TEXT colours, --gain and --loss the solid fills */
-  --gain: #19d27c;
-  --up: #19d27c;
-  --up-bg: rgba(25, 210, 124, 0.14);
-  --up-line: rgba(25, 210, 124, 0.45);
-  --gain-glow: rgba(25, 210, 124, 0.1);
-  --loss: #ff5a5a;
-  --down: #ff5a5a;
-  --down-text: #ff7b7b;
-  --down-bg: rgba(255, 90, 90, 0.14);
-  --down-line: rgba(255, 90, 90, 0.45);
-  --warn: #ff7a00;
+  --gain: #34e0a1;
+  --up: #34e0a1;
+  --up-bg: rgba(52, 224, 161, 0.14);
+  --up-line: rgba(52, 224, 161, 0.4);
+  --gain-glow: rgba(52, 224, 161, 0.1);
+  --loss: #ff6b6b;
+  --down: #ff6b6b;
+  --down-text: #ff8a8a;
+  --down-bg: rgba(255, 107, 107, 0.14);
+  --down-line: rgba(255, 107, 107, 0.45);
+  --warn: #f0a04b;
   --warn-bg: rgba(245, 185, 59, 0.14);
   --violet: #b49bff;
   --violet-bg: rgba(155, 123, 255, 0.16);
@@ -66,35 +75,35 @@
   --tint-gain: rgba(34, 197, 139, 0.24);
   --tint-violet: rgba(155, 123, 255, 0.26);
   --tint-gold: rgba(245, 185, 59, 0.2);
-  --stale: #ff7a00;
-  --info: #3aa0ff;
+  --stale: #f0a04b;
+  --info: #7fb8e8;
 
   /* buy and sell buttons: a lit gradient with dark ink */
-  --buy-hi: #19d27c;
-  --buy-lo: #19d27c;
-  --buy-ink: #000000;
-  --sell-hi: #ff5a5a;
-  --sell-lo: #ff5a5a;
-  --sell-ink: #000000;
+  --buy-hi: #34e0a1;
+  --buy-lo: #34e0a1;
+  --buy-ink: #07100e;
+  --sell-hi: #ff6b6b;
+  --sell-lo: #ff6b6b;
+  --sell-ink: #07100e;
   /* the phone action bar (light text on a deep fill) */
   --buy: #0b5d38;
   --sell: #8f2a2a;
 
   /* the persistent simulated-data bar */
-  --sim-bg: #1a1300;
-  --sim-fg: #ffb000;
+  --sim-bg: #1a2119;
+  --sim-fg: #e6d3a3;
 
   /* chart (read by the chart wrapper through getComputedStyle, so no colour is written in code) */
-  --chart-grid: #14171b;
-  --chart-cross: #3a3f47;
-  --chart-up-top: rgba(25, 210, 124, 0.2);
-  --chart-down-top: rgba(255, 90, 90, 0.18);
-  --chart-accent-top: rgba(255, 176, 0, 0.32);
-  --chart-clear: rgba(0, 0, 0, 0);
-  --up-bar: rgba(25, 210, 124, 0.5);
-  --down-bar: rgba(255, 90, 90, 0.5);
-  --depth-ask: rgba(255, 90, 90, 0.22);
-  --depth-bid: rgba(25, 210, 124, 0.22);
+  --chart-grid: #14221e;
+  --chart-cross: #3b544b;
+  --chart-up-top: rgba(52, 224, 161, 0.2);
+  --chart-down-top: rgba(255, 107, 107, 0.18);
+  --chart-accent-top: rgba(230, 211, 163, 0.26);
+  --chart-clear: rgba(7, 16, 14, 0);
+  --up-bar: rgba(52, 224, 161, 0.5);
+  --down-bar: rgba(255, 107, 107, 0.5);
+  --depth-ask: rgba(255, 107, 107, 0.14);
+  --depth-bid: rgba(52, 224, 161, 0.14);
 
   /* generated avatar badges (original gradients, no third-party marks) */
   --av-amber-a: #f7b84b;
@@ -116,36 +125,38 @@
 
   /* allocation bar and legend: cash, money held for orders, the five largest positions, all the rest. No red: it means
      loss. */
-  --alloc-cash: #6f7782;
-  --alloc-held: #d8dde3;
-  --alloc-1: #ffb000;
-  --alloc-2: #19d27c;
-  --alloc-3: #3aa0ff;
+  --alloc-cash: #8a9a94;
+  --alloc-held: #f2eee3;
+  --alloc-1: #e6d3a3;
+  --alloc-2: #b8924a;
+  --alloc-3: #7fb8e8;
   --alloc-4: #b49bff;
   --alloc-5: #3cc4d4;
   --alloc-other: #e87ac0;
 
   /* terminal chrome (D-125) */
-  --panel-head: #0d0f12;
-  --bar: #0b0c0e;
-  --gap: #16181c;
-  --fkey: #ff7a00;
+  --panel-head: #12211d;
+  --bar: #0a1512;
+  --gap: #07100e;
+  --fkey: #b8924a;
   --row-h: 24px; /* globals.css sets it per density */
   --fkeybar-h: 26px;
   --status-h: 22px;
 
-  /* typography (D-125): IBM Plex, self-hosted by next/font; the variables come from the <html> element */
-  --font-ui: var(--font-plex-mono), ui-monospace, 'Cascadia Mono', Consolas, monospace;
-  --font-cond: var(--font-plex-cond), 'Arial Narrow', sans-serif;
-  --font-num: var(--font-ui);
-  --font-code: var(--font-ui);
+  /* typography (D-143): IBM Plex, self-hosted by next/font. Sans for the interface, Mono for prices, the order book and the
+     ledger; Cormorant Garamond (--font-display) is set by the landing page alone, for its headline and wordmark. */
+  --font-ui: var(--font-plex-sans), system-ui, sans-serif;
+  --font-cond: var(--font-ui);
+  --font-num: var(--font-plex-mono), ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --font-code: var(--font-num);
 
   /* shape and elevation */
-  --radius-sm: 0px;
-  --radius-md: 0px;
-  --radius-lg: 0px;
-  --radius-xl: 0px;
-  --radius-2xl: 0px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 20px;
+  --radius-2xl: 20px;
+  --radius-pill: 999px;
   --shadow-card: none;
   --shadow-overlay: 0 24px 60px rgba(0, 0, 0, 0.55);
   --shadow-sheet: 0 -20px 60px rgba(0, 0, 0, 0.6);

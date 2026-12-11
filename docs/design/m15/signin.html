@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Nandi sign in</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#07100E}
+a{color:#8A9A94}a:hover{color:#F2EEE3}
+</style>
+</helmet>
+<div style="min-height:760px;box-sizing:border-box;background:radial-gradient(circle at 50% 30%,rgba(184,146,74,0.16),rgba(7,7,10,0) 55%),#07100E;color:#F2EEE3;font-family:'IBM Plex Sans',system-ui,sans-serif;display:flex;align-items:center;justify-content:center;padding:48px 24px">
+<div style="width:100%;max-width:420px;display:flex;flex-direction:column;align-items:stretch;gap:28px">
+<div style="display:flex;flex-direction:column;align-items:center;gap:14px">
+<svg width="56" height="56" viewBox="0 0 28 28" fill="none" stroke="#E6D3A3" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5C4 12 9 14 14 14C19 14 24 12 25 5"/><path d="M14 14V24M10 20L14 24L18 20"/></svg>
+<span style="font-size:32px;font-weight:600;letter-spacing:-0.03em">Nandi</span>
+</div>
+<form style="display:flex;flex-direction:column;gap:16px;background:#0E1A17;border:1px solid rgba(230,211,163,0.10);border-radius:20px;padding:28px">
+<label style="display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:500;color:#C9CFC9">Email
+<input type="email" style="background:#07100E;border:1px solid rgba(230,211,163,0.16);border-radius:12px;padding:16px;font-size:16px;color:#F2EEE3;font-family:inherit"></label>
+<label style="display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:500;color:#C9CFC9">Password
+<input type="password" style="background:#07100E;border:1px solid rgba(230,211,163,0.16);border-radius:12px;padding:16px;font-size:16px;color:#F2EEE3;font-family:inherit"></label>
+<button type="button" style="background:linear-gradient(180deg,#F3E6C4,#C9A55C);color:#07100E;border:0;border-radius:999px;padding:17px;font-size:17px;font-weight:600;font-family:inherit;cursor:pointer;margin-top:4px">Sign in</button>
+</form>
+<div style="display:flex;justify-content:space-between;font-size:15px"><a href="Portfolio.dc.html" style="text-decoration:none;color:#E6D3A3;font-weight:500">Try the demo</a><a href="SignIn.dc.html" style="text-decoration:none">Create account</a></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":760}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

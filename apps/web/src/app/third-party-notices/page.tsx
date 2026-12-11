@@ -28,7 +28,7 @@ export default function ThirdPartyNoticesPage() {
       >
         <h1 className="mb-3 text-[20px] font-semibold text-text-0">Third-party notices</h1>
         <p className="mb-4 text-text-1">
-          VANTAGE uses the software below. Its notices are reproduced exactly as published.{' '}
+          Nandi uses the software below. Its notices are reproduced exactly as published.{' '}
           <Link href="/portfolio">Back to the app</Link>
         </p>
 

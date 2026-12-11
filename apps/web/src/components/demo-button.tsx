@@ -20,20 +20,22 @@ const b64url = (bytes: Uint8Array): string =>
     .replaceAll('=', '');
 const random = (n: number): Uint8Array => crypto.getRandomValues(new Uint8Array(n));
 
-/** The line between the demo and the email form. */
-export function OrDivider({ children }: { children: string }) {
-  return (
-    <div className="my-3 flex items-center gap-3" aria-hidden="true">
-      <span className="h-px flex-1 bg-line-strong" />
-      <span className="text-[length:var(--fs-label)] uppercase tracking-[0.08em] text-text-3">
-        {children}
-      </span>
-      <span className="h-px flex-1 bg-line-strong" />
-    </div>
-  );
-}
+const LOOK = {
+  /** the landing hero */
+  hero: 'btn btn-primary btn-xl btn-glow shine w-full',
+  /** under the sign-in card (M15 mock) */
+  link: 'inline-flex min-h-11 items-center gap-2 text-[15px] font-medium text-accent hover:underline',
+} as const;
 
-export function DemoButton({ enabled, className = '' }: { enabled: boolean; className?: string }) {
+export function DemoButton({
+  enabled,
+  variant,
+  className = '',
+}: {
+  enabled: boolean;
+  variant: keyof typeof LOOK;
+  className?: string;
+}) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<FailureMessage | null>(null);
@@ -81,10 +83,10 @@ export function DemoButton({ enabled, className = '' }: { enabled: boolean; clas
         disabled={busy}
         aria-busy={busy}
         onClick={() => void go()}
-        className="btn btn-primary btn-lg shine w-full"
+        className={LOOK[variant]}
       >
         {busy ? null : <BoltIcon size={18} />}
-        {busy ? 'Creating a demo account…' : 'Try the demo · no sign-up'}
+        {busy ? 'Creating a demo account…' : 'Try the demo'}
       </button>
       <p className="mt-2 text-[12px] leading-5 text-text-3">
         A fresh $10,000 virtual account in one click, not recoverable after sign-out. By continuing

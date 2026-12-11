@@ -1,4 +1,4 @@
-# VANTAGE
+# Nandi
 
 VANTAGE is a trading simulator. You start with $10,000 of virtual money and trade stocks, ETFs and crypto at market and limit prices, with a portfolio, an order history, a charting terminal and a phone layout. Behind it is a small but strict backend: an append-only double-entry ledger whose invariants the database itself enforces, exact decimal arithmetic end to end, idempotent order placement and a limit-order matcher.
 

@@ -229,9 +229,10 @@ Inter (@fontsource-variable/inter) and JetBrains Mono (@fontsource-variable/jetb
 
 - Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter) Inter-Italic[opsz,wght].ttf: Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)
 - Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono) JetBrainsMono-Italic[wght].ttf: Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
-- IBM Plex Mono and IBM Plex Sans Condensed: Copyright © 2017 IBM Corp. with Reserved Font Name "Plex"
+- IBM Plex Mono and IBM Plex Sans: Copyright © 2017 IBM Corp. with Reserved Font Name "Plex"
+- Cormorant Garamond: Copyright 2015 the Cormorant Project Authors (github.com/CatharsisFonts/Cormorant)
 
-These fonts are licensed under the SIL Open Font License, Version 1.1 (https://openfontlicense.org/ (SIL Open Font License, Version 1.1, 26 February 2007)). All are self-hosted: Inter and JetBrains Mono through the @fontsource-variable packages, IBM Plex through next/font (downloaded when the app is built).
+These fonts are licensed under the SIL Open Font License, Version 1.1 (https://openfontlicense.org/ (SIL Open Font License, Version 1.1, 26 February 2007)). All are self-hosted: Inter and JetBrains Mono through the @fontsource-variable packages, IBM Plex and Cormorant Garamond through next/font (downloaded when the app is built).
 
 ## Browser data (CC BY 4.0)
 
@@ -239,7 +240,7 @@ Browser support data in caniuse-lite is from caniuse.com and is licensed under t
 
 ## Optional image binary
 
-Next.js lists an optional image-optimisation binary (@img/sharp-*, with libvips, Apache-2.0 AND LGPL-3.0-or-later). VANTAGE never uses next/image and the binary is not part of the container images (see docs/DOCKER.md); it is an optional development-time binary only.
+Next.js lists an optional image-optimisation binary (@img/sharp-*, with libvips, Apache-2.0 AND LGPL-3.0-or-later). Nandi never uses next/image and the binary is not part of the container images (see docs/DOCKER.md); it is an optional development-time binary only.
 
 ## Production dependencies (166 package versions; name, version, SPDX licence)
 

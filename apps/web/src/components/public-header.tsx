@@ -8,7 +8,7 @@ export function PublicHeader() {
       <div className="mx-auto flex min-h-12 max-w-3xl items-center justify-between px-4 py-2">
         <Link
           href="/login"
-          aria-label="VANTAGE, go to sign in"
+          aria-label="Nandi, go to sign in"
           className="text-text-0 hover:text-text-0"
         >
           <Brand />

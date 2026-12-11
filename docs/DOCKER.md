@@ -1,4 +1,4 @@
-# Running VANTAGE with Docker (M10)
+# Running Nandi with Docker (M10)
 
 One command starts the whole demo: Postgres 16, the one-shot database migrations, the API and the web app. Prices are simulated and the money is virtual; see [the About page](../apps/web/src/app/about/page.tsx) and [FACTS](FACTS.md).
 

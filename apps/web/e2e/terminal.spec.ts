@@ -203,10 +203,10 @@ test.describe('2. the mock: header, copy and honesty', () => {
     await expect(page.getByTestId('notices-link')).toBeVisible(); // the footer is on this page too
   });
 
-  test('the page title follows the price: "BTC-USD 90,000.00 · VANTAGE"', async ({ page }) => {
+  test('the page title follows the price: "BTC-USD 90,000.00 · Nandi"', async ({ page }) => {
     await register(page);
     await open(page);
-    await expect(page).toHaveTitle('BTC-USD 90,000.00 · VANTAGE');
+    await expect(page).toHaveTitle('BTC-USD 90,000.00 · Nandi');
   });
 });
 

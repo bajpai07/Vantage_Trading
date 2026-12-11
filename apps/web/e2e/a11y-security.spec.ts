@@ -77,19 +77,18 @@ test.describe('6. accessibility', () => {
     await page.goto('/login');
     await page.locator('body').press('Tab'); // skip link
     await page.keyboard.press('Tab'); // brand link
-    await page.keyboard.press('Tab'); // the "Sign in" tab (M12)
-    await expect(page.getByTestId('auth-tab-login')).toBeFocused();
-    await page.keyboard.press('Tab'); // the "Create account" tab
-    await expect(page.getByTestId('auth-tab-register')).toBeFocused();
-    await page.keyboard.press('Tab'); // "Try the demo", the primary action (M13 S6), when the demo is on
-    await expect(page.getByTestId('demo-button')).toBeFocused();
     await page.keyboard.press('Tab'); // email
     await expect(page.getByLabel('Email')).toBeFocused();
     await page.keyboard.type(email);
     await page.keyboard.press('Tab');
     await expect(page.getByLabel('Password')).toBeFocused();
     await page.keyboard.type(PASSWORD);
-    await page.keyboard.press('Enter');
+    await page.keyboard.press('Tab'); // the "Sign in" button
+    await page.keyboard.press('Tab'); // "Try the demo", when the demo is on
+    await expect(page.getByTestId('demo-button')).toBeFocused();
+    await page.keyboard.press('Tab'); // "Create account"
+    await expect(page.getByTestId('auth-tab-register')).toBeFocused();
+    await page.getByLabel('Password').press('Enter');
     await page.waitForURL('**/portfolio');
     await expect(page.getByTestId('user-name')).toBeVisible();
     // the primary navigation is reachable and operable from the keyboard

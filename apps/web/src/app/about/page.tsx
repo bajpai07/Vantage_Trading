@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { Footer } from '../../components/footer';
 import { PublicHeader } from '../../components/public-header';
 
-export const metadata: Metadata = { title: 'About VANTAGE' };
+export const metadata: Metadata = { title: 'About Nandi' };
 
 const H2 = 'mb-2 mt-6 text-[16px] font-semibold text-text-0';
 
@@ -20,9 +20,9 @@ export default function AboutPage() {
         className="mx-auto w-full max-w-3xl flex-1 px-4 py-6"
         data-testid="about-page"
       >
-        <h1 className="mb-3 text-[20px] font-semibold text-text-0">How VANTAGE works</h1>
+        <h1 className="mb-3 text-[20px] font-semibold text-text-0">How Nandi works</h1>
         <p className="mb-2 text-text-1">
-          VANTAGE is a trading simulator built as a portfolio project. Every account starts with
+          Nandi is a trading simulator built as a portfolio project. Every account starts with
           $10,000 of virtual money. Nothing here is real trading, and it is not a brokerage.{' '}
           <Link href="/login">Sign in</Link> or <Link href="/register">create an account</Link>.
         </p>

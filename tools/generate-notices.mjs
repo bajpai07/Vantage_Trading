@@ -54,13 +54,15 @@ const mono = firstLine(
 );
 // IBM Plex comes through next/font (downloaded at build time, served by us), so it has no package to read it from (D-125).
 const plex =
-  'IBM Plex Mono and IBM Plex Sans Condensed: Copyright © 2017 IBM Corp. with Reserved Font Name "Plex"';
+  'IBM Plex Mono and IBM Plex Sans: Copyright © 2017 IBM Corp. with Reserved Font Name "Plex"';
+const cormorant =
+  'Cormorant Garamond: Copyright 2015 the Cormorant Project Authors (github.com/CatharsisFonts/Cormorant)';
 const OFL_URL =
   'https://openfontlicense.org/ (SIL Open Font License, Version 1.1, 26 February 2007)';
 const CCBY =
   'Browser support data in caniuse-lite is from caniuse.com and is licensed under the Creative Commons Attribution 4.0 International licence (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/). It is used at build time to choose browser targets and is not shown to users.';
 const SHARP =
-  'Next.js lists an optional image-optimisation binary (@img/sharp-*, with libvips, Apache-2.0 AND LGPL-3.0-or-later). VANTAGE never uses next/image and the binary is not part of the container images (see docs/DOCKER.md); it is an optional development-time binary only.';
+  'Next.js lists an optional image-optimisation binary (@img/sharp-*, with libvips, Apache-2.0 AND LGPL-3.0-or-later). Nandi never uses next/image and the binary is not part of the container images (see docs/DOCKER.md); it is an optional development-time binary only.';
 
 const marker = '<!-- GENERATED BELOW (tools/generate-notices.mjs) -->';
 const mdFile = join(root, 'THIRD_PARTY_NOTICES.md');
@@ -75,8 +77,9 @@ ${marker}
 - ${inter}
 - ${mono}
 - ${plex}
+- ${cormorant}
 
-These fonts are licensed under the SIL Open Font License, Version 1.1 (${OFL_URL}). All are self-hosted: Inter and JetBrains Mono through the @fontsource-variable packages, IBM Plex through next/font (downloaded when the app is built).
+These fonts are licensed under the SIL Open Font License, Version 1.1 (${OFL_URL}). All are self-hosted: Inter and JetBrains Mono through the @fontsource-variable packages, IBM Plex and Cormorant Garamond through next/font (downloaded when the app is built).
 
 ## Browser data (CC BY 4.0)
 
@@ -100,7 +103,7 @@ export interface DependencyLicense {
   readonly version: string;
   readonly license: string;
 }
-export const FONT_NOTICES: readonly string[] = ${JSON.stringify([inter, mono, plex])};
+export const FONT_NOTICES: readonly string[] = ${JSON.stringify([inter, mono, plex, cormorant])};
 export const OFL_REFERENCE = ${JSON.stringify(OFL_URL)};
 export const CCBY_NOTICE = ${JSON.stringify(CCBY)};
 export const SHARP_NOTICE = ${JSON.stringify(SHARP)};

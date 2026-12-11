@@ -1,15 +1,27 @@
-/** The mark (an amber triangle) and the wordmark in condensed capitals (M13 mocks). */
-export function BrandMark({ size = 14 }: { size?: number }) {
+/** The mark (a bull's horns over a down stroke, M15 mocks) and the wordmark. */
+export function BrandMark({ size = 22 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 14 14" aria-hidden="true" focusable="false">
-      <path d="M0 0h14L7 14z" className="fill-accent" />
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 28 28"
+      fill="none"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+      className="stroke-accent"
+    >
+      <path d="M3 5C4 12 9 14 14 14C19 14 24 12 25 5" />
+      <path d="M14 14V24M10 20L14 24L18 20" />
     </svg>
   );
 }
 
 export function Brand({
   className = '',
-  size = 14,
+  size = 20,
   wordClass = '',
 }: {
   className?: string;
@@ -20,10 +32,8 @@ export function Brand({
   return (
     <span className={`inline-flex items-center gap-2 ${className}`}>
       <BrandMark size={size} />
-      <span
-        className={`font-[family-name:var(--font-cond)] text-[15px] font-semibold uppercase tracking-[0.22em] text-accent ${wordClass}`}
-      >
-        Vantage
+      <span className={`text-[16px] font-semibold tracking-[-0.02em] text-text-0 ${wordClass}`}>
+        Nandi
       </span>
     </span>
   );

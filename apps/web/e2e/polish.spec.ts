@@ -202,9 +202,9 @@ test('T3 (c): the web fonts have metric-matched fallback faces, and the phone lo
       .map((r) => (r as CSSFontFaceRule).style.getPropertyValue('font-family').replaceAll('"', '')),
   );
   expect(faces).toContain('IBM Plex Mono Fallback');
-  expect(faces).toContain('IBM Plex Sans Condensed Fallback');
+  expect(faces).toContain('IBM Plex Sans Fallback');
   const stack = await page.evaluate(() => getComputedStyle(document.body).fontFamily);
-  expect(stack).toContain('IBM Plex Mono Fallback');
+  expect(stack).toContain('IBM Plex Sans Fallback');
   const cls = await page.evaluate(() => (window as unknown as { __cls: number }).__cls);
   expect(cls).toBeLessThan(0.1);
   // control: the observer does record a real shift

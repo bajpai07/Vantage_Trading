@@ -1,4 +1,4 @@
-# Deploying VANTAGE (research and checklist; nothing here was deployed)
+# Deploying Nandi (research and checklist; nothing here was deployed)
 
 This document was written in M10 as **research only**. No account was created, nothing was deployed, and no token or secret was requested or used. Everything about hosting providers was checked on **2026-11-22** and can change; each uncertainty is marked **UNVERIFIED**.
 

@@ -24,6 +24,7 @@
   --color-accent-text: var(--accent-text);
   --color-accent-bg: var(--accent-bg);
   --color-accent-line: var(--accent-line);
+  --color-brass: var(--brass);
   --color-gain: var(--gain);
   --color-up: var(--up);
   --color-up-bg: var(--up-bg);
@@ -60,6 +61,7 @@
   --font-sans: var(--font-ui);
   --font-cond: var(--font-cond);
   --font-mono: var(--font-code);
+  --font-display: var(--font-cormorant), 'Cormorant Garamond', Georgia, serif;
 }
 
 html {
@@ -142,15 +144,6 @@ p a,
 li a:not([class]) {
   text-decoration: underline;
   text-underline-offset: 2px;
-}
-
-/* Square everything (D-125): the few pill and dot shapes written as utilities in markup are squared here, except
-   status dots, which stay round as in the mocks. */
-.avatar,
-.rounded-lg,
-.rounded-xl,
-.rounded-md {
-  border-radius: 0 !important;
 }
 
 /* Keyboard focus is always visible: 2px accent ring (DESIGN_SYSTEM section 8). */

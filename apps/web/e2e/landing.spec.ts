@@ -1,7 +1,6 @@
 // M12 (D-120): the public home page for signed-out visitors, the sign-in tabs and the chart style switch.
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { LANDING_FACTS } from '../src/lib/landing-facts';
 import { register, setQuote } from './helpers';
 
 test('a signed-out visitor sees the home page; a signed-in one is sent to the portfolio by the server', async ({
@@ -23,9 +22,10 @@ test('a signed-out visitor sees the home page; a signed-in one is sent to the po
 for (const [width, height] of [
   [1440, 900],
   [1280, 800],
+  [540, 900],
   [390, 844],
 ] as const) {
-  test(`home page at ${String(width)}x${String(height)}: honest labels, working FAQ, no overflow, no CSP or axe problem`, async ({
+  test(`home page at ${String(width)}x${String(height)}: sample labels, working tabs, no overflow, no CSP or axe problem`, async ({
     page,
   }) => {
     const errors: string[] = [];
@@ -34,27 +34,25 @@ for (const [width, height] of [
     await page.emulateMedia({ reducedMotion: 'reduce' }); // axe measures the finished page, not a fade
     await page.goto('/');
     const main = page.locator('main');
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('Risk nothing.');
-    await expect(main).toContainText('Virtual money, not real trading.');
-    await expect(main).toContainText(LANDING_FACTS.unitTests);
-    await expect(main).toContainText(`${LANDING_FACTS.e2eTests} end-to-end`);
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Zero risk.');
+    await expect(main).toContainText('Virtual money. Simulated prices.');
     await expect(main).not.toContainText(/real market data/i);
-    const first = page.getByRole('button', { name: 'Is this real money?' });
-    const second = page.getByRole('button', { name: 'What if I click Buy twice?' });
-    await expect(first).toHaveAttribute('aria-expanded', 'true');
-    await expect(second).toHaveAttribute('aria-expanded', 'false');
-    await second.click();
-    await expect(second).toHaveAttribute('aria-expanded', 'true');
-    await expect(first).toHaveAttribute('aria-expanded', 'false');
-    await expect(main).toContainText('idempotency key');
-    // M13 S6/S6b: no drawn mock; since D-139 the hero is a real screenshot labelled "Simulated data" (hidden on a phone);
-    // "Try the demo" is the one primary action, and the page is short
-    await expect(page.getByTestId('landing-mockup')).toHaveCount(0);
-    await expect(page.getByTestId('example-ledger')).toContainText('Example entry');
+    // every picture of the product is marked as sample data
+    await expect(main.getByText('Sample data')).toHaveCount(4);
+    await expect(page.getByTestId('example-ledger')).toContainText('0.00000000');
+    await expect(page.getByTestId('example-ledger')).toContainText('BALANCED');
+    // the sample market tabs work without script
+    await expect(page.locator('[data-list="popular"] li')).toHaveCount(5);
+    await page.getByText('Stocks', { exact: true }).click();
+    await expect(page.locator('[data-list="stocks"]')).toBeVisible();
+    await expect(page.locator('[data-list="popular"]')).toBeHidden();
+    const statue = page.getByRole('img', { name: /Nandi, a brass bull statue/ });
+    await expect
+      .poll(() => statue.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0))
+      .toBe(true);
     await expect(page.getByTestId('demo-button')).toBeVisible();
-    await expect(page.getByTestId('demo-button')).toHaveCSS('background-color', 'rgb(255, 176, 0)');
     const tall = await page.evaluate(() => document.documentElement.scrollHeight);
-    expect(tall).toBeLessThanOrEqual(width >= 1280 ? 2000 : 4200);
+    expect(tall).toBeLessThanOrEqual(width >= 1280 ? 2200 : 3600);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       width,
     );
@@ -85,12 +83,12 @@ test('one click on the home page creates a demo account and opens the portfolio;
   expect(await page.content()).not.toContain(sent.password);
 });
 
-test('the sign-in card has tabs that link the two routes', async ({ page }) => {
+test('sign-in and registration link to each other', async ({ page }) => {
   await page.goto('/login');
-  await expect(page.getByTestId('auth-tab-login')).toHaveAttribute('aria-current', 'page');
   await page.getByTestId('auth-tab-register').click();
   await page.waitForURL('**/register');
-  await expect(page.getByTestId('auth-tab-register')).toHaveAttribute('aria-current', 'page');
+  await page.getByTestId('auth-tab-login').click();
+  await page.waitForURL('**/login');
 });
 
 test('the chart opens with candles; the switch goes to Line and back with the same legend, and is kept between symbols', async ({
@@ -184,42 +182,5 @@ for (const [width, height] of [
         }),
     );
     expect(cls).toBeLessThan(0.1);
-  });
-}
-
-// M13 S6b (D-139): the real terminal screenshot on the home, sign-in and register pages
-for (const path of ['/', '/login', '/register']) {
-  for (const [width, height] of [
-    [1440, 900],
-    [1280, 800],
-  ] as const) {
-    test(`${path} at ${String(width)}x${String(height)}: the terminal picture is loaded, labelled and on the first screen`, async ({
-      page,
-    }) => {
-      await page.setViewportSize({ width, height });
-      await page.goto(path);
-      const shot = page.getByTestId('hero-shot');
-      await expect(shot).toContainText('Simulated data');
-      const img = shot.getByRole('img', { name: /VANTAGE terminal with simulated data/ });
-      await expect(img).toHaveAttribute('width', '1440');
-      await expect(img).toHaveAttribute('height', '900');
-      await expect
-        .poll(() => img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth >= i.width))
-        .toBe(true);
-      expect(await img.evaluate((i: HTMLImageElement) => i.currentSrc)).toMatch(
-        /\/_next\/static\/.*\.avif$/,
-      );
-      await expect(shot).toBeInViewport({ ratio: path === '/' ? 0.9 : 1 });
-      await expect(page.getByTestId('example-ledger')).toBeInViewport({ ratio: 1 });
-    });
-  }
-  test(`${path} on a phone: no terminal picture is shown or downloaded`, async ({ page }) => {
-    const images: string[] = [];
-    page.on('request', (r) => /terminal-\d+.*\.(avif|webp)/.test(r.url()) && images.push(r.url()));
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto(path);
-    await page.waitForLoadState('networkidle');
-    await expect(page.getByTestId('hero-shot')).toBeHidden();
-    expect(images).toEqual([]);
   });
 }

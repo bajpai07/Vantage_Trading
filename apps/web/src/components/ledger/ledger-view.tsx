@@ -210,15 +210,11 @@ export function LedgerView(props: {
                 </tbody>
               </table>
               <p className="px-2 py-1 text-[length:var(--fs-label)] text-text-2">
-                Positive is a debit balance, negative a credit balance. As of{' '}
-                {formatUtc(balances.asOf)}.{refreshFailed ? ' Could not refresh since then.' : ''}
+                As of {formatUtc(balances.asOf)}.
+                {refreshFailed ? ' Could not refresh since then.' : ''}
               </p>
             </>
           )}
-          <p className="m-2 border border-line px-2 py-1 text-[length:var(--fs-label)] text-text-2">
-            Journal rows are never updated or deleted: the database refuses it. A correction is a
-            new entry.
-          </p>
         </PfPanel>
       </div>
     </div>

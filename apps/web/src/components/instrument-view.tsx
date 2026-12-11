@@ -339,10 +339,10 @@ export function InstrumentView(props: {
     return () => window.removeEventListener(SHORTCUT_EVENT, heard);
   }, []);
 
-  // the page title follows the price: "AAPL 195.00 · VANTAGE" (the title is not a live region: nothing is announced)
+  // the page title follows the price: "AAPL 195.00 · Nandi" (the title is not a live region: nothing is announced)
   const last = poll.quote.last;
   useEffect(() => {
-    document.title = `${instrument.symbol}${last === undefined ? '' : ` ${formatPrice(last)}`} · VANTAGE`;
+    document.title = `${instrument.symbol}${last === undefined ? '' : ` ${formatPrice(last)}`} · Nandi`;
   }, [instrument.symbol, last]);
   const starred = watchlist.state.symbols.includes(instrument.symbol);
   return (

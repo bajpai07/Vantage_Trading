@@ -3,28 +3,18 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
-/** "Sign in" and "Create account": two links between the two routes, drawn as a segmented control (M12 mock). */
+/** The way to the other of the two routes: "Create account" on sign-in, "Sign in" on registration (M15 mock). */
 export function AuthTabs() {
-  const pathname = usePathname();
+  const other = usePathname() === '/register' ? '/login' : '/register';
   return (
-    <nav aria-label="Account" className="seg !rounded-lg">
-      {(
-        [
-          ['/login', 'Sign in'],
-          ['/register', 'Create account'],
-        ] as const
-      ).map(([href, label]) => (
-        <Link
-          key={href}
-          href={href}
-          data-testid={`auth-tab-${href.slice(1)}`}
-          aria-current={pathname === href ? 'page' : undefined}
-          data-on={pathname === href}
-          className="seg-item !min-h-10 !text-[14px] max-md:!min-h-11"
-        >
-          {label}
-        </Link>
-      ))}
+    <nav aria-label="Account" className="ml-auto">
+      <Link
+        href={other}
+        data-testid={`auth-tab-${other.slice(1)}`}
+        className="inline-flex min-h-11 items-center text-[15px] text-text-3 hover:text-text-0"
+      >
+        {other === '/login' ? 'Sign in' : 'Create account'}
+      </Link>
     </nav>
   );
 }

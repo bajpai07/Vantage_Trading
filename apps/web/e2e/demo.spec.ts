@@ -43,7 +43,7 @@ for (const [label, size] of [
       expect(res?.status()).toBe(200);
       expect(new URL(page.url()).pathname).toBe('/about'); // not redirected to the login page
       await expect(page.getByTestId('about-page')).toBeVisible();
-      await expect(page.getByRole('heading', { level: 1 })).toHaveText('How VANTAGE works');
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('How Nandi works');
       await expect(page.getByTestId('about-page')).toContainText('QBX-1');
       await expect(page.getByTestId('about-page')).toContainText('not a brokerage');
       expect(await serious(page)).toEqual([]);

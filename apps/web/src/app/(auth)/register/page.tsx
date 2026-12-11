@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import { COUNTRY_CODES } from '@vantage/contracts';
 import { RegisterForm } from '../../../components/auth-forms';
-import { DemoButton, OrDivider } from '../../../components/demo-button';
+import { AuthTabs } from '../../../components/auth-tabs';
+import { DemoButton } from '../../../components/demo-button';
 import { getWebConfig } from '../../../lib/config';
 
 export const metadata: Metadata = { title: 'Create account' };
@@ -18,15 +19,16 @@ export default function RegisterPage() {
   const demo = getWebConfig().demoAccounts;
   return (
     <>
-      <div className="mt-4">
-        <DemoButton enabled={demo} />
-        {demo ? <OrDivider>or create an account</OrDivider> : null}
+      <div className="card p-6 md:p-7">
+        <h1 className="mb-4 text-[18px] font-semibold leading-6 text-text-0">
+          Create your account
+        </h1>
+        <RegisterForm countries={countryOptions()} />
       </div>
-      <h1 className="mt-3 text-[18px] font-semibold leading-6 text-text-0">Create your account</h1>
-      <p className="mb-4 mt-0.5 text-[13px] leading-5 text-text-2">
-        You start with $10,000 of virtual money. Nothing here is real trading.
-      </p>
-      <RegisterForm countries={countryOptions()} />
+      <div className="flex items-start justify-between gap-4">
+        <DemoButton enabled={demo} variant="link" className="max-w-[260px]" />
+        <AuthTabs />
+      </div>
     </>
   );
 }

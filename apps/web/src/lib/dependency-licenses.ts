@@ -7,14 +7,15 @@ export interface DependencyLicense {
 export const FONT_NOTICES: readonly string[] = [
   'Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter) Inter-Italic[opsz,wght].ttf: Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)',
   'Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono) JetBrainsMono-Italic[wght].ttf: Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)',
-  'IBM Plex Mono and IBM Plex Sans Condensed: Copyright © 2017 IBM Corp. with Reserved Font Name "Plex"',
+  'IBM Plex Mono and IBM Plex Sans: Copyright © 2017 IBM Corp. with Reserved Font Name "Plex"',
+  'Cormorant Garamond: Copyright 2015 the Cormorant Project Authors (github.com/CatharsisFonts/Cormorant)',
 ];
 export const OFL_REFERENCE =
   'https://openfontlicense.org/ (SIL Open Font License, Version 1.1, 26 February 2007)';
 export const CCBY_NOTICE =
   'Browser support data in caniuse-lite is from caniuse.com and is licensed under the Creative Commons Attribution 4.0 International licence (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/). It is used at build time to choose browser targets and is not shown to users.';
 export const SHARP_NOTICE =
-  'Next.js lists an optional image-optimisation binary (@img/sharp-*, with libvips, Apache-2.0 AND LGPL-3.0-or-later). VANTAGE never uses next/image and the binary is not part of the container images (see docs/DOCKER.md); it is an optional development-time binary only.';
+  'Next.js lists an optional image-optimisation binary (@img/sharp-*, with libvips, Apache-2.0 AND LGPL-3.0-or-later). Nandi never uses next/image and the binary is not part of the container images (see docs/DOCKER.md); it is an optional development-time binary only.';
 export const DEPENDENCY_LICENSES: readonly DependencyLicense[] = [
   { name: '@borewit/text-codec', version: '0.2.3', license: 'MIT' },
   { name: '@fontsource-variable/inter', version: '5.3.0', license: 'OFL-1.1' },

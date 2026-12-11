@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { LoginForm } from '../../../components/auth-forms';
-import { DemoButton, OrDivider } from '../../../components/demo-button';
+import { AuthTabs } from '../../../components/auth-tabs';
+import { DemoButton } from '../../../components/demo-button';
 import { getWebConfig } from '../../../lib/config';
 import { safeReturnTo } from '../../../lib/return-to';
 
@@ -25,15 +26,13 @@ export default async function LoginPage({
   return (
     <>
       <h1 className="sr-only">Sign in</h1>
-      <div className="mt-4">
-        <DemoButton enabled={demo} />
-        {demo ? <OrDivider>or sign in</OrDivider> : null}
+      <div className="card p-6 md:p-7">
+        <LoginForm notice={notice} returnTo={returnTo} />
       </div>
-      <h2 className="mt-3 text-[18px] font-semibold leading-6 text-text-0">Welcome back</h2>
-      <p className="mb-4 mt-0.5 text-[13px] leading-5 text-text-2">
-        Sign in to your practice account.
-      </p>
-      <LoginForm notice={notice} returnTo={returnTo} />
+      <div className="flex items-start justify-between gap-4">
+        <DemoButton enabled={demo} variant="link" className="max-w-[260px]" />
+        <AuthTabs />
+      </div>
     </>
   );
 }

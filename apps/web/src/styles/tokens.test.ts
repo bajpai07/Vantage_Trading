@@ -28,28 +28,31 @@ function contrast(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-// M13 (D-125): the Terminal Pro mocks (docs/design/m13). Faint text is lighter than the mock's #6f7782, which fails 4.5:1.
-describe('tokens match the Terminal Pro mocks and keep the contrast rules', () => {
+// M15 (D-143): the Nandi mocks (docs/design/m15).
+describe('tokens match the Nandi mocks and keep the contrast rules', () => {
   it.each([
-    ['bg-0', '#000000'],
-    ['bg-1', '#040506'],
-    ['bg-2', '#0d0f12'],
-    ['bg-3', '#1a1300'],
-    ['bg-4', '#23272d'],
-    ['line', '#23272d'],
-    ['line-soft', '#101215'],
-    ['gap', '#16181c'],
-    ['text-0', '#f3f5f7'],
-    ['text-1', '#d8dde3'],
-    ['text-2', '#8d95a0'],
-    ['text-3', '#7d8591'],
-    ['accent', '#ffb000'],
-    ['fkey', '#ff7a00'],
-    ['up', '#19d27c'],
-    ['down', '#ff5a5a'],
-    ['info', '#3aa0ff'],
-    ['gain', '#19d27c'],
-    ['loss', '#ff5a5a'],
+    ['bg-0', '#07100e'],
+    ['bg-1', '#0e1a17'],
+    ['bg-2', '#12211d'],
+    ['bg-3', '#182a24'],
+    ['bg-4', '#27403a'],
+    ['line', '#1b2b26'],
+    ['line-soft', '#14221e'],
+    ['gap', '#07100e'],
+    ['text-0', '#f2eee3'],
+    ['text-1', '#dad8cc'],
+    ['text-2', '#a3b1aa'],
+    ['text-3', '#8a9a94'],
+    ['accent', '#e6d3a3'],
+    ['brass', '#b8924a'],
+    ['btn-hi', '#f3e6c4'],
+    ['btn-lo', '#c9a55c'],
+    ['fkey', '#b8924a'],
+    ['up', '#34e0a1'],
+    ['down', '#ff6b6b'],
+    ['info', '#7fb8e8'],
+    ['gain', '#34e0a1'],
+    ['loss', '#ff6b6b'],
     ['buy', '#0b5d38'],
     ['sell', '#8f2a2a'],
   ])('--%s is %s', (name, hex) => {

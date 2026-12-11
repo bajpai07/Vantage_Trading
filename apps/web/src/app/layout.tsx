@@ -1,13 +1,13 @@
 import type { Metadata, Viewport } from 'next';
 import { cookies, headers } from 'next/headers';
 import './globals.css';
-import { plexCondensed, plexMono } from './fonts';
+import { plexMono, plexSans } from './fonts';
 import { FeedBanner } from '../components/feed-banner';
 import { getFeedInfo } from '../lib/feed';
 import theme from '../styles/theme-color.json';
 import { DENSITY_COOKIE, parseDensity } from '../lib/density';
 
-const TITLE = 'VANTAGE';
+const TITLE = 'Nandi';
 const DESCRIPTION =
   'A virtual-money trading simulator with simulated prices: market and limit orders, an exact ledger, a charting terminal. Not a brokerage.';
 
@@ -30,7 +30,7 @@ export async function generateMetadata(): Promise<Metadata> {
     url: `${origin}/og-image.png`,
     width: 1200,
     height: 630,
-    alt: 'The VANTAGE trading terminal with the simulated market data banner',
+    alt: 'The Nandi trading terminal with the simulated market data banner',
   };
   return {
     title: { default: TITLE, template: `%s · ${TITLE}` },
@@ -70,7 +70,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html
       lang="en"
       data-density={density ?? undefined}
-      className={`${plexMono.variable} ${plexCondensed.variable}`}
+      className={`${plexSans.variable} ${plexMono.variable}`}
     >
       <body>
         <a href="#main" className="skip-link">
