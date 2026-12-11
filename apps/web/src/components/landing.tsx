@@ -319,7 +319,7 @@ export function Landing({ demo, simulated }: { demo: boolean; simulated: boolean
           <div aria-hidden="true" className="diamond" />
           <h2
             id="accounted"
-            className="text-center text-[clamp(30px,4vw,48px)] font-bold tracking-[-0.02em]"
+            className="text-center text-[clamp(26px,4vw,48px)] font-bold leading-tight tracking-[-0.02em]"
           >
             Every cent accounted for
           </h2>
