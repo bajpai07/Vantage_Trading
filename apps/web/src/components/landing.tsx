@@ -3,8 +3,7 @@
 // no price from the API, no arithmetic. The only request of its own is the demo button's. Claims about simulated prices appear
 // only when the server says they are true here.
 //
-// Photo credit: public/nandi-statue.webp is "Black and White Nandi Statue in Chhatikara" by Neel Kamal Tiwari, Pexels (Pexels
-// licence, free for commercial use), background removed. See docs/CREDITS.md.
+// Hero photograph: public/hero-bull.webp (a bull in front of a blurred price board). Source and licence: docs/CREDITS.md.
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRightIcon, ShieldIcon } from './icons';
@@ -300,10 +299,10 @@ export function Landing({ demo, simulated }: { demo: boolean; simulated: boolean
                 className="statue-glow absolute inset-x-[-4%] bottom-[6%] top-[10%]"
               />
               <Image
-                src="/nandi-statue.webp"
-                alt="Nandi, the sacred bull of Shiva, facing left"
-                width={1280}
-                height={795}
+                src="/hero-bull.webp"
+                alt="A bull in front of a blurred board of prices"
+                width={1050}
+                height={700}
                 priority
                 sizes="(min-width: 1024px) 50vw, 100vw"
                 className="statue-img relative block h-auto w-full"
