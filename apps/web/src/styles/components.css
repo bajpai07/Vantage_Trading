@@ -1656,13 +1656,13 @@
 
 /* Responsive pass (layout only): phones first, then fluid sizes up to large monitors. */
 .pf-summary-grid dd {
-  overflow-wrap: anywhere;
+  white-space: nowrap;
 }
 .pf-summary-grid dd.num {
   font-size: clamp(20px, 5.4vw, 28px);
 }
 .pf-summary-grid .pf-cell:first-child dd.num {
-  font-size: clamp(28px, 9vw, 40px);
+  font-size: clamp(28px, 9vw, 34px);
 }
 @media (max-width: 767px) {
   .pf-summary-grid {

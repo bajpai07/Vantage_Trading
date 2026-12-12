@@ -12,14 +12,8 @@ import { describeFailure } from '../lib/errors';
 import type { FailureMessage } from '../lib/errors';
 import { formatUtc, formatUtcShort } from '../lib/format';
 import { DASH, formatMoney, formatPrice, formatQty, isZeroDecimal } from '../lib/money';
-import { AllocationPanel } from './allocation-panel';
-import { ContributionPanel } from './contribution-panel';
-import { EquityPanel } from './equity-panel';
-import { LotsPanel } from './lots-panel';
-import { PerformancePanel } from './performance-panel';
 import { PfPanel } from './pf-panel';
-import { AccountHero, StatsStrip } from './account-summary';
-import { MarketList } from './market-list';
+import { AccountHero } from './account-summary';
 import { FreshnessBadge } from './freshness-badge';
 import { Money, PnlCell } from './money';
 import { Alert, EmptyState } from './ui';
@@ -145,8 +139,6 @@ export function PortfolioView(props: {
       ) : null}
 
       <AccountHero p={p} />
-      <EquityPanel p={p} history={props.history} />
-      {props.intro}
       <PfPanel n={6} id="positions" title="Positions" meta={`${String(open)} open`}>
         {open === 0 ? (
           <div className="p-3">
@@ -173,56 +165,6 @@ export function PortfolioView(props: {
           )}
         </p>
       </PfPanel>
-      <StatsStrip p={p} />
-
-      <div className="pf-grid">
-        <div className="pf-top">
-          <AllocationPanel p={p} />
-          <PerformancePanel p={p} />
-        </div>
-        <div className="pf-mid">
-          <div className="term-col">
-            <LotsPanel p={p} />
-            <MarketList pollMs={props.pollMs} names={props.marketNames} />
-          </div>
-          <div className="term-col">
-            <ContributionPanel p={p} />
-            {props.openOrders}
-            <details className="pn px-2 py-1" data-testid="exact-amounts">
-              <summary className="cursor-pointer py-1 font-semibold text-accent">
-                Exact amounts
-              </summary>
-              <p
-                className="mt-1 text-[length:var(--fs-label)] text-text-2"
-                data-testid="equity-identity"
-              >
-                Equity = cash + reserved + positions value. Cash + reserved + cost basis + fees −
-                realised P&amp;L always equals your starting capital.
-              </p>
-              <dl className="num my-1 grid grid-cols-[auto_1fr] gap-x-4">
-                {(
-                  [
-                    ['Equity', p.exact.equity],
-                    ['Cash', p.exact.cash],
-                    ['Reserved', p.exact.reservedUsd],
-                    ['Positions value', p.exact.positionsValue],
-                    ['Cost basis', p.exact.costBasis],
-                    ['Unrealised P&L', p.exact.unrealisedPnl],
-                    ['Realised P&L', p.exact.realisedPnl],
-                    ['Fees', p.exact.fees],
-                    ['Total return', p.exact.totalReturn],
-                  ] as const
-                ).map(([k, v]) => (
-                  <div key={k} className="contents">
-                    <dt className="text-text-2">{k}</dt>
-                    <dd className="text-right text-text-1">{v ?? DASH}</dd>
-                  </div>
-                ))}
-              </dl>
-            </details>
-          </div>
-        </div>
-      </div>
       <p className="text-[length:var(--fs-label)] text-text-2" data-testid="virtual-note">
         Virtual money. Starting balance{' '}
         <span className="num">${formatMoney(p.initialCapital)}</span>. Prices are simulated.
