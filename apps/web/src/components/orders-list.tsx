@@ -311,7 +311,11 @@ export function OrdersList({
               aria-label="Open orders table"
               tabIndex={0}
             >
-              <table className="table table-tight min-w-[720px]" data-testid="open-orders-table">
+              <table
+                data-stack
+                className="table table-tight min-w-[720px]"
+                data-testid="open-orders-table"
+              >
                 <caption className="sr-only">Your open orders</caption>
                 <thead>
                   <tr>
@@ -469,6 +473,7 @@ export function OrdersList({
               tabIndex={0}
             >
               <table
+                data-stack
                 className="table table-tight min-w-[640px] !text-[length:var(--fs-body)]"
                 data-testid="orders-table"
               >

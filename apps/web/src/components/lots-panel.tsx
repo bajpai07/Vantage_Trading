@@ -48,7 +48,7 @@ export function LotsPanel({ p }: { p: PortfolioResponse }) {
         </p>
       ) : (
         <div className="pn-body max-h-72" role="region" aria-label="Open lots table" tabIndex={0}>
-          <table className="grid-table" data-testid="lots-table">
+          <table data-stack className="grid-table" data-testid="lots-table">
             <caption className="sr-only">Your open lots, oldest first for each symbol</caption>
             <thead>
               <tr>

@@ -78,6 +78,7 @@ function Executions({ initial }: { initial: ListExecutionsResponse }) {
         tabIndex={0}
       >
         <table
+          data-stack
           className="table table-tight min-w-[820px] !text-[12px]"
           data-testid="executions-table"
         >
@@ -176,6 +177,7 @@ function Ledger({ initial }: { initial: ListActivityResponse }) {
         tabIndex={0}
       >
         <table
+          data-stack
           className="table table-tight min-w-[620px] !text-[12px]"
           data-testid="activity-table"
         >

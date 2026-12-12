@@ -3,7 +3,8 @@
 // The shell of every signed-in screen (M13, D-125): top bar with the command line, the function-key bar, the screen,
 // and a status bar that also carries the legal footer.
 import Link from 'next/link';
-import { createContext, useContext, useRef } from 'react';
+import { usePathname } from 'next/navigation';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { FeedInfoResponse, PortfolioResponse } from '@vantage/contracts';
 import { allSimulated } from '../lib/feed-claims';
@@ -16,6 +17,7 @@ import { Footer } from './footer';
 import { useKeyboard } from './keyboard';
 import { IstClock } from './ist-clock';
 import { LogoutButton } from './logout-button';
+import { SearchIcon } from './icons';
 import { SearchBox } from './search-box';
 
 const PortfolioContext = createContext<PortfolioPoll | null>(null);
@@ -25,6 +27,32 @@ export function usePortfolio(): PortfolioPoll {
   const p = useContext(PortfolioContext);
   if (p === null) throw new Error('usePortfolio is used outside the terminal chrome');
   return p;
+}
+
+/**
+ * Phone cards: a table marked data-stack is drawn as one card per row below 768 px (CSS). The card needs each cell's column name, so
+ * this copies the header text onto the cells (data-label). It reads and writes attributes only; no data is changed.
+ */
+function useStackedLabels(root: { current: HTMLElement | null }): void {
+  useEffect(() => {
+    const el = root.current;
+    if (el === null) return undefined;
+    const label = (): void => {
+      for (const table of el.querySelectorAll<HTMLTableElement>('table[data-stack]')) {
+        const heads = [...table.querySelectorAll('thead th')].map((h) => h.textContent.trim());
+        for (const row of table.querySelectorAll('tbody tr')) {
+          [...row.children].forEach((cell, i) => {
+            const text = heads[i] ?? '';
+            if (cell.getAttribute('data-label') !== text) cell.setAttribute('data-label', text);
+          });
+        }
+      }
+    };
+    label();
+    const observer = new MutationObserver(label);
+    observer.observe(el, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [root]);
 }
 
 /** The terminal screens add the account poll to the shell; the other screens use the shell alone. */
@@ -60,6 +88,20 @@ export function Shell(props: {
   children: ReactNode;
 }) {
   const root = useRef<HTMLDivElement | null>(null);
+  const pathname = usePathname();
+  // phone: the search is an icon that opens a full-screen overlay; desktop keeps the command line in the bar
+  const [searchOpen, setSearchOpen] = useState(false);
+  const searchButton = useRef<HTMLButtonElement | null>(null);
+  const searchWrap = useRef<HTMLDivElement | null>(null);
+  useEffect(() => setSearchOpen(false), [pathname]);
+  useEffect(() => {
+    if (searchOpen) searchWrap.current?.querySelector<HTMLInputElement>('input')?.focus();
+  }, [searchOpen]);
+  const closeSearch = (): void => {
+    setSearchOpen(false);
+    searchButton.current?.focus();
+  };
+  useStackedLabels(root);
   const keys = useKeyboard(root);
   const sim = allSimulated(props.feed);
   const source = props.feed?.source;
@@ -71,7 +113,39 @@ export function Shell(props: {
           <Link href="/portfolio" aria-label="Nandi, go to portfolio">
             <Brand size={24} wordClass="max-[419px]:hidden" />
           </Link>
-          <div className="relative order-last w-full md:order-none md:w-[320px] md:min-w-[200px] md:shrink">
+          <button
+            ref={searchButton}
+            type="button"
+            data-testid="search-open"
+            aria-label="Search symbols"
+            aria-expanded={searchOpen}
+            onClick={() => setSearchOpen(true)}
+            className="ml-auto inline-flex size-11 items-center justify-center rounded-full border border-line-strong text-text-1 md:hidden"
+          >
+            <SearchIcon size={18} />
+          </button>
+          <div
+            ref={searchWrap}
+            role={searchOpen ? 'dialog' : undefined}
+            aria-modal={searchOpen ? true : undefined}
+            aria-label={searchOpen ? 'Search' : undefined}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape' && searchOpen) closeSearch();
+            }}
+            className={`relative md:order-none md:w-[320px] md:min-w-[200px] md:shrink ${
+              searchOpen
+                ? 'max-md:fixed max-md:inset-0 max-md:z-50 max-md:flex max-md:flex-col max-md:gap-2 max-md:bg-bg-0 max-md:p-3 max-md:pt-[calc(0.75rem+env(safe-area-inset-top))]'
+                : 'max-md:hidden'
+            }`}
+          >
+            <button
+              type="button"
+              data-testid="search-close"
+              onClick={closeSearch}
+              className="inline-flex min-h-11 items-center self-start px-1 text-[14px] font-semibold text-text-1 md:hidden"
+            >
+              ← Back
+            </button>
             <SearchBox />
             <div role="status">
               {keys.hint === null ? null : (
@@ -95,7 +169,7 @@ export function Shell(props: {
           <span className="whitespace-nowrap text-[length:var(--fs-label)] tracking-[0.06em] text-text-2 max-[1359px]:hidden">
             SYMBOL, NAME OR /COMMAND
           </span>
-          <div className="ml-auto flex items-center gap-3">
+          <div className="flex md:ml-auto items-center gap-3">
             <span className="sim-badge" data-testid="sim-badge">
               {sim ? 'SIM FEED' : 'SIMULATED TRADING'}
             </span>

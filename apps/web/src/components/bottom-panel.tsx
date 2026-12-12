@@ -106,7 +106,7 @@ function PositionsTable({
     );
   }
   return (
-    <table className="grid-table" data-testid="bottom-positions-table">
+    <table data-stack className="grid-table" data-testid="bottom-positions-table">
       <caption className="sr-only">Your open positions. Select a symbol to open it.</caption>
       <thead>
         <tr>

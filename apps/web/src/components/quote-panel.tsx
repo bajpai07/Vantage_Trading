@@ -91,12 +91,14 @@ export function QuotePanel(props: {
             )}
           </span>
         </span>
-        <Stat label="BID" value={quote.bid} id="quote-bid" />
-        <Stat label="ASK" value={quote.ask} id="quote-ask" />
-        <Stat label="24H HIGH" value={dayRange?.high} id="quote-high" />
-        <Stat label="24H LOW" value={dayRange?.low} id="quote-low" />
+        <span className="term-stats-row">
+          <Stat label="BID" value={quote.bid} id="quote-bid" />
+          <Stat label="ASK" value={quote.ask} id="quote-ask" />
+          <Stat label="24H HIGH" value={dayRange?.high} id="quote-high" />
+          <Stat label="24H LOW" value={dayRange?.low} id="quote-low" />
+        </span>
       </div>
-      <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[length:var(--fs-label)] text-text-2">
+      <p className="term-fresh mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[length:var(--fs-label)] text-text-2">
         {props.status}
         <FreshnessBadge state={quote.freshness} source={quote.source} asOf={quote.asOf} />
         <span>

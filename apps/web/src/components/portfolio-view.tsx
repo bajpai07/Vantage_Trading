@@ -345,7 +345,7 @@ function PositionsTable({
       aria-label="Holdings table"
       tabIndex={0}
     >
-      <table className="grid-table pf-holdings" data-testid="positions-table">
+      <table data-stack className="grid-table pf-holdings" data-testid="positions-table">
         <caption className="sr-only">Your positions, valued at the bid price</caption>
         <thead>
           <tr>

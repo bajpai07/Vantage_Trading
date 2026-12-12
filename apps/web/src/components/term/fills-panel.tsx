@@ -51,7 +51,7 @@ export function FillsTable({ pollMs, refreshSignal }: { pollMs: number; refreshS
     );
   return (
     <div className="pn-body" role="region" aria-label="Recent fills table" tabIndex={0}>
-      <table className="grid-table" data-testid="fills-table">
+      <table data-stack className="grid-table" data-testid="fills-table">
         <caption className="sr-only">Your latest fills</caption>
         <thead>
           <tr>

@@ -1733,3 +1733,108 @@
     scroll-behavior: auto;
   }
 }
+
+/* Phone chart screen: one compact header row, the day's figures in a swipe row, a chart of at least half the screen. */
+.term-stats-row {
+  display: contents;
+}
+@media (max-width: 767px) {
+  [data-testid='quote-panel'] {
+    padding-block: 8px;
+  }
+  [data-testid='quote-panel'] > div {
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 12px;
+    row-gap: 6px;
+  }
+  [data-testid='quote-panel'] p:has([data-testid='instrument-name']) {
+    display: none;
+  }
+  .term-stats-row {
+    display: flex;
+    flex: 1 0 100%;
+    gap: 20px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+  .term-stats-row::-webkit-scrollbar {
+    display: none;
+  }
+  .term-stats-row > .term-stat {
+    flex: none;
+    scroll-snap-align: start;
+  }
+  .term-fresh [data-testid='quote-badge-detail'],
+  .term-fresh [data-testid='market-line'],
+  .term-fresh > span:has([data-testid='quote-spread']) {
+    display: none;
+  }
+  .term-canvas,
+  .term-plot .term-canvas,
+  .term-plot > div > .term-canvas {
+    height: max(50dvh, 280px);
+  }
+}
+
+/* Phone cards: tables marked data-stack become one card per row below 768 px (labels come from data-label). */
+@media (max-width: 767px) {
+  table[data-stack] {
+    display: block;
+    width: 100%;
+    min-width: 0 !important;
+  }
+  table[data-stack] caption {
+    display: block;
+  }
+  table[data-stack] thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  table[data-stack] tbody,
+  table[data-stack] tfoot {
+    display: block;
+  }
+  table[data-stack] tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 16px;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  table[data-stack] tr > :first-child,
+  table[data-stack] tr > [colspan] {
+    grid-column: 1 / -1;
+  }
+  table[data-stack] td,
+  table[data-stack] th[scope='row'] {
+    display: flex;
+    min-width: 0;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    padding: 0;
+    border: 0;
+    text-align: right;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+  table[data-stack] th[scope='row'] {
+    justify-content: flex-start;
+    text-align: left;
+    font-size: 16px;
+  }
+  table[data-stack] td[data-label]:not([data-label=''])::before {
+    content: attr(data-label);
+    flex: none;
+    color: var(--text-2);
+    font-size: 12px;
+    font-weight: 400;
+    text-align: left;
+  }
+}
