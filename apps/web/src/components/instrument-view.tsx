@@ -226,6 +226,7 @@ export function InstrumentView(props: {
   const { instrument } = props;
   const poll = useQuotePoll(instrument.symbol, props.initialQuote, props.quotePollMs);
   const isPhone = useIsPhone();
+  const [railOpen, setRailOpen] = useState(false);
   // the phone book starts with 8 levels ("Show more" asks for 15, then 25); a wider screen uses the API default
   const [phoneLevels, setPhoneLevels] = useState(8);
   const depth = useDepthPoll(
@@ -355,7 +356,43 @@ export function InstrumentView(props: {
         </div>
       )}
       <div className="term-grid">
-        <aside aria-label="Watchlist and account" data-testid="terminal-rail" className="term-col">
+        <aside
+          aria-label="Watchlist and account"
+          data-testid="terminal-rail"
+          data-open={railOpen ? 'true' : 'false'}
+          className="term-col term-rail-col"
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') setRailOpen(false);
+          }}
+        >
+          {/* desktop: a slim rail of symbols; the full watchlist opens over the chart (phone and tablet keep the panel) */}
+          <div className="term-rail">
+            <button
+              type="button"
+              data-testid="rail-toggle"
+              aria-expanded={railOpen}
+              aria-label={railOpen ? 'Close the watchlist' : 'Open the watchlist'}
+              onClick={() => setRailOpen((o) => !o)}
+              className="term-rail-btn"
+            >
+              <span aria-hidden="true">{railOpen ? '‹' : '›'}</span>
+            </button>
+            <nav aria-label="Watchlist symbols" className="term-rail-list">
+              {watchlist.state.symbols.map((s) => (
+                <Link
+                  key={s}
+                  href={`/instruments/${encodeURIComponent(s)}`}
+                  data-testid="rail-link"
+                  aria-label={s}
+                  aria-current={s === instrument.symbol ? 'page' : undefined}
+                  title={s}
+                  className="term-rail-badge"
+                >
+                  {s.replace(/-USD$/, '').slice(0, 4)}
+                </Link>
+              ))}
+            </nav>
+          </div>
           <Panel
             n={1}
             title="Watchlist"
@@ -370,6 +407,7 @@ export function InstrumentView(props: {
                 currentName={instrument.name}
                 quotes={quotes}
                 watchlist={watchlist}
+                onSelect={() => setRailOpen(false)}
               />
             )}
           </Panel>

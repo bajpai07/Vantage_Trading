@@ -8,7 +8,7 @@
 // the chart library through lib/chart-data.ts (pixels only).
 import dynamic from 'next/dynamic';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { CANDLE_INTERVALS, CandlesResponse } from '@vantage/contracts';
+import { CandlesResponse } from '@vantage/contracts';
 import type {
   CandleInterval,
   CandleItem,
@@ -118,6 +118,28 @@ const KIND_LABELS = { candles: 'Candles', line: 'Line', area: 'Area' } as const;
 // the studies stay on or off for the visit, like the style
 let sessionStudies = { volume: true, ema: false };
 
+/** The interval menu: groups and plain-language labels. */
+const IV_GROUPS = [
+  [
+    'Minutes',
+    [
+      ['1m', '1 minute'],
+      ['5m', '5 minutes'],
+      ['15m', '15 minutes'],
+    ],
+  ],
+  [
+    'Hours',
+    [
+      ['1h', '1 hour'],
+      ['4h', '4 hours'],
+    ],
+  ],
+  ['Days', [['1d', '1 day']]],
+] as const satisfies ReadonlyArray<
+  readonly [string, ReadonlyArray<readonly [CandleInterval, string]>]
+>;
+
 /**
  * The chart panel. `interval` is owned by the terminal (the `[` and `]` shortcuts move it too). Without a live quote the chart is
  * not drawn as if it were live: STALE and UNAVAILABLE replace it with a message, CLOSED shows the closed candles and says the
@@ -169,7 +191,6 @@ export function ChartPanel(props: {
     [tradesOn, position, orderLines],
   );
   const [pinned, setPinned] = useState<number | null>(null); // a tapped candle (touch screens have no hover)
-  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const live = LIVE.has(quote.freshness);
   const drawable = live || quote.freshness === 'CLOSED';
 
@@ -256,37 +277,17 @@ export function ChartPanel(props: {
     lastPrice === undefined ? '' : `, last price ${formatPrice(lastPrice)}`
   }`;
 
-  function onTabKey(e: React.KeyboardEvent, index: number): void {
-    const n = CANDLE_INTERVALS.length;
-    const to =
-      e.key === 'ArrowRight' || e.key === 'ArrowDown'
-        ? (index + 1) % n
-        : e.key === 'ArrowLeft' || e.key === 'ArrowUp'
-          ? (index + n - 1) % n
-          : e.key === 'Home'
-            ? 0
-            : e.key === 'End'
-              ? n - 1
-              : -1;
-    if (to < 0) return;
-    e.preventDefault();
-    const next = CANDLE_INTERVALS[to] as CandleInterval;
-    props.onIntervalChange(next);
-    tabRefs.current[to]?.focus();
-  }
-
-  // the selected tab is scrolled into view (the tab strip scrolls sideways on a phone); not on the first render
-  const first = useRef(true);
+  // the interval dropdown: closes on Escape or a click outside
+  const [ivOpen, setIvOpen] = useState(false);
+  const ivRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
-    if (first.current) {
-      first.current = false;
-      return;
-    }
-    tabRefs.current[CANDLE_INTERVALS.indexOf(interval)]?.scrollIntoView({
-      inline: 'nearest',
-      block: 'nearest',
-    });
-  }, [interval]);
+    if (!ivOpen) return;
+    const away = (e: MouseEvent) => {
+      if (ivRef.current !== null && !ivRef.current.contains(e.target as Node)) setIvOpen(false);
+    };
+    document.addEventListener('mousedown', away);
+    return () => document.removeEventListener('mousedown', away);
+  }, [ivOpen]);
 
   return (
     <div
@@ -300,34 +301,52 @@ export function ChartPanel(props: {
       <FillList symbol={symbol} fills={trades.fills} tickSize={tick} />
       <div className="term-toolbar">
         <div
-          role="tablist"
-          aria-label="Candle interval"
+          ref={ivRef}
           data-testid="interval-tabs"
-          className="flex max-w-full overflow-x-auto"
+          className="iv-wrap"
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') setIvOpen(false);
+          }}
         >
-          {CANDLE_INTERVALS.map((iv, i) => {
-            const selected = iv === interval;
-            return (
-              <button
-                key={iv}
-                ref={(el) => {
-                  tabRefs.current[i] = el;
-                }}
-                type="button"
-                role="tab"
-                id={`${uid}-tab-${iv}`}
-                data-testid={`interval-${iv}`}
-                aria-selected={selected}
-                aria-controls={panelId}
-                tabIndex={selected ? 0 : -1}
-                onClick={() => props.onIntervalChange(iv)}
-                onKeyDown={(e) => onTabKey(e, i)}
-                className="term-tool"
-              >
-                {iv}
-              </button>
-            );
-          })}
+          <button
+            type="button"
+            data-testid="interval-button"
+            aria-haspopup="listbox"
+            aria-expanded={ivOpen}
+            aria-label={`Candle interval: ${interval}`}
+            onClick={() => setIvOpen((o) => !o)}
+            className="term-tool"
+          >
+            {interval} <span aria-hidden="true">▾</span>
+          </button>
+          {ivOpen ? (
+            <div role="listbox" aria-label="Candle interval" className="iv-menu">
+              {IV_GROUPS.map(([group, items]) => (
+                <div key={group}>
+                  <div className="iv-group" aria-hidden="true">
+                    {group}
+                  </div>
+                  {items.map(([iv, label]) => (
+                    <button
+                      key={iv}
+                      type="button"
+                      role="option"
+                      id={`${uid}-tab-${iv}`}
+                      data-testid={`interval-${iv}`}
+                      aria-selected={iv === interval}
+                      onClick={() => {
+                        props.onIntervalChange(iv);
+                        setIvOpen(false);
+                      }}
+                      className="iv-opt"
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              ))}
+            </div>
+          ) : null}
         </div>
         <span aria-hidden="true" className="term-sep" />
         <div role="group" aria-label="Chart style" className="flex" data-testid="chart-kind">
