@@ -1653,3 +1653,83 @@
     overflow: auto;
   }
 }
+
+/* Responsive pass (layout only): phones first, then fluid sizes up to large monitors. */
+.pf-summary-grid dd {
+  overflow-wrap: anywhere;
+}
+.pf-summary-grid dd.num {
+  font-size: clamp(20px, 5.4vw, 28px);
+}
+.pf-summary-grid .pf-cell:first-child dd.num {
+  font-size: clamp(28px, 9vw, 40px);
+}
+@media (max-width: 767px) {
+  .pf-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pf-summary-grid .pf-cell {
+    padding: 14px 16px;
+    min-width: 0;
+  }
+  .pf-summary-grid .pf-cell:first-child {
+    grid-column: 1 / -1;
+  }
+  .pf-summary-grid .pf-cell:nth-child(n + 2) {
+    border-top: 1px solid var(--line-soft);
+  }
+  .pf-summary-grid .pf-cell:nth-child(2n + 3) {
+    border-left: 1px solid var(--line-soft);
+  }
+  /* Bottom tab bar: five labels fit a 360 px phone, 48 px tall tap targets, safe area kept. */
+  nav[aria-label='Primary'] > ul.grid a,
+  nav[aria-label='Primary'] > ul.grid button {
+    min-height: 48px;
+    padding-inline: 2px;
+    font-size: 12px;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+  [data-shell] header .sim-badge {
+    padding-inline: 8px;
+    font-size: 11px;
+  }
+  [data-shell] header a,
+  [data-shell] header button {
+    min-height: 44px;
+  }
+  /* Keep page content clear of the fixed bars on a notched phone. */
+  [data-shell] main {
+    padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+  }
+}
+@media (hover: none) {
+  .term-rail-btn,
+  .iv-opt,
+  .rail-link {
+    min-height: 44px;
+  }
+}
+@media (min-width: 1536px) {
+  .pf-summary-grid dd.num {
+    font-size: 32px;
+  }
+}
+@media (max-width: 1100px) {
+  .term-tabs {
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  .term-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .term-tabs > button {
+    scroll-snap-align: start;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .term-tabs {
+    scroll-behavior: auto;
+  }
+}
