@@ -31,14 +31,14 @@ function contrast(a: string, b: string): number {
 // M15 (D-143): the Nandi mocks (docs/design/m15).
 describe('tokens match the Nandi mocks and keep the contrast rules', () => {
   it.each([
-    ['bg-0', '#000000'],
-    ['bg-1', '#121319'],
-    ['bg-2', '#171922'],
-    ['bg-3', '#1e2029'],
-    ['bg-4', '#4b5060'],
-    ['line', '#22242e'],
-    ['line-soft', '#1a1c25'],
-    ['gap', '#000000'],
+    ['bg-0', '#181a20'],
+    ['bg-1', '#1e2329'],
+    ['bg-2', '#252a31'],
+    ['bg-3', '#272c34'],
+    ['bg-4', '#4d535e'],
+    ['line', '#2a3038'],
+    ['line-soft', '#252a31'],
+    ['gap', '#181a20'],
     ['text-0', '#f3f4f7'],
     ['text-1', '#dfe2ea'],
     ['text-2', '#a9afbf'],
