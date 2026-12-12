@@ -689,12 +689,10 @@
     padding-top: 2px;
     background: var(--gap);
   }
-  /* the portfolio screen (M15): one centred column. Total value, the curve, the holdings, then the other numbered panels as
+  /* the portfolio screen (M15): the full width of the window. Total value, the curve, the holdings, then the other numbered panels as
      glass cards */
   .pf-wide {
     width: 100%;
-    max-width: 1240px;
-    margin-inline: auto;
   }
   .pf-grid,
   .pf-top,
@@ -1198,6 +1196,11 @@
 /* ---- Nandi (M15, D-143): the landing page (after docs/design/m15/landing.html), sign-in and portfolio ---- */
 @layer components {
   /* full-bleed sections: the side padding of the mock, no max-width container */
+  /* the logged-in shell: full width, a little side padding */
+  .pad-shell {
+    padding-left: clamp(12px, 2vw, 32px);
+    padding-right: clamp(12px, 2vw, 32px);
+  }
   .pad-x {
     padding-left: clamp(24px, 5vw, 80px);
     padding-right: clamp(24px, 5vw, 80px);
@@ -1211,8 +1214,9 @@
     min-height: 64px;
     padding: 0 30px;
     border: 0;
-    border-radius: 14px;
-    background: var(--btn-lo);
+    border-radius: 18px;
+    background: linear-gradient(180deg, var(--btn-hi), var(--btn-lo));
+    box-shadow: 0 14px 50px var(--accent-glow-strong);
     color: var(--ink);
     font-family: var(--font-ui);
     font-size: 20px;

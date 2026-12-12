@@ -32,8 +32,8 @@ export function Brand({
   return (
     <span className={`inline-flex items-center gap-2 ${className}`}>
       <BrandMark size={size} />
-      <span className={`text-[16px] font-semibold tracking-[-0.02em] text-text-0 ${wordClass}`}>
-        Nan<span className="text-accent">di</span>
+      <span className={`text-[16px] font-bold tracking-[-0.02em] text-accent ${wordClass}`}>
+        nandi
       </span>
     </span>
   );

@@ -10,7 +10,6 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
     <>
       <main
         id="main"
-        data-brand="green"
         className="auth-glow flex w-full flex-1 items-center justify-center px-4 py-10"
       >
         <div className="fade-up flex w-full max-w-[420px] flex-col gap-6">
@@ -21,8 +20,8 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
               className="flex flex-col items-center gap-3"
             >
               <BrandMark size={56} />
-              <span className="text-[32px] font-semibold leading-10 tracking-[-0.03em] text-text-0">
-                Nan<span className="text-accent">di</span>
+              <span className="text-[32px] font-bold leading-10 tracking-[-0.03em] text-accent">
+                nandi
               </span>
             </Link>
             {/* the feed bar is not shown here: this line is what says the prices are simulated */}

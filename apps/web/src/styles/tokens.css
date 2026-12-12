@@ -1,33 +1,33 @@
-/* Nandi design tokens (M15, D-143; layout from docs/design/m15, palette: blue-black with the CoinSwitch-like green #1ec677). The ONE theme file: the only place raw colour values
+/* Nandi design tokens (M15, D-143; layout from docs/design/m15, palette: near-black with the Nandi teal. The ONE theme file: the only place raw colour values
    live (a test and a lint rule reject raw hex or rgb() anywhere else), so the palette is swapped here. Dark only. */
 :root {
   color-scheme: dark;
 
   /* the champagne and brass of the brand, the glass card and the two page glows */
-  --brass: #e6b85c;
+  --brass: #3fb8a6;
   --card-hi: rgba(255, 255, 255, 0.06);
   --card-lo: rgba(255, 255, 255, 0.015);
-  --card-line: rgba(230, 184, 92, 0.22);
-  --pill-line: rgba(230, 184, 92, 0.5);
-  --glow-brass: rgba(30, 198, 119, 0.12);
-  --glow-emerald: rgba(30, 198, 119, 0.16);
+  --card-line: rgba(63, 184, 166, 0.28);
+  --pill-line: rgba(63, 184, 166, 0.5);
+  --glow-brass: rgba(31, 143, 128, 0.2);
+  --glow-emerald: rgba(31, 143, 128, 0.35);
   --statue-shadow: rgba(0, 0, 0, 0.5);
 
   /* surfaces */
-  --bg-0: #090b12;
-  --bg-1: #10141b;
-  --bg-2: #151a22;
-  --bg-3: #1c222b;
-  --bg-4: #4a5560;
-  --line: #1c222b;
-  --line-soft: #151a22;
-  --line-strong: #2b333e;
+  --bg-0: #080b0c;
+  --bg-1: #0f1715;
+  --bg-2: #131d1a;
+  --bg-3: #1a2622;
+  --bg-4: #4a5e56;
+  --line: #1a2622;
+  --line-soft: #131d1a;
+  --line-strong: #2c3d37;
   --highlight: rgba(255, 255, 255, 0);
   --sheen: rgba(255, 255, 255, 0.3);
   --star-hi: rgba(255, 255, 255, 0.5);
   --star-lo: rgba(255, 255, 255, 0.3);
-  --wash: rgba(230, 184, 92, 0.06);
-  --scrim: rgba(2, 3, 6, 0.7);
+  --wash: rgba(63, 184, 166, 0.06);
+  --scrim: rgba(4, 6, 6, 0.7);
   --glass-hi: rgba(255, 255, 255, 0.06);
   --glass-lo: rgba(255, 255, 255, 0.015);
 
@@ -39,28 +39,28 @@
   /* small portfolio labels (S3b): 4.5:1 on --bg-0 and --bg-1 only, never on a lighter surface */
   --text-label: #94a39c;
   --white: #ffffff;
-  --ink: #090b12;
+  --ink: #080b0c;
 
   /* accent (bright gold) */
-  --accent: #e6b85c;
-  --accent-hi: #f0c96b;
-  --accent-text: #e6b85c;
-  --accent-bg: #2a2214;
-  --accent-line: #e6b85c;
+  --accent: #3fb8a6;
+  --accent-hi: #5dd3c0;
+  --accent-text: #5dd3c0;
+  --accent-bg: #0f2a27;
+  --accent-line: #3fb8a6;
   --accent-glow: rgba(255, 209, 102, 0);
-  --accent-glow-strong: rgba(230, 184, 92, 0.4);
+  --accent-glow-strong: rgba(31, 143, 128, 0.35);
   --accent-shadow: rgba(255, 176, 0, 0);
-  --btn-hi: #f3d27a;
-  --btn-lo: #d9a441;
-  --mark-hi: #f3d27a;
-  --mark-lo: #d9a441;
+  --btn-hi: #4cc9b5;
+  --btn-lo: #1f8f80;
+  --mark-hi: #4cc9b5;
+  --mark-lo: #1f8f80;
 
   /* gain and loss: --up and --down are the TEXT colours, --gain and --loss the solid fills */
-  --gain: #1ec677;
-  --up: #1ec677;
-  --up-bg: rgba(30, 198, 119, 0.15);
-  --up-line: rgba(30, 198, 119, 0.45);
-  --gain-glow: rgba(30, 198, 119, 0.1);
+  --gain: #2be3a0;
+  --up: #2be3a0;
+  --up-bg: rgba(43, 227, 160, 0.15);
+  --up-line: rgba(43, 227, 160, 0.45);
+  --gain-glow: rgba(43, 227, 160, 0.1);
   --loss: #ff6b6b;
   --down: #ff6b6b;
   --down-text: #ff8585;
@@ -71,39 +71,39 @@
   --violet: #b49bff;
   --violet-bg: rgba(155, 123, 255, 0.16);
   /* tinted card washes of the portfolio */
-  --tint-accent: rgba(230, 184, 92, 0.16);
-  --tint-gain: rgba(30, 198, 119, 0.12);
+  --tint-accent: rgba(63, 184, 166, 0.16);
+  --tint-gain: rgba(31, 143, 128, 0.2);
   --tint-violet: rgba(155, 123, 255, 0.26);
   --tint-gold: rgba(245, 185, 59, 0.2);
   --stale: #ff9f45;
   --info: #6fd3ff;
 
   /* buy and sell buttons: a lit gradient with dark ink */
-  --buy-hi: #1ec677;
-  --buy-lo: #1ec677;
-  --buy-ink: #090b12;
+  --buy-hi: #2be3a0;
+  --buy-lo: #2be3a0;
+  --buy-ink: #080b0c;
   --sell-hi: #ff6b6b;
   --sell-lo: #ff6b6b;
-  --sell-ink: #090b12;
+  --sell-ink: #080b0c;
   /* the phone action bar (light text on a deep fill) */
   --buy: #0b5d38;
   --sell: #8f2a2a;
 
   /* the persistent simulated-data bar */
-  --sim-bg: #2a2214;
-  --sim-fg: #e6b85c;
+  --sim-bg: #0f2a27;
+  --sim-fg: #5dd3c0;
 
   /* chart (read by the chart wrapper through getComputedStyle, so no colour is written in code) */
-  --chart-grid: #1c222b;
+  --chart-grid: #1a2622;
   --chart-cross: #4a5e56;
-  --chart-up-top: rgba(30, 198, 119, 0.22);
+  --chart-up-top: rgba(43, 227, 160, 0.22);
   --chart-down-top: rgba(255, 107, 107, 0.2);
-  --chart-accent-top: rgba(230, 184, 92, 0.3);
-  --chart-clear: rgba(9, 11, 18, 0);
-  --up-bar: rgba(30, 198, 119, 0.5);
+  --chart-accent-top: rgba(63, 184, 166, 0.3);
+  --chart-clear: rgba(8, 11, 12, 0);
+  --up-bar: rgba(43, 227, 160, 0.5);
   --down-bar: rgba(255, 107, 107, 0.5);
   --depth-ask: rgba(255, 107, 107, 0.13);
-  --depth-bid: rgba(30, 198, 119, 0.13);
+  --depth-bid: rgba(43, 227, 160, 0.13);
 
   /* generated avatar badges (original gradients, no third-party marks) */
   --av-amber-a: #f7b84b;
@@ -127,18 +127,18 @@
      loss. */
   --alloc-cash: #94a39c;
   --alloc-held: #ffffff;
-  --alloc-1: #e6b85c;
-  --alloc-2: #b98a2e;
+  --alloc-1: #3fb8a6;
+  --alloc-2: #1f8f80;
   --alloc-3: #6fd3ff;
   --alloc-4: #b49bff;
   --alloc-5: #3cc4d4;
   --alloc-other: #e87ac0;
 
   /* terminal chrome (D-125) */
-  --panel-head: #151a22;
-  --bar: #0d1118;
-  --gap: #090b12;
-  --fkey: #e6b85c;
+  --panel-head: #131d1a;
+  --bar: #0b1110;
+  --gap: #080b0c;
+  --fkey: #3fb8a6;
   --row-h: 24px; /* globals.css sets it per density */
   --fkeybar-h: 26px;
   --status-h: 22px;
@@ -168,31 +168,4 @@
 
   /* layout */
   --topbar-h: 32px;
-}
-
-/* the landing page and the sign-in pages keep the brand green; inside the app the accent (chrome, focus, primary buttons) is gold,
-   and green means only gain (--up, --gain, --buy-*) */
-[data-landing],
-[data-brand='green'] {
-  --brass: #1ec677;
-  --card-line: rgba(30, 198, 119, 0.22);
-  --pill-line: rgba(30, 198, 119, 0.5);
-  --wash: rgba(30, 198, 119, 0.06);
-  --accent: #1ec677;
-  --accent-hi: #1ec677;
-  --accent-text: #1ec677;
-  --accent-bg: #0f2a22;
-  --accent-line: #1ec677;
-  --accent-glow-strong: rgba(30, 198, 119, 0.4);
-  --btn-hi: #1ec677;
-  --btn-lo: #1ec677;
-  --mark-hi: #1ec677;
-  --mark-lo: #1ec677;
-  --tint-accent: rgba(30, 198, 119, 0.16);
-  --sim-bg: #0f2a22;
-  --sim-fg: #1ec677;
-  --chart-accent-top: rgba(30, 198, 119, 0.3);
-  --alloc-1: #1ec677;
-  --alloc-2: #17a062;
-  --fkey: #1ec677;
 }

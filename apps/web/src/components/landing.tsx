@@ -240,8 +240,8 @@ export function Landing({ demo, simulated }: { demo: boolean; simulated: boolean
       <header className="pad-x flex h-[84px] items-center gap-8">
         <Link href="/" aria-label="Nandi home" className="flex items-center gap-2.5">
           <BrandMark size={38} />
-          <span className="text-[34px] font-bold leading-none tracking-[-0.02em]">
-            Nan<span className="text-accent">di</span>
+          <span className="text-[34px] font-bold leading-none tracking-[-0.02em] text-accent">
+            nandi
           </span>
         </Link>
         <nav aria-label="Main" className="flex flex-1 gap-[30px] max-md:hidden">
