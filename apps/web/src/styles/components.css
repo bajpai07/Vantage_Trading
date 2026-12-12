@@ -1550,3 +1550,56 @@
   color: var(--ink);
   font-weight: 600;
 }
+
+/* ---- the portfolio as flat graphite cards with a summary strip, after the terminal reference (M15) ---- */
+.pf-wide .pn {
+  background: var(--bg-1);
+  border: 0;
+  border-radius: 16px;
+}
+.pf-wide .pn > .ph {
+  border-bottom-color: var(--line-soft);
+}
+.pf-wide .pn.pf-summary {
+  background: var(--bg-1);
+  border-radius: 16px;
+}
+.pf-summary-title {
+  padding: 14px 24px;
+  border-bottom: 1px solid var(--line-soft);
+  color: var(--text-0);
+  font-size: 16px;
+  font-weight: 600;
+}
+.pf-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+}
+.pf-cell {
+  padding: 18px 24px;
+  border-left: 1px solid var(--line-soft);
+}
+.pf-cell:first-child {
+  border-left: 0;
+}
+@media (max-width: 767px) {
+  .pf-cell {
+    border-left: 0;
+    border-top: 1px solid var(--line-soft);
+  }
+  .pf-cell:first-child {
+    border-top: 0;
+  }
+}
+.pf-wide thead th {
+  background: var(--bg-2);
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.pf-wide .empty {
+  padding: 40px 16px;
+  text-align: center;
+}

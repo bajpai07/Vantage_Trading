@@ -148,6 +148,21 @@ export function SkeletonRows({ rows = 5, label = 'Loading' }: { rows?: number; l
 export function EmptyState({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <div data-testid="empty-state" className="empty">
+      <svg
+        width="72"
+        height="72"
+        viewBox="0 0 72 72"
+        fill="none"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+        className="mx-auto mb-3 stroke-accent opacity-70"
+      >
+        <rect x="14" y="18" width="36" height="36" rx="6" />
+        <path d="M50 30h8M50 42h8M58 14v40" />
+        <circle cx="58" cy="12" r="3" />
+      </svg>
       <p className="text-[15px] font-semibold text-text-0">{title}</p>
       {children === undefined ? null : <p className="mt-1 text-[13px] text-text-2">{children}</p>}
     </div>

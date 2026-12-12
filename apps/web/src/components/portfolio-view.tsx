@@ -150,10 +150,10 @@ export function PortfolioView(props: {
       <PfPanel n={6} id="positions" title="Positions" meta={`${String(open)} open`}>
         {open === 0 ? (
           <div className="p-3">
-            <EmptyState title="No positions yet">
-              You hold only cash, so your equity equals your cash. Pick a symbol from the watchlist
-              to place your first trade (<Link href="/instruments/AAPL">open the terminal</Link>).
-              Positions appear here after your first order fills.
+            <EmptyState title="Nothing here to see">
+              Trade to build your portfolio: you hold only cash, so your equity equals your cash.
+              Pick a symbol and place your first order (
+              <Link href="/instruments/AAPL">open the terminal</Link>).
             </EmptyState>
           </div>
         ) : (
