@@ -8,7 +8,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRightIcon, ShieldIcon } from './icons';
-import { BrandMark } from './brand';
+import { BrandMark, Wordmark } from './brand';
 import { DemoButton } from './demo-button';
 import { CANDLES, MOVING_AVERAGE } from './landing-chart';
 
@@ -240,9 +240,7 @@ export function Landing({ demo, simulated }: { demo: boolean; simulated: boolean
       <header className="pad-x flex h-[84px] items-center gap-8">
         <Link href="/" aria-label="Nandi home" className="flex items-center gap-2.5">
           <BrandMark size={38} />
-          <span className="text-[34px] font-bold leading-none tracking-[-0.02em] text-accent">
-            nandi
-          </span>
+          <Wordmark className="text-[30px] leading-none" />
         </Link>
         <nav aria-label="Main" className="flex flex-1 gap-[30px] max-md:hidden">
           {NAV.map(([href, label]) => (

@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { BrandMark } from '../../components/brand';
+import { BrandMark, Wordmark } from '../../components/brand';
 import { Footer } from '../../components/footer';
 import { getFeedInfo } from '../../lib/feed';
 
@@ -20,9 +20,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
               className="flex flex-col items-center gap-3"
             >
               <BrandMark size={56} />
-              <span className="text-[32px] font-bold leading-10 tracking-[-0.03em] text-accent">
-                nandi
-              </span>
+              <Wordmark className="text-[28px] leading-10" />
             </Link>
             {/* the feed bar is not shown here: this line is what says the prices are simulated */}
             <p className="text-center text-[12px] text-text-3">

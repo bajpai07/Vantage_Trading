@@ -1,4 +1,4 @@
-/** The mark (a bull's horns over a down stroke, M15 mocks) and the wordmark. */
+/** The mark (a bull's head with horns) and the wordmark (NANDI, white with a gold end). */
 export function BrandMark({ size = 22 }: { size?: number }) {
   return (
     <svg
@@ -13,9 +13,19 @@ export function BrandMark({ size = 22 }: { size?: number }) {
       focusable="false"
       className="stroke-accent"
     >
-      <path d="M3 5C4 12 9 14 14 14C19 14 24 12 25 5" />
-      <path d="M14 14V24M10 20L14 24L18 20" />
+      <path d="M9 11C5 11 3 8 3 4M19 11C23 11 25 8 25 4" />
+      <path d="M9 11L11 8H17L19 11L18 17C18 20 16 23 14 24C12 23 10 20 10 17Z" />
+      <path d="M12 19H12.01M16 19H16.01" />
     </svg>
+  );
+}
+
+/** NANDI in capitals: white with the last two letters in the accent. The size comes from the caller's classes. */
+export function Wordmark({ className = '' }: { className?: string }) {
+  return (
+    <span className={`font-bold uppercase tracking-[0.06em] text-text-0 ${className}`}>
+      Nan<span className="text-accent">di</span>
+    </span>
   );
 }
 
@@ -32,9 +42,7 @@ export function Brand({
   return (
     <span className={`inline-flex items-center gap-2 ${className}`}>
       <BrandMark size={size} />
-      <span className={`text-[20px] font-bold tracking-[-0.02em] text-accent ${wordClass}`}>
-        nandi
-      </span>
+      <Wordmark className={`text-[20px] ${wordClass}`} />
     </span>
   );
 }
