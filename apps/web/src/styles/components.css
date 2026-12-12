@@ -1609,7 +1609,10 @@
    scrolls to it (M15) */
 @media (min-width: 1101px) {
   .term-grid {
-    grid-template-columns: 64px minmax(0, 1fr) 230px 280px;
+    grid-template-columns: 64px minmax(0, 1fr) 210px 240px;
+    --blot-h: clamp(260px, 36vh, 420px);
+    padding-inline: 0 clamp(12px, 1vw, 20px);
+    padding-bottom: 12px;
     grid-template-rows: var(--upper-h) auto;
     /* a wide chart, not a tall one: the first screen is capped to a share of the width */
     --upper-h: clamp(
@@ -1633,5 +1636,20 @@
     grid-column: 4;
     grid-row: 1;
     align-self: start;
+  }
+}
+
+@media (min-width: 1101px) {
+  /* the rail sits flush against the left edge of the window */
+  .term-rail {
+    border-radius: 0 16px 16px 0;
+  }
+  .term-blot {
+    margin-inline: clamp(12px, 1vw, 20px) 0;
+    /* room for the positions and orders below the chart, in every window height */
+    min-height: clamp(260px, 36vh, 420px);
+  }
+  .term-blot .pn {
+    overflow: auto;
   }
 }
