@@ -69,7 +69,7 @@ export function Shell(props: {
       <div className="md:sticky md:top-[var(--banner-h)] md:z-20">
         <header className="flex min-h-[var(--topbar-h)] flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-line bg-bar px-2.5 py-1 md:flex-nowrap md:py-0">
           <Link href="/portfolio" aria-label="Nandi, go to portfolio">
-            <Brand size={14} wordClass="max-[419px]:hidden" />
+            <Brand size={24} wordClass="max-[419px]:hidden" />
           </Link>
           <div className="relative order-last w-full md:order-none md:w-[320px] md:min-w-[200px] md:shrink">
             <SearchBox />

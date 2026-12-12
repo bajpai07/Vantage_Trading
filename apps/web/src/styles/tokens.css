@@ -140,7 +140,7 @@
   --gap: #080b0c;
   --fkey: #3fb8a6;
   --row-h: 24px; /* globals.css sets it per density */
-  --fkeybar-h: 26px;
+  --fkeybar-h: 44px;
   --status-h: 22px;
 
   /* typography (D-143): Sora for headings and the interface, IBM Plex Mono for prices, the order book and the
@@ -167,5 +167,5 @@
   --slow: 220ms;
 
   /* layout */
-  --topbar-h: 32px;
+  --topbar-h: 56px;
 }
