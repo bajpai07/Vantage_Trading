@@ -21,14 +21,7 @@ import { mergeCandles } from '../lib/candles-merge';
 import { clientGet } from '../lib/client-api';
 import { formatUtc } from '../lib/format';
 import { DASH, formatPrice, formatQty } from '../lib/money';
-import { browserStorageOrNull } from '../lib/shortcuts';
-import {
-  limitLines,
-  loadTradesShown,
-  positionLine,
-  saveTradesShown,
-  toMarkers,
-} from '../lib/trade-overlay';
+import { limitLines, positionLine, toMarkers } from '../lib/trade-overlay';
 import type { ChartTrades } from '../lib/use-chart-trades';
 import { FillList, OrderLegend, PositionStrip } from './position-strip';
 import type { ChartKind } from './price-chart';
@@ -162,7 +155,9 @@ export function ChartPanel(props: {
   const [data, setData] = useState<Data>({ kind: 'loading' });
   const [attempt, setAttempt] = useState(0);
   const [hover, setHover] = useState<number | null>(null);
-  const [kind, setKindState] = useState<ChartKind>(() => sessionKind);
+  const [kind, setKindState] = useState<ChartKind>(() =>
+    sessionKind === 'area' ? 'candles' : sessionKind,
+  );
   const setKind = (k: ChartKind): void => {
     sessionKind = k;
     setKindState(k);
@@ -172,13 +167,8 @@ export function ChartPanel(props: {
     sessionStudies = { ...sessionStudies, [k]: !sessionStudies[k] };
     setStudiesState(sessionStudies);
   };
-  // the server renders "on"; the saved choice is read once in the browser
-  const [tradesOn, setTradesOn] = useState(true);
-  useEffect(() => setTradesOn(loadTradesShown(browserStorageOrNull())), []);
-  const toggleTrades = (): void => {
-    setTradesOn(!tradesOn);
-    saveTradesShown(browserStorageOrNull(), !tradesOn);
-  };
+  // the Trades overlay (fills, position and open-order lines on the chart) is switched off: it was removed from the toolbar
+  const tradesOn = false;
   const { position, trades } = props;
   const tick = instrument.tickSize;
   const orderLines = useMemo(() => limitLines(trades.openOrders, tick), [trades.openOrders, tick]);
@@ -350,7 +340,7 @@ export function ChartPanel(props: {
         </div>
         <span aria-hidden="true" className="term-sep" />
         <div role="group" aria-label="Chart style" className="flex" data-testid="chart-kind">
-          {(['candles', 'line', 'area'] as const).map((k) => (
+          {(['candles', 'line'] as const).map((k) => (
             <button
               key={k}
               type="button"
@@ -382,16 +372,6 @@ export function ChartPanel(props: {
             className="term-tool"
           >
             EMA 20
-          </button>
-          <button
-            type="button"
-            data-testid="chart-trades"
-            aria-pressed={tradesOn}
-            title="Show your fills, position and open orders on the chart"
-            onClick={toggleTrades}
-            className="term-tool"
-          >
-            Trades
           </button>
         </div>
         <span className="ml-auto whitespace-nowrap text-[length:var(--fs-label)] text-text-2 max-[1359px]:hidden">
