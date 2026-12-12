@@ -19,6 +19,7 @@ import type { ShortcutEvent } from '../lib/shortcut-events';
 import { stepIndex, stepInterval } from '../lib/shortcuts';
 import { useDepthPoll } from '../lib/use-depth-poll';
 import { PHONE_QUERY, useIsPhone } from '../lib/use-is-phone';
+import { avatarTone } from './avatar';
 import { useWatchlist } from '../lib/use-watchlist';
 import { useQuotePoll } from '../lib/use-quote-poll';
 import { useDayRange } from '../lib/use-day-range';
@@ -214,6 +215,18 @@ function RecentOrders({
  * >= 1280 px three columns (270 | 1fr | 330); 1024 to 1279 a narrow symbol-only rail, the ticket and the book under the chart;
  * below 1024 one column (the phone layout is M9b: only "no horizontal scroll" is guaranteed there).
  */
+/** The round symbol on the rail: a coin sign for crypto, the first letter for everything else (original art, no logos). */
+const COIN_SIGNS: Readonly<Record<string, string>> = {
+  'BTC-USD': '₿',
+  'ETH-USD': 'Ξ',
+  'SOL-USD': '◎',
+  'XRP-USD': '✕',
+  'DOGE-USD': 'Ð',
+};
+function railGlyph(symbol: string): string {
+  return COIN_SIGNS[symbol] ?? symbol.slice(0, 1);
+}
+
 export function InstrumentView(props: {
   instrument: InstrumentItem;
   initialQuote: QuoteItem;
@@ -388,7 +401,9 @@ export function InstrumentView(props: {
                   title={s}
                   className="term-rail-badge"
                 >
-                  {s.replace(/-USD$/, '').slice(0, 4)}
+                  <span aria-hidden="true" className={`avatar ${avatarTone(s)}`}>
+                    {railGlyph(s)}
+                  </span>
                 </Link>
               ))}
             </nav>

@@ -967,7 +967,7 @@
     --blot-h: clamp(160px, 26vh, 260px);
     --upper-h: max(
       560px,
-      calc(100dvh - var(--banner-h) - 71px - var(--topbar-h) - var(--fkeybar-h) - var(--blot-h))
+      calc(100dvh - var(--banner-h) - 71px - var(--topbar-h) - var(--fkeybar-h))
     );
     display: grid;
     grid-template-columns: 250px minmax(0, 1fr) 300px;
@@ -1061,7 +1061,7 @@
     --blot-h: 168px;
     --upper-h: max(
       490px,
-      calc(100dvh - var(--banner-h) - 71px - var(--topbar-h) - var(--fkeybar-h) - var(--blot-h))
+      calc(100dvh - var(--banner-h) - 71px - var(--topbar-h) - var(--fkeybar-h))
     );
   }
   .term-depth {
@@ -1467,16 +1467,17 @@
   }
   .term-rail-badge {
     display: inline-flex;
+    text-decoration: none;
+  }
+  .term-rail-badge,
+  .term-rail-badge .avatar {
+    border-radius: 50%;
+  }
+  .term-rail-badge .avatar {
     width: 40px;
     height: 40px;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-    background: var(--bg-3);
-    color: var(--accent-text);
-    font-size: 10px;
+    font-size: 17px;
     font-weight: 700;
-    text-decoration: none;
   }
   .term-rail-badge[aria-current='page'] {
     outline: 2px solid var(--accent);
@@ -1602,4 +1603,29 @@
 .pf-wide .empty {
   padding: 40px 16px;
   text-align: center;
+}
+
+/* the order book as its own column beside the chart, the ticket next to it; the blotter is below the first screen and the page
+   scrolls to it (M15) */
+@media (min-width: 1101px) {
+  .term-grid {
+    grid-template-columns: 64px minmax(0, 1fr) 300px 340px;
+    grid-template-rows: auto auto;
+  }
+  .term-grid > [data-testid='terminal-right'] {
+    display: contents;
+  }
+  .term-grid [data-pane='depth'] {
+    grid-column: 3;
+    grid-row: 1;
+    flex: none;
+    height: auto;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .term-grid [data-pane='ticket'] {
+    grid-column: 4;
+    grid-row: 1;
+    align-self: start;
+  }
 }
