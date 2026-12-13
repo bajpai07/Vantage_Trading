@@ -7,6 +7,7 @@ import { changeView } from '../lib/change';
 import { ChangeCell } from './change-cell';
 import { FlashPrice } from './flash-price';
 import { FreshnessBadge } from './freshness-badge';
+import { StatsRow } from './stats-row';
 import { Alert } from './ui';
 
 /** One labelled figure of the instrument header (exact strings from the API). */
@@ -91,12 +92,12 @@ export function QuotePanel(props: {
             )}
           </span>
         </span>
-        <span className="term-stats-row">
+        <StatsRow>
           <Stat label="BID" value={quote.bid} id="quote-bid" />
           <Stat label="ASK" value={quote.ask} id="quote-ask" />
           <Stat label="24H HIGH" value={dayRange?.high} id="quote-high" />
           <Stat label="24H LOW" value={dayRange?.low} id="quote-low" />
-        </span>
+        </StatsRow>
       </div>
       <p className="term-fresh mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[length:var(--fs-label)] text-text-2">
         {props.status}

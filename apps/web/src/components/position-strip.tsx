@@ -32,7 +32,7 @@ export function PositionStrip({
     <dl
       aria-label={`Your simulated position in ${position.symbol}`}
       data-testid="position-strip"
-      className="flex flex-none flex-wrap gap-x-4 border-b border-line-soft px-2 py-0.5 text-[length:var(--fs-label)]"
+      className="term-strip flex flex-none flex-wrap gap-x-4 border-b border-line-soft px-2 py-0.5 text-[length:var(--fs-label)]"
     >
       <Figure label="Qty" id="strip-qty">
         {formatQty(position.qty)}
@@ -48,7 +48,7 @@ export function PositionStrip({
           {pnlText(position.unrealisedPnl, position.unrealisedPct)}
         </span>
       </Figure>
-      <Figure label="SIM · as of" id="strip-asof">
+      <Figure label="As of" id="strip-asof">
         {formatUtcTime(position.quote.asOf ?? generatedAt)} UTC
       </Figure>
     </dl>

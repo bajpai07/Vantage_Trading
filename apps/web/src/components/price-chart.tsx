@@ -29,7 +29,7 @@ import type {
   Time,
   UTCTimestamp,
 } from 'lightweight-charts';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { CandleInterval } from '@vantage/contracts';
 import {
   INTERVAL_SECONDS,
@@ -110,6 +110,8 @@ export default function PriceChart(props: PriceChartProps) {
   const tipTime = useRef<HTMLDivElement | null>(null);
   const extra = useRef<number[]>([]);
   const room = useRef('');
+  const placedRef = useRef<Array<{ m: TradeMarker; time: number }>>([]);
+  const [picked, setPicked] = useState<readonly TradeMarker[]>([]);
   const priceLines = useRef<Array<{ series: ChartKind; line: IPriceLine }>>([]);
   const byTime = useRef(props.series.byTime);
   byTime.current = props.series.byTime;
@@ -235,6 +237,12 @@ export default function PriceChart(props: PriceChartProps) {
     };
     const click = (p: MouseEventParams): void => {
       onSelect.current(typeof p.time === 'number' ? p.time : null);
+      // a tap on a candle that holds fills of the user's: say what they were (quantity, price, time)
+      const hits =
+        typeof p.time === 'number'
+          ? placedRef.current.filter((x) => x.time === p.time).map((x) => x.m)
+          : [];
+      setPicked(hits);
     };
     chart.subscribeCrosshairMove(move);
     chart.subscribeClick(click);
@@ -348,6 +356,7 @@ export default function PriceChart(props: PriceChartProps) {
         return time === null ? [] : [{ m, time }];
       })
       .sort((a, b) => a.time - b.time);
+    placedRef.current = placed;
     extra.current = [
       ...placed.map((p) => plotNumber(p.m.price)),
       ...props.lines.map((l) => plotNumber(l.price)),
@@ -372,7 +381,7 @@ export default function PriceChart(props: PriceChartProps) {
               position: m.side === 'BUY' ? ('atPriceBottom' as const) : ('atPriceTop' as const),
               shape: m.side === 'BUY' ? ('arrowUp' as const) : ('arrowDown' as const),
               color: cssVar(m.side === 'BUY' ? '--gain' : '--loss'),
-              text: m.label,
+              text: m.side === 'BUY' ? 'B' : 'S',
               size: 2,
             })),
       );
@@ -384,7 +393,7 @@ export default function PriceChart(props: PriceChartProps) {
         title: l.label,
         color: cssVar(l.kind === 'limit' ? '--accent' : TONE_VAR[l.tone]),
         lineWidth: 1,
-        lineStyle: l.kind === 'limit' ? LineStyle.Dashed : LineStyle.Solid,
+        lineStyle: LineStyle.Dashed,
         axisLabelVisible: true,
       }),
     }));
@@ -398,6 +407,22 @@ export default function PriceChart(props: PriceChartProps) {
   return (
     <div className="term-chart relative">
       <div ref={host} data-testid="price-chart-canvas" className="term-canvas" />
+      {picked.length === 0 ? null : (
+        <div
+          role="status"
+          data-testid="marker-detail"
+          className="absolute left-2 top-2 z-10 max-w-[80%] rounded-md border border-line-strong bg-bg-2 px-2 py-1 text-[12px] text-text-0"
+        >
+          {picked.map((m) => (
+            <div key={m.id} className="num">
+              <span className={m.side === 'BUY' ? 'text-up' : 'text-down'}>
+                {m.side === 'BUY' ? 'B' : 'S'}
+              </span>{' '}
+              {m.label} · {formatUtcShort(m.at)}
+            </div>
+          ))}
+        </div>
+      )}
       <div ref={tip} hidden data-testid="chart-tooltip" aria-hidden="true" className="chart-tip">
         <div ref={tipPrice} className="num font-semibold text-text-0" />
         <div ref={tipTime} className="num mt-0.5 text-text-3" />

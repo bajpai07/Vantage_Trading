@@ -21,9 +21,9 @@ import { mergeCandles } from '../lib/candles-merge';
 import { clientGet } from '../lib/client-api';
 import { formatUtc } from '../lib/format';
 import { DASH, formatPrice, formatQty } from '../lib/money';
-import { limitLines, positionLine, toMarkers } from '../lib/trade-overlay';
+import { positionLine, toMarkers } from '../lib/trade-overlay';
 import type { ChartTrades } from '../lib/use-chart-trades';
-import { FillList, OrderLegend, PositionStrip } from './position-strip';
+import { FillList, PositionStrip } from './position-strip';
 import type { ChartKind } from './price-chart';
 import { Alert, secondaryButtonClass } from './ui';
 
@@ -171,18 +171,17 @@ export function ChartPanel(props: {
     sessionStudies = { ...sessionStudies, [k]: !sessionStudies[k] };
     setStudiesState(sessionStudies);
   };
-  // the Trades overlay (fills, position and open-order lines on the chart) is switched off: it was removed from the toolbar
-  const tradesOn = false;
+  // the user's own trades on the chart: an average-cost line while the symbol is held and a B / S marker per fill
+  const tradesOn = true;
   const { position, trades } = props;
   const tick = instrument.tickSize;
-  const orderLines = useMemo(() => limitLines(trades.openOrders, tick), [trades.openOrders, tick]);
   const markers = useMemo(
     () => (tradesOn ? toMarkers(trades.fills, tick) : []),
     [tradesOn, trades.fills, tick],
   );
   const lines = useMemo(
-    () => (tradesOn ? [...(position === null ? [] : [positionLine(position)]), ...orderLines] : []),
-    [tradesOn, position, orderLines],
+    () => (tradesOn && position !== null ? [positionLine(position, tick)] : []),
+    [tradesOn, position, tick],
   );
   const [pinned, setPinned] = useState<number | null>(null); // a tapped candle (touch screens have no hover)
   const live = LIVE.has(quote.freshness);
@@ -494,7 +493,6 @@ export function ChartPanel(props: {
           </div>
         )}
       </div>
-      {tradesOn ? <OrderLegend lines={orderLines} /> : null}
       <p
         className="flex items-center gap-2 border-t border-line px-2 py-1 text-[length:var(--fs-label)] leading-4 text-text-2"
         data-testid="chart-footer"

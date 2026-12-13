@@ -1748,6 +1748,9 @@
   [data-testid='quote-panel'] p:has([data-testid='instrument-name']) {
     display: none;
   }
+  .term-stats-row[data-open='false'] {
+    display: none;
+  }
   .term-stats-row {
     display: flex;
     flex: 1 0 100%;
@@ -1772,7 +1775,21 @@
   .term-canvas,
   .term-plot .term-canvas,
   .term-plot > div > .term-canvas {
-    height: max(50dvh, 280px);
+    height: max(55dvh, 340px);
+    min-height: max(55dvh, 340px);
+  }
+  /* the position summary is ONE row (Qty, Avg cost, Mkt value, P&L); it scrolls sideways when the phone is narrow */
+  .term-strip {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 14px;
+    scrollbar-width: none;
+  }
+  .term-strip::-webkit-scrollbar {
+    display: none;
+  }
+  .term-strip > div:last-child {
+    display: none;
   }
 }
 

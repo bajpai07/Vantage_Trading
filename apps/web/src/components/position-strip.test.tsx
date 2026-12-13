@@ -21,19 +21,19 @@ const text = (id: string, html: string): string =>
 describe('position line', () => {
   it('prints the server strings and takes its tone from the sign', () => {
     expect(positionLine(position)).toMatchObject({
-      label: 'LONG 0.0025  P&L −0.13 (−0.06%)',
+      label: 'AVG 90,055.01 · 0.0025',
       tone: 'loss',
       price: '90055.01',
     });
     const up = { ...position, unrealisedPnl: '1.20', unrealisedPct: '0.53' };
     expect(positionLine(up)).toMatchObject({
-      label: 'LONG 0.0025  P&L +1.20 (+0.53%)',
+      label: 'AVG 90,055.01 · 0.0025',
       tone: 'gain',
     });
     const flat = { ...position, unrealisedPnl: '0.00', unrealisedPct: '0.00' };
     expect(positionLine(flat).tone).toBe('flat');
     const unpriced = { ...position, unrealisedPnl: null, unrealisedPct: null };
-    expect(positionLine(unpriced)).toMatchObject({ label: 'LONG 0.0025  P&L —', tone: 'none' });
+    expect(positionLine(unpriced)).toMatchObject({ label: 'AVG 90,055.01 · 0.0025', tone: 'none' });
   });
   it('shows the strip digit for digit, with the time of the mark', () => {
     const html = renderToStaticMarkup(

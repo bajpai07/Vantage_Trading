@@ -70,12 +70,12 @@ export function pnlTone(pnl: string | null): Tone {
   return d === 'up' ? 'gain' : d === 'down' ? 'loss' : 'flat';
 }
 
-export function positionLine(p: PortfolioPosition): TradeLine {
+export function positionLine(p: PortfolioPosition, tickSize = ''): TradeLine {
   return {
     id: 'position',
     kind: 'position',
     price: p.avgCost,
-    label: `LONG ${formatQty(p.qty)}  P&L ${pnlText(p.unrealisedPnl, p.unrealisedPct)}`,
+    label: `AVG ${priceText(p.avgCost, tickSize)} · ${formatQty(p.qty)}`,
     tone: pnlTone(p.unrealisedPnl),
     detail: null,
   };
