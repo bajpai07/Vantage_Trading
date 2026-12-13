@@ -138,6 +138,10 @@ const IV_GROUPS = [
  * not drawn as if it were live: STALE and UNAVAILABLE replace it with a message, CLOSED shows the closed candles and says the
  * forming candle is not updating.
  */
+/** What the chart's footer used to say in a paragraph; now an info tooltip. */
+const CHART_NOTE =
+  'Candles are simulated and deterministic. The forming candle updates live; closed candles never change. Axis labels are rounded; exact prices in the legend.';
+
 export function ChartPanel(props: {
   instrument: InstrumentItem;
   quote: QuoteItem;
@@ -492,14 +496,19 @@ export function ChartPanel(props: {
       </div>
       {tradesOn ? <OrderLegend lines={orderLines} /> : null}
       <p
-        className="border-t border-line px-2 py-1 text-[length:var(--fs-label)] leading-4 text-text-2"
+        className="flex items-center gap-2 border-t border-line px-2 py-1 text-[length:var(--fs-label)] leading-4 text-text-2"
         data-testid="chart-footer"
       >
-        Candles are simulated and deterministic. The forming candle updates live; closed candles
-        never change.{' '}
-        <span data-testid="chart-axis-note">
-          Axis labels are rounded; exact prices in the legend.
-        </span>{' '}
+        <span
+          role="img"
+          tabIndex={0}
+          aria-label={CHART_NOTE}
+          title={CHART_NOTE}
+          data-testid="chart-axis-note"
+          className="inline-flex size-5 cursor-help items-center justify-center rounded-full border border-line-strong text-[11px] leading-none"
+        >
+          i
+        </span>
         <a
           href="https://www.tradingview.com/"
           data-testid="chart-attribution"

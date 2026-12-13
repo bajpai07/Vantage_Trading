@@ -100,7 +100,7 @@ export function QuotePanel(props: {
       </div>
       <p className="term-fresh mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[length:var(--fs-label)] text-text-2">
         {props.status}
-        <FreshnessBadge state={quote.freshness} source={quote.source} asOf={quote.asOf} />
+        <FreshnessBadge compact state={quote.freshness} source={quote.source} asOf={quote.asOf} />
         <span>
           Spread{' '}
           <span className="num text-text-1" data-testid="quote-spread">

@@ -1,5 +1,5 @@
 // The public home page for signed-out visitors (D-120; rebuilt for Nandi, M15, D-143, after docs/design/m15/landing.html).
-// Everything below the buttons is a static picture of the product with SAMPLE numbers, marked "Sample data": no account data,
+// Everything below the buttons is a static picture of the product with SAMPLE numbers (the pictures are labelled for assistive technology): no account data,
 // no price from the API, no arithmetic. The only request of its own is the demo button's. Claims about simulated prices appear
 // only when the server says they are true here.
 //
@@ -280,7 +280,7 @@ export function Landing({ demo, simulated }: { demo: boolean; simulated: boolean
               <PrimaryCta demo={demo} />
             </div>
             <ul className="mt-10 flex flex-wrap gap-[30px] text-[14px] font-medium text-text-2">
-              {['Live prices', 'Exact ledger', 'No sign-up'].map((t) => (
+              {['Instant fills', 'Exact ledger', 'No sign-up'].map((t) => (
                 <li key={t} className="flex items-center gap-2">
                   <span aria-hidden="true" className="size-1.5 rounded-full bg-accent" />
                   {t}
@@ -328,20 +328,17 @@ export function Landing({ demo, simulated }: { demo: boolean; simulated: boolean
         <div className="pad-x">
           <Terminal />
         </div>
-        <p className="pad-x pt-2 text-right text-[12px] text-text-2">Sample data</p>
       </section>
 
       <div className="pad-x flex flex-wrap gap-6 pb-5 pt-[70px]">
         <section
           id="markets"
-          aria-label="Live markets, sample data"
+          aria-label="Markets"
           className="glass-card flex min-w-0 flex-[1_1_440px] flex-col gap-1.5 p-9 max-md:p-6"
         >
           <ShieldPulse />
-          <h3 className="mt-[18px] text-[24px] font-semibold">Live markets</h3>
-          <p className="mb-[18px] text-[15px] text-text-2">
-            Crypto, stocks and ETFs, priced in real time.
-          </p>
+          <h3 className="mt-[18px] text-[24px] font-semibold">Markets</h3>
+          <p className="mb-[18px] text-[15px] text-text-2">Crypto, stocks and ETFs.</p>
           <ul>
             {MARKETS.map(([symbol, badge, name, price, change]) => (
               <li
@@ -367,7 +364,6 @@ export function Landing({ demo, simulated }: { demo: boolean; simulated: boolean
               </li>
             ))}
           </ul>
-          <p className="mt-3 text-[12px] text-text-2">Sample data</p>
         </section>
 
         <section
@@ -403,7 +399,6 @@ export function Landing({ demo, simulated }: { demo: boolean; simulated: boolean
           <span className="mt-auto self-start rounded-full bg-up-bg px-3.5 py-2 font-sans text-[12px] font-semibold tracking-[0.1em] text-up">
             BALANCED
           </span>
-          <p className="text-[12px] text-text-2">Sample data</p>
         </section>
       </div>
 

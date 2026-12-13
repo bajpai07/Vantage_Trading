@@ -49,10 +49,17 @@ import { Alert } from './ui';
 /** The status badge of an instrument: a word and a glyph, never colour alone. */
 export function StatusBadge({ status }: { status: InstrumentItem['status'] }) {
   const v = statusView(status);
-  const tone = v.tone === 'ok' ? 'text-up' : v.tone === 'warn' ? 'text-warn' : 'text-down';
+  // a normal ("Active") instrument needs no pill: the status dot of the quote says it; only a problem is shown
+  if (v.tone === 'ok')
+    return (
+      <span data-testid="instrument-status" data-status={status} className="sr-only">
+        {v.label}
+      </span>
+    );
+  const tone = v.tone === 'warn' ? 'text-warn' : 'text-down';
   return (
     <span data-testid="instrument-status" data-status={status} className={`chip ${tone}`}>
-      <span aria-hidden="true">{v.tone === 'ok' ? '●' : v.tone === 'warn' ? '▲' : '✕'}</span>
+      <span aria-hidden="true">{v.tone === 'warn' ? '▲' : '✕'}</span>
       {v.label}
     </span>
   );

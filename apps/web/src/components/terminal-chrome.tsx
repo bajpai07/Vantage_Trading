@@ -7,7 +7,6 @@ import { usePathname } from 'next/navigation';
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { FeedInfoResponse, PortfolioResponse } from '@vantage/contracts';
-import { allSimulated } from '../lib/feed-claims';
 import { usePortfolioPoll } from '../lib/use-portfolio-poll';
 import type { PortfolioPoll } from '../lib/use-portfolio-poll';
 import { AppNav } from './app-nav';
@@ -103,8 +102,6 @@ export function Shell(props: {
   };
   useStackedLabels(root);
   const keys = useKeyboard(root);
-  const sim = allSimulated(props.feed);
-  const source = props.feed?.source;
   const initial = props.displayName.trim().slice(0, 1).toUpperCase();
   return (
     <div ref={root} data-shell className="flex flex-1 flex-col">
@@ -171,7 +168,7 @@ export function Shell(props: {
           </span>
           <div className="flex md:ml-auto items-center gap-3">
             <span className="sim-badge" data-testid="sim-badge">
-              {sim ? 'SIM FEED' : 'SIMULATED TRADING'}
+              DEMO
             </span>
             <span className="max-xl:hidden">
               <IstClock />
@@ -193,21 +190,18 @@ export function Shell(props: {
       </main>
       <Footer feed={props.feed}>
         <span
-          className="flex items-center gap-1.5 uppercase tracking-[0.06em]"
+          className="flex items-center gap-1.5"
           data-testid="status-feed"
+          title={props.connected === false ? 'Not refreshing' : 'Connected'}
         >
           <span
             aria-hidden="true"
             className={`size-[7px] rounded-full ${props.connected === false ? 'bg-warn' : 'bg-gain'}`}
           />
-          {props.connected === false ? 'Not refreshing' : 'Connected'}
-          {sim ? ' · SIM feed' : source === undefined ? '' : ` · ${source}`}
-        </span>
-        {props.demoAccount ? (
-          <span data-testid="demo-notice">
-            You are using a temporary demo account. It cannot be recovered after you sign out.
+          <span className={props.connected === false ? '' : 'sr-only'}>
+            {props.connected === false ? 'Not refreshing' : 'Connected'}
           </span>
-        ) : null}
+        </span>
       </Footer>
       {keys.dialogs}
     </div>

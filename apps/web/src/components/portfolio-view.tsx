@@ -83,6 +83,10 @@ export function PortfolioView(props: {
 
   const p = data;
   const open = p.positions.length;
+  const marksNote =
+    p.asOf === null
+      ? 'No prices were used for this valuation.'
+      : `Oldest price used: ${formatUtc(p.asOf)}. Positions are valued at the bid.`;
   return (
     <section
       aria-labelledby="portfolio-title"
@@ -155,14 +159,15 @@ export function PortfolioView(props: {
           className="border-t border-line px-2 py-1 text-[length:var(--fs-label)] text-text-2"
           data-testid="marks-as-of"
         >
-          {p.asOf === null ? (
-            'No prices were used for this valuation.'
-          ) : (
-            <>
-              Oldest price used: <span className="num">{formatUtc(p.asOf)}</span>. Positions are
-              valued at the bid.
-            </>
-          )}
+          <span
+            role="img"
+            tabIndex={0}
+            title={marksNote}
+            aria-label={marksNote}
+            className="inline-flex size-5 cursor-help items-center justify-center rounded-full border border-line-strong text-[11px] leading-none"
+          >
+            i
+          </span>
         </p>
       </PfPanel>
       <p className="text-[length:var(--fs-label)] text-text-2" data-testid="virtual-note">
@@ -246,19 +251,6 @@ function PositionCards({ positions }: { positions: readonly PortfolioPosition[] 
                     exact={pos.exact.unrealisedPnl}
                     testId="unrealised"
                   />
-                </dd>
-              </div>
-              <div className="flex items-baseline justify-between gap-3">
-                <dt className="text-text-2">Price status</dt>
-                <dd className="text-right">
-                  <FreshnessBadge
-                    state={pos.quote.freshness}
-                    source={pos.quote.source}
-                    asOf={pos.quote.asOf}
-                  />
-                  <span className="num mt-0.5 block text-[11px] text-text-2" data-testid="as-of">
-                    {pos.quote.asOf === null ? 'No quote' : formatUtcShort(pos.quote.asOf)}
-                  </span>
                 </dd>
               </div>
             </dl>

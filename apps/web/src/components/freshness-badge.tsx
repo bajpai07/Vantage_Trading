@@ -18,6 +18,8 @@ export function FreshnessBadge(props: {
   state: FreshnessState;
   source?: string | null | undefined;
   asOf?: string | null | undefined;
+  /** A normal (current) price is just a small dot with the words for assistive technology and the tooltip. */
+  compact?: boolean;
 }) {
   const view = freshnessView(props.state);
   const tone = TONE[view.tone];
@@ -30,6 +32,18 @@ export function FreshnessBadge(props: {
   ]
     .filter((x): x is string => x !== null)
     .join(' ');
+  if (props.compact === true && props.state === 'REAL_TIME')
+    return (
+      <span
+        data-testid="freshness-badge"
+        data-state={props.state}
+        title={detail}
+        className="inline-flex items-center"
+      >
+        <span aria-hidden="true" className={`size-2 rounded-full ${tone.dot}`} />
+        <span className="sr-only">{view.label}</span>
+      </span>
+    );
   return (
     <span
       data-testid="freshness-badge"
