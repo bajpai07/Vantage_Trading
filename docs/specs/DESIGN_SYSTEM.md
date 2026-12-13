@@ -112,7 +112,7 @@ Desktop terminal grid (≥ 1280px):
 | **EquityCurve / Allocation** | Line chart with benchmark overlay (P2), drawdown shading; allocation as horizontal bars (preferred over pies) |
 | **CommandPalette** | `Cmd/Ctrl+K`: search instruments, jump to pages, run actions |
 | **Toast** | Fills, rejects, alerts. Reject toasts show the reject code and a plain-language reason |
-| **Banner** | Persistent: "Virtual money · not a brokerage"; data-delay notice when delayed feeds are in use |
+| **Banner** | Data-delay notice when delayed feeds are in use. The "Virtual money · demo account" line with a link to About is in the footer, and the full disclaimer is on the About page (D-144) |
 | **EmptyState** | Instructional, one action (e.g. "No positions. Search a symbol to place your first order") |
 
 All components expose loading, empty, error, stale and disabled states. Component library: shadcn/ui primitives, restyled; tokens in Tailwind theme; icons Lucide at 16px/1.5 stroke.

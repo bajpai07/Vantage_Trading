@@ -178,7 +178,7 @@ AC: every admin mutation writes an audit row with actor, before, after, IP; supp
 
 ### 5.15 Compliance and legal surface (FR-LG)
 
-- Persistent "virtual money — not a brokerage" disclosure at registration and in the terminal footer.
+- "Virtual money — not a brokerage" disclosure at registration (consent text) and on the About page; the terminal footer says "Virtual money · demo account" with a link to About (D-144).
 - No investment advice; AI and news carry disclaimers.
 - Data-vendor attributions and entitlement labels as required by each licence.
 - Privacy: DPDP Act (India), GDPR/CCPA readiness (export, delete, consent log).
