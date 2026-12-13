@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react';
 /** The function-key bar (desktop and tablet). Only keys with something behind them are listed (D-127). */
 export const FKEYS = [
   { key: 'F1', action: 'help', label: 'Help' },
-  { key: 'F2', href: '/portfolio#markets', label: 'Markets' },
+  { key: 'F2', href: '/markets', label: 'Markets', match: '/markets' },
   { key: 'F3', href: '/instruments/AAPL', label: 'Chart', match: '/instruments' },
   { key: 'F4', href: '/orders', label: 'Orders', match: '/orders' },
   { key: 'F5', href: '/portfolio', label: 'Portfolio', match: '/portfolio' },
@@ -16,6 +16,7 @@ export const FKEYS = [
 ] as const;
 
 const MORE = [
+  ['/orders', 'Orders'],
   ['/ledger', 'Ledger'],
   ['/activity', 'Activity'],
   ['/about', 'About'],
@@ -112,6 +113,16 @@ export function AppNav({ onHelp, onSettings }: { onHelp: () => void; onSettings:
       <ul className="grid grid-cols-5 md:hidden">
         <li>
           <Link
+            href="/markets"
+            data-testid="tab-markets"
+            aria-current={at('/markets') ? 'page' : undefined}
+            className={tab(at('/markets'))}
+          >
+            Markets
+          </Link>
+        </li>
+        <li>
+          <Link
             href="/instruments/AAPL"
             aria-current={onChart ? 'page' : undefined}
             className={tab(onChart)}
@@ -145,22 +156,13 @@ export function AppNav({ onHelp, onSettings }: { onHelp: () => void; onSettings:
           </Link>
         </li>
         <li>
-          <Link
-            href="/orders"
-            aria-current={at('/orders') ? 'page' : undefined}
-            className={tab(at('/orders'))}
-          >
-            Orders
-          </Link>
-        </li>
-        <li>
           <button
             type="button"
             data-testid="tab-more"
             aria-expanded={more}
             aria-controls="more-menu"
             onClick={() => setMore((v) => !v)}
-            className={tab(more || at('/activity') || at('/ledger'))}
+            className={tab(more || at('/activity') || at('/ledger') || at('/orders'))}
           >
             More
           </button>

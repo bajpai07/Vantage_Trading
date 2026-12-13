@@ -23,8 +23,12 @@ export function PaneTabs({ active, onPick }: { active: Pane; onPick: (p: Pane) =
           data-testid={`pane-tab-${pane}`}
           aria-pressed={active === pane}
           onClick={() => onPick(pane)}
-          // a phone has the ticket sheet and the watchlist drawer instead of these two
-          className={pane === 'ticket' || pane === 'watch' ? 'max-md:!hidden' : ''}
+          // a phone has the ticket sheet and the watchlist drawer instead of Ticket and Watch, and no Fills or Ticks tab
+          className={
+            pane === 'ticket' || pane === 'watch' || pane === 'fills' || pane === 'ticks'
+              ? 'max-md:!hidden'
+              : ''
+          }
         >
           {label}
         </button>

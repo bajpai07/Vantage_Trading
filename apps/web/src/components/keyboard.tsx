@@ -21,7 +21,7 @@ import type { FunctionKey } from '../lib/shortcuts';
 import { SettingsDialog } from './settings-dialog';
 import { ShortcutsHelp } from './shortcuts-help';
 
-export const MARKETS_HREF = '/portfolio#markets';
+export const MARKETS_HREF = '/markets';
 
 // kept outside the component: F3 and F5 can move to a screen with its own shell, and the hint goes with the user
 let pendingHint: string | null = null;

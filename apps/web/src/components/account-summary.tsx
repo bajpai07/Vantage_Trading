@@ -52,7 +52,7 @@ export function AccountHero({ p }: { p: PortfolioResponse }) {
             <>
               <PnlCell value={p.totalReturn} exact={p.exact.totalReturn} />
               {p.totalReturnPct === null || p.totalReturnPct === undefined ? null : (
-                <span className="num ml-3 text-[16px] text-text-1">
+                <span className="num ml-3 text-[16px] text-text-1 max-md:ml-0 max-md:block">
                   {formatSigned(p.totalReturnPct)}%
                 </span>
               )}
