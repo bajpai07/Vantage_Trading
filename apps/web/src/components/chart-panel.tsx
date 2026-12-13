@@ -377,9 +377,6 @@ export function ChartPanel(props: {
             EMA 20
           </button>
         </div>
-        <span className="ml-auto whitespace-nowrap text-[length:var(--fs-label)] text-text-2 max-[1359px]:hidden">
-          SIM CANDLES
-        </span>
       </div>
 
       <div

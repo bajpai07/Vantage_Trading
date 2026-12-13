@@ -64,7 +64,7 @@ export function MarketsView({
               key={symbol}
               data-testid="market-card"
               data-symbol={symbol}
-              className="pn flex items-center gap-1 pr-1"
+              className="flex items-center gap-1 rounded-2xl border border-line bg-bg-1 pr-1"
             >
               <Link
                 href={`/instruments/${encodeURIComponent(symbol)}`}

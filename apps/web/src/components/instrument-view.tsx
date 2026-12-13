@@ -418,7 +418,7 @@ export function InstrumentView(props: {
           <Panel
             n={1}
             title="Watchlist"
-            meta={`${String(watchlist.state.symbols.length)} · SIM`}
+            meta={String(watchlist.state.symbols.length)}
             pane="watch"
             active={pane}
             className="flex-1"
@@ -453,7 +453,7 @@ export function InstrumentView(props: {
           <Panel
             n={3}
             title={`${instrument.symbol} · Chart`}
-            meta={`${interval} · SIM`}
+            meta={interval}
             pane="chart"
             active={pane}
             className="flex-1"
