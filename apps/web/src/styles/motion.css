@@ -1,6 +1,30 @@
 /* M12 motion (S7). CSS only. Every animation is declared INSIDE prefers-reduced-motion: no-preference, so a visitor who
    asks for less motion gets the finished state with nothing moving. (globals.css also zeroes transitions for them.) */
 @media (prefers-reduced-motion: no-preference) {
+  /* the ticker tape: a slow seamless marquee with soft edges; it pauses while a finger or the pointer is on it */
+  .term-tape {
+    overflow: hidden;
+    padding: 0;
+    mask-image: linear-gradient(
+      90deg,
+      transparent,
+      var(--ink) 28px,
+      var(--ink) calc(100% - 28px),
+      transparent
+    );
+  }
+  .term-tape-copy {
+    display: flex;
+  }
+  .term-tape-track {
+    animation: tape-run 60s linear infinite;
+    will-change: transform;
+  }
+  .term-tape:hover .term-tape-track,
+  .term-tape:active .term-tape-track,
+  .term-tape:focus-within .term-tape-track {
+    animation-play-state: paused;
+  }
   /* entrance of anything holding TEXT: it slides up at full opacity. A fade would show the words below the contrast
      rule for most of a second (and delay the first paint of the headline). Transform only: no layout shift. */
   .fade-up {
@@ -155,5 +179,11 @@
 @keyframes spin {
   to {
     transform: rotate(360deg);
+  }
+}
+
+@keyframes tape-run {
+  to {
+    transform: translateX(-50%);
   }
 }

@@ -29,7 +29,7 @@ import type {
   Time,
   UTCTimestamp,
 } from 'lightweight-charts';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { CandleInterval } from '@vantage/contracts';
 import {
   INTERVAL_SECONDS,
@@ -56,6 +56,17 @@ const VOLUME_MARGINS = {
 } as const;
 
 export type ChartKind = 'area' | 'candles' | 'line';
+
+/** The B / S badge of a fill: a fixed-size circle (never scaled by the candle width or the zoom), with a larger invisible tap area. */
+const BADGE = 18;
+const BADGE_HIT = 32;
+const BADGE_GAP = 4;
+interface Badge {
+  readonly key: string;
+  readonly side: 'BUY' | 'SELL';
+  readonly time: number;
+  readonly fills: readonly TradeMarker[];
+}
 
 const EMA_PERIOD = 20;
 
@@ -112,6 +123,12 @@ export default function PriceChart(props: PriceChartProps) {
   const room = useRef('');
   const placedRef = useRef<Array<{ m: TradeMarker; time: number }>>([]);
   const [picked, setPicked] = useState<readonly TradeMarker[]>([]);
+  const [badges, setBadges] = useState<readonly Badge[]>([]);
+  const badgeBox = useRef<HTMLDivElement | null>(null);
+  const badgeByKey = useRef(new Map<string, Badge>());
+  const kindRef = useRef(props.kind);
+  kindRef.current = props.kind;
+  const reposition = useRef<() => void>(() => undefined);
   const priceLines = useRef<Array<{ series: ChartKind; line: IPriceLine }>>([]);
   const byTime = useRef(props.series.byTime);
   byTime.current = props.series.byTime;
@@ -294,9 +311,49 @@ export default function PriceChart(props: PriceChartProps) {
       area: createSeriesMarkers(area, []),
     };
     handles.current = { chart, candles, area, line, ema, volume, markers };
+    // the badges sit just below the low (buy) or just above the high (sell) of their candle, inside the plot area, in CSS pixels
+    reposition.current = (): void => {
+      const box = badgeBox.current;
+      if (box === null) return;
+      const pane = chart.paneSize();
+      const series =
+        kindRef.current === 'candles' ? candles : kindRef.current === 'line' ? line : area;
+      for (const b of box.querySelectorAll<HTMLElement>('[data-badge]')) {
+        const g = badgeByKey.current.get(b.dataset['key'] ?? '');
+        if (g === undefined) {
+          b.hidden = true;
+          continue;
+        }
+        const buy = g.side === 'BUY';
+        const c = byTime.current.get(g.time);
+        const x = chart.timeScale().timeToCoordinate(g.time as UTCTimestamp);
+        const edge =
+          c === undefined ? null : kindRef.current === 'candles' ? (buy ? c.l : c.h) : c.c;
+        const py = edge === null ? null : series.priceToCoordinate(plotNumber(edge));
+        if (x === null || py === null) {
+          b.hidden = true;
+          continue;
+        }
+        let top = buy ? py + BADGE_GAP : py - BADGE_GAP - BADGE;
+        let left = x - BADGE / 2;
+        if (top > pane.height - BADGE) top = pane.height - BADGE;
+        if (top < 0) top = 0;
+        if (left > pane.width - BADGE) left = pane.width - BADGE;
+        if (left < 0) left = 0;
+        b.hidden = false;
+        b.style.setProperty('--bx', `${String(left - (BADGE_HIT - BADGE) / 2)}px`);
+        b.style.setProperty('--by', `${String(top - (BADGE_HIT - BADGE) / 2)}px`);
+      }
+    };
+    const follow = (): void => reposition.current();
+    chart.timeScale().subscribeVisibleLogicalRangeChange(follow);
+    chart.timeScale().subscribeSizeChange(follow);
     return () => {
       chart.unsubscribeCrosshairMove(move);
       chart.unsubscribeClick(click);
+      chart.timeScale().unsubscribeVisibleLogicalRangeChange(follow);
+      chart.timeScale().unsubscribeSizeChange(follow);
+      reposition.current = () => undefined;
       cancel();
       el.removeEventListener('touchstart', down);
       el.removeEventListener('touchmove', shift);
@@ -409,22 +466,25 @@ export default function PriceChart(props: PriceChartProps) {
       if (window.matchMedia(PHONE_QUERY).matches) scale.scrollToRealTime();
       else scale.fitContent();
     }
-    for (const kind of KINDS)
-      h.markers[kind].setMarkers(
-        kind !== props.kind
-          ? []
-          : placed.map(({ m, time }) => ({
-              id: m.id,
-              time: time as UTCTimestamp,
-              price: plotNumber(m.price),
-              // the arrow's tip is at the fill price: under it for a buy, over it for a sell
-              position: m.side === 'BUY' ? ('atPriceBottom' as const) : ('atPriceTop' as const),
-              shape: m.side === 'BUY' ? ('arrowUp' as const) : ('arrowDown' as const),
-              color: cssVar(m.side === 'BUY' ? '--gain' : '--loss'),
-              text: m.side === 'BUY' ? 'B' : 'S',
-              size: 2,
-            })),
+    // the old arrow markers are gone: a fixed-size badge per candle and side is drawn over the chart instead
+    for (const kind of KINDS) h.markers[kind].setMarkers([]);
+    const groups = new Map<string, Badge>();
+    for (const { m, time } of placed) {
+      const key = `${String(time)}|${m.side}`;
+      const g = groups.get(key);
+      groups.set(
+        key,
+        g === undefined
+          ? { key, side: m.side, time, fills: [m] }
+          : { ...g, fills: [...g.fills, m] },
       );
+    }
+    badgeByKey.current = groups;
+    setBadges(
+      props.kind === 'candles' || props.kind === 'line' || props.kind === 'area'
+        ? [...groups.values()]
+        : [],
+    );
     for (const p of priceLines.current) h[p.series].removePriceLine(p.line);
     priceLines.current = props.lines.map((l) => ({
       series: props.kind,
@@ -444,9 +504,51 @@ export default function PriceChart(props: PriceChartProps) {
     );
   }, [props.markers, props.lines, props.kind, props.series, props.interval, props.dataKey]);
 
+  useLayoutEffect(() => {
+    reposition.current();
+    const id = requestAnimationFrame(() => reposition.current());
+    return () => cancelAnimationFrame(id);
+  }, [badges, props.series, props.kind, props.dataKey]);
+
   return (
     <div className="term-chart relative">
       <div ref={host} data-testid="price-chart-canvas" className="term-canvas" />
+      <div
+        ref={badgeBox}
+        className="chart-badges"
+        aria-label="Your fills on the chart"
+        role="group"
+      >
+        {badges.map((g) => (
+          <button
+            key={g.key}
+            type="button"
+            hidden
+            data-badge
+            data-testid="trade-badge"
+            data-key={g.key}
+            aria-label={g.fills
+              .map(
+                (m) => `${m.side === 'BUY' ? 'Buy' : 'Sell'} ${m.label}, ${formatUtcShort(m.at)}`,
+              )
+              .join('; ')}
+            onClick={() => setPicked(g.fills)}
+            onContextMenu={(e) => {
+              e.preventDefault();
+              setPicked(g.fills);
+            }}
+            className="chart-badge"
+          >
+            <span
+              aria-hidden="true"
+              className={`chart-badge-dot ${g.side === 'BUY' ? 'bg-buy' : 'bg-sell'}`}
+            >
+              {g.side === 'BUY' ? 'B' : 'S'}
+              {g.fills.length > 1 ? <sup>{String(g.fills.length)}</sup> : null}
+            </span>
+          </button>
+        ))}
+      </div>
       {picked.length === 0 ? null : (
         <div
           role="status"

@@ -676,10 +676,35 @@
     gap: 22px;
     height: 22px;
     padding: 0 10px;
-    overflow: hidden;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
     border-bottom: 1px solid var(--line);
     white-space: nowrap;
     font-size: var(--fs-body);
+  }
+  .term-tape::-webkit-scrollbar {
+    display: none;
+  }
+  .term-tape-track,
+  .term-tape-set {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 22px;
+  }
+  .term-tape-set {
+    padding-right: 22px;
+  }
+  .term-tape-copy {
+    display: none;
+  }
+  .term-tape-item {
+    display: inline-flex;
+    flex: none;
+    gap: 6px;
+    white-space: nowrap;
+    scroll-snap-align: start;
   }
   .term-grid {
     display: flex;
@@ -1851,4 +1876,47 @@
     font-weight: 400;
     text-align: left;
   }
+}
+
+/* The B / S badges of the user's fills on the chart: a fixed size, whatever the candle width or zoom is. */
+.chart-badges {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.chart-badge {
+  position: absolute;
+  left: var(--bx, 0);
+  top: var(--by, 0);
+  display: flex;
+  width: 32px;
+  height: 32px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: transparent;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.chart-badge[hidden] {
+  display: none;
+}
+.chart-badge-dot {
+  display: inline-flex;
+  width: 18px;
+  height: 18px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  color: var(--text-0);
+  font-family: var(--font-sora), sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+.chart-badge-dot sup {
+  margin-left: 1px;
+  font-size: 8px;
+  line-height: 1;
 }
