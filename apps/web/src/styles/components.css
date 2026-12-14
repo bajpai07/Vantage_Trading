@@ -1882,6 +1882,7 @@
 .chart-badges {
   position: absolute;
   inset: 0;
+  z-index: 5;
   pointer-events: none;
   overflow: hidden;
 }
