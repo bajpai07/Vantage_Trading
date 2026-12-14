@@ -165,16 +165,16 @@ async function checkPage(page: Page, label: string, device: Device, phone: boole
   // scrolled to the bottom: the fixed bars cover neither the footer link nor the last block
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   await page.waitForTimeout(150);
-  const link = page.getByTestId('notices-link');
+  const link = page.getByTestId('about-link');
   await expect(link, `${label}: footer link`).toBeVisible();
   // the link may wrap over two lines: probe the middle of its first line box
   const covering = await page.evaluate(() => {
-    const a = document.querySelector('a[data-testid="notices-link"]') as HTMLElement;
+    const a = document.querySelector('a[data-testid="about-link"]') as HTMLElement;
     const r = a.getClientRects()[0] as DOMRect;
     const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
     return el === null
       ? 'none'
-      : el.closest('a[data-testid="notices-link"]') === null
+      : el.closest('a[data-testid="about-link"]') === null
         ? el.tagName + ' ' + (el.getAttribute('data-testid') ?? '')
         : 'ok';
   });
@@ -217,7 +217,7 @@ for (const device of DEVICES) {
         ['/third-party-notices', 'notices'],
       ] as const) {
         await page.goto(path);
-        await expect(page.getByTestId('notices-link')).toBeVisible();
+        await expect(page.getByTestId('about-link')).toBeVisible();
         await checkPage(page, `${device.name} ${label}`, device, phone);
       }
       await register(page);
@@ -556,7 +556,7 @@ test.describe('the segmented panels and the watchlist drawer', () => {
       'Orders',
     ]); // D-144: no Fills or Ticks tab on a phone
     await expect(page.getByTestId('pane-tab-chart')).toHaveAttribute('aria-pressed', 'true');
-    for (const pane of ['depth', 'account', 'positions', 'orders', 'fills', 'ticks', 'chart']) {
+    for (const pane of ['depth', 'account', 'positions', 'orders', 'chart']) {
       await page.getByTestId(`pane-tab-${pane}`).tap();
       const shown = await page
         .locator('[data-pane]:not([data-pane="ticket"])')

@@ -180,7 +180,8 @@ test.describe('2. the mock: header, copy and honesty', () => {
     );
     await expect(page.getByTestId('chart-attribution')).toHaveText('Charts by TradingView');
     await expect(page.locator('#tv-attr-logo')).toHaveCount(0);
-    // the licence notice page is reachable from the footer
+    // the licence notice page is reachable from About (the signed-in footer is one line, D-144)
+    await page.getByTestId('about-link').click();
     await page.getByTestId('notices-link').click();
     await expect(page.getByTestId('notices-page')).toBeVisible();
     await expect(page.getByTestId('lwc-notice')).toContainText('TradingView Lightweight Charts™');
