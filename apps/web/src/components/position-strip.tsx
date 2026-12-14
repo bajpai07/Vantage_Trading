@@ -32,6 +32,7 @@ export function PositionStrip({
     <dl
       aria-label={`Your simulated position in ${position.symbol}`}
       data-testid="position-strip"
+      tabIndex={0}
       className="term-strip flex flex-none flex-wrap gap-x-4 border-b border-line-soft px-2 py-0.5 text-[length:var(--fs-label)]"
     >
       <Figure label="Qty" id="strip-qty">

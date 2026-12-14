@@ -18,7 +18,7 @@ export function StatsRow({ children }: { children: ReactNode }) {
       >
         Bid · Ask · High · Low <span aria-hidden="true">{open ? '▴' : '▾'}</span>
       </button>
-      <span className="term-stats-row" data-open={open}>
+      <span className="term-stats-row" data-open={open} tabIndex={open ? 0 : undefined}>
         {children}
       </span>
     </>
