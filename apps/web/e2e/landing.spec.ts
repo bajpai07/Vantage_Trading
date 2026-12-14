@@ -37,8 +37,8 @@ for (const [width, height] of [
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Zero risk.');
     await expect(main).toContainText('Virtual money. Simulated prices.');
     await expect(main).not.toContainText(/real market data/i);
-    // every picture of the product is marked as sample data
-    await expect(main.getByText('Sample data')).toHaveCount(4);
+    // D-144: the "Sample data" labels are gone
+    await expect(main.getByText('Sample data')).toHaveCount(0);
     await expect(page.getByTestId('example-ledger')).toContainText('0.00000000');
     await expect(page.getByTestId('example-ledger')).toContainText('BALANCED');
     // the sample market tabs work without script

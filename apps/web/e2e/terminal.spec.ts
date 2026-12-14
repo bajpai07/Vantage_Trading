@@ -150,11 +150,11 @@ test.describe('2. the mock: header, copy and honesty', () => {
     await watchCsp(context);
     await register(page);
     await open(page);
-    await expect(page.getByTestId('sim-badge')).toContainText('SIM');
+    await expect(page.getByTestId('sim-badge')).toContainText('DEMO');
     // D-124: the footer carries the statement the removed bar had
     await expect(page.getByTestId('virtual-money-notice')).toContainText(
-      'Virtual money — not real trading',
-    );
+      'Virtual money · demo account',
+    ); // D-144
     await expect(page.getByTestId('header-equity')).toHaveText('$10,000.00');
     await expect(page.getByTestId('buying-power')).toHaveText('$10,000.00'); // M9b: the free cash, a server string, next to "You hold"
     await expect(page.getByRole('link', { name: 'Chart', exact: true })).toHaveAttribute(
@@ -167,11 +167,10 @@ test.describe('2. the mock: header, copy and honesty', () => {
     await expect(page.getByTestId('quote-spread')).toHaveText('20.00');
     await expect(page.getByTestId('freshness-badge')).toBeVisible();
     await expect(page.getByTestId('quote-badge-detail')).toContainText('FIXTURE');
-    await expect(page.getByTestId('chart-footer')).toContainText(
-      'Candles are simulated and deterministic. The forming candle updates live; closed candles never change.',
-    );
-    await expect(page.getByTestId('chart-axis-note')).toHaveText(
-      'Axis labels are rounded; exact prices in the legend.',
+    // D-144: the footnote is an info tooltip now
+    await expect(page.getByTestId('chart-axis-note')).toHaveAttribute(
+      'title',
+      /Candles are simulated and deterministic\. The forming candle updates live; closed candles never change\..*Axis labels are rounded; exact prices in the legend\./,
     );
     await expect(page.getByTestId('depth-honesty')).toHaveText(HONESTY);
     // attribution: a visible link in the chart footer, no in-chart logo (it needs an inline <style> the CSP blocks)

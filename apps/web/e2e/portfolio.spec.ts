@@ -30,11 +30,10 @@ test.describe('1. register lands on an empty portfolio', () => {
     await expect(page.getByTestId('metric-total-return')).toContainText('0.00');
     await expect(page.getByTestId('empty-state')).toContainText('No positions yet');
     await expect(page.getByTestId('feed-banner')).toHaveCount(0); // D-124: no bar while everything is simulated
-    await expect(page.getByTestId('sim-badge')).toContainText('SIM');
-    await expect(page.getByTestId('demo-footer')).toContainText('This is a demo');
+    await expect(page.getByTestId('sim-badge')).toContainText('DEMO');
     await expect(page.getByTestId('virtual-money-notice')).toContainText(
-      'Virtual money — not real trading',
-    );
+      'Virtual money · demo account',
+    ); // D-144
     await expect(page.getByTestId('incomplete-notice')).toHaveCount(0);
     await page.screenshot({
       path: shotPath('../../docs/phase-reports/m6a/portfolio-empty-1280.png'),
@@ -52,7 +51,7 @@ test.describe('1. register lands on an empty portfolio', () => {
     );
     await expect(page.getByTestId('demo-footer')).toContainText('prices are simulated');
     await page.reload();
-    await expect(page.getByTestId('virtual-money-notice')).toContainText('not real trading');
+    await expect(page.getByTestId('virtual-money-notice')).toContainText('not real trading'); // the sign-in page keeps the full footer
     await page.screenshot({ path: shotPath('../../docs/phase-reports/m6a/login-1280.png') });
   });
 });

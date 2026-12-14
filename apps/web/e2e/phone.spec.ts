@@ -554,9 +554,7 @@ test.describe('the segmented panels and the watchlist drawer', () => {
       'Depth',
       'Positions',
       'Orders',
-      'Fills',
-      'Ticks',
-    ]);
+    ]); // D-144: no Fills or Ticks tab on a phone
     await expect(page.getByTestId('pane-tab-chart')).toHaveAttribute('aria-pressed', 'true');
     for (const pane of ['depth', 'account', 'positions', 'orders', 'fills', 'ticks', 'chart']) {
       await page.getByTestId(`pane-tab-${pane}`).tap();

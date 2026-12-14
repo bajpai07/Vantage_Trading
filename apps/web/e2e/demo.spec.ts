@@ -114,7 +114,7 @@ test.describe('the demo button (flag on)', () => {
     await page.getByTestId('demo-button').click();
     await page.waitForURL('**/portfolio');
     await expect(page.getByTestId('metric-equity')).toContainText('10,000.00');
-    await expect(page.getByTestId('demo-notice')).toContainText('temporary demo account');
+    await expect(page.getByTestId('virtual-money-notice')).toContainText('demo account'); // D-144: the longer notice is on About
 
     // a generated address on the reserved domain and a long random password, used once
     expect(email).toMatch(/^demo-[0-9a-f]{20}@demo\.invalid$/);

@@ -15,7 +15,7 @@ test('the market line says "Simulated 24/7 session" and a stock is tradable at a
 }) => {
   const { email } = await register(page);
   await expect(page.getByTestId('feed-banner')).toHaveCount(0); // D-124: no bar while everything is simulated
-  await expect(page.getByTestId('sim-badge')).toContainText('SIM');
+  await expect(page.getByTestId('sim-badge')).toContainText('DEMO');
   await page.goto('/instruments/AAPL');
   await expect(page.getByTestId('market-line')).toHaveAttribute('data-market-state', 'OPEN');
   await expect(page.getByTestId('market-line')).toContainText('Simulated 24/7 session');

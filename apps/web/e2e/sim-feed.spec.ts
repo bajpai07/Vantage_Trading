@@ -64,10 +64,10 @@ test.describe('labelling: every price says where it comes from', () => {
     await register(page);
     await page.goto('/instruments/BTC-USD');
     await expect(page.getByTestId('feed-banner')).toHaveCount(0);
-    await expect(page.getByTestId('sim-badge')).toContainText('SIM');
+    await expect(page.getByTestId('sim-badge')).toContainText('DEMO');
     await expect(page.getByTestId('virtual-money-notice')).toContainText(
-      'Virtual money — not real trading',
-    );
+      'Virtual money · demo account',
+    ); // D-144
   });
 
   test('a feed that stops publishing says so (separate notice), and the notice goes away when it publishes again', async ({
@@ -80,7 +80,7 @@ test.describe('labelling: every price says where it comes from', () => {
       'The stock and crypto price feed is not publishing right now',
     );
     await expect(page.getByTestId('feed-status-notice').getByRole('button')).toHaveCount(0); // not dismissible
-    await expect(page.getByTestId('sim-badge')).toContainText('SIM'); // the data is still labelled
+    await expect(page.getByTestId('sim-badge')).toContainText('DEMO'); // the data is still labelled
     await control('/sim-refresh', {});
     await page.reload();
     await expect(page.getByTestId('feed-status-notice')).toHaveCount(0);
@@ -216,7 +216,7 @@ test.describe('the NYSE session at a weekend instant (control for the 24/7 sessi
     await control('/clock', { iso: '2026-11-15T12:00:00.000Z' });
     await control('/sim-refresh', {});
     await register(page);
-    await expect(page.getByTestId('sim-badge')).toContainText('SIM');
+    await expect(page.getByTestId('sim-badge')).toContainText('DEMO');
     await page.goto('/instruments/AAPL');
     await expect(page.getByTestId('market-line')).toHaveAttribute('data-market-state', 'CLOSED');
     await enterQty(page, '2');

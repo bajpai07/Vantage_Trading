@@ -85,14 +85,14 @@ test('function keys and Ctrl+K work from the page and each has a visible button'
   await ready(page);
   await blur(page);
   await page.keyboard.press('F2');
-  await page.waitForURL('**/portfolio#markets');
-  await expect(page.getByTestId('market-list')).toBeInViewport();
+  await page.waitForURL('**/markets');
+  await expect(page.getByTestId('markets')).toBeVisible();
   await blur(page);
   await page.keyboard.press('Control+k');
   await expect(command(page)).toBeFocused();
   // inside a field the keys are not ours
   await page.keyboard.press('F4');
-  await expect(page).toHaveURL(/\/portfolio/);
+  await expect(page).toHaveURL(/\/markets/);
   for (const key of ['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F9'])
     await expect(page.getByTestId(`fkey-${key}`)).toBeVisible();
   await page.getByTestId('fkey-F4').click();

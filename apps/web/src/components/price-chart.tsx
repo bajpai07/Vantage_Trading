@@ -246,6 +246,41 @@ export default function PriceChart(props: PriceChartProps) {
     };
     chart.subscribeCrosshairMove(move);
     chart.subscribeClick(click);
+    // a long press (touch) says the same as a tap: what the fills of that candle were
+    let press = 0;
+    let from: { x: number; y: number } | null = null;
+    const cancel = (): void => {
+      if (press !== 0) window.clearTimeout(press);
+      press = 0;
+      from = null;
+    };
+    const down = (e: TouchEvent): void => {
+      const t = e.touches[0];
+      if (t === undefined || e.touches.length !== 1) return cancel();
+      from = { x: t.clientX, y: t.clientY };
+      press = window.setTimeout(() => {
+        const at = from;
+        press = 0;
+        if (at === null) return;
+        const time = chart.timeScale().coordinateToTime(at.x - el.getBoundingClientRect().left);
+        setPicked(
+          typeof time === 'number'
+            ? placedRef.current.filter((x) => x.time === time).map((x) => x.m)
+            : [],
+        );
+      }, 500);
+    };
+    const shift = (e: TouchEvent): void => {
+      const t = e.touches[0];
+      if (t === undefined || from === null) return;
+      const dx = t.clientX - from.x;
+      const dy = t.clientY - from.y;
+      if (dx > 10 || dx < -10 || dy > 10 || dy < -10) cancel();
+    };
+    el.addEventListener('touchstart', down, { passive: true });
+    el.addEventListener('touchmove', shift, { passive: true });
+    el.addEventListener('touchend', cancel, { passive: true });
+    el.addEventListener('touchcancel', cancel, { passive: true });
     // the axis also covers the trade lines and markers that are close to the candles
     const autoscaleInfoProvider = (base: () => AutoscaleInfo | null): AutoscaleInfo | null => {
       const info = base();
@@ -262,6 +297,11 @@ export default function PriceChart(props: PriceChartProps) {
     return () => {
       chart.unsubscribeCrosshairMove(move);
       chart.unsubscribeClick(click);
+      cancel();
+      el.removeEventListener('touchstart', down);
+      el.removeEventListener('touchmove', shift);
+      el.removeEventListener('touchend', cancel);
+      el.removeEventListener('touchcancel', cancel);
       chart.remove();
       handles.current = null;
       priceLines.current = [];

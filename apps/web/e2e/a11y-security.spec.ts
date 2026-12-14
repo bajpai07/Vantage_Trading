@@ -133,8 +133,8 @@ test.describe('6. accessibility', () => {
     const box = await nav.boundingBox();
     expect(box).not.toBeNull();
     expect((box?.y ?? 0) + (box?.height ?? 0)).toBeGreaterThan(800); // at the bottom of the 812 px screen
-    // M13: the phone tabs are Chart, Trade, Positions, Orders and More (Activity sits under More)
-    for (const name of ['Chart', 'Trade', 'Positions', 'Orders']) {
+    // D-144: the phone tabs are Markets, Chart, Trade, Positions and More (Orders and Activity sit under More)
+    for (const name of ['Markets', 'Chart', 'Trade', 'Positions']) {
       const link = await nav.getByRole('link', { name, exact: true }).boundingBox();
       expect(link?.height ?? 0, name).toBeGreaterThanOrEqual(44);
     }
